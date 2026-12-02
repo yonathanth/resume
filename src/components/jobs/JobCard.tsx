@@ -4,7 +4,7 @@ import React from "react";
 import { Flame, Lock } from "lucide-react";
 import type { JobSummary } from "@/lib/jobs-api";
 import { getAvatarColor } from "@/lib/utils";
-import { EMPLOYMENT_LABEL, WORKPLACE_LABEL, isNewJob, postedAgo, salaryText, scoreTone, shortLocation } from "./job-format";
+import { EMPLOYMENT_LABEL, WORKPLACE_LABEL, isNewJob, languageLabel, postedAgo, salaryText, scoreTone, shortLocation } from "./job-format";
 
 /** The employer's initial on a colored tile (job boards give no logos). */
 export function CompanyAvatar({ name, size = 40 }: { name: string; size?: number }) {
@@ -76,6 +76,9 @@ export function JobCard({
           <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-accent-strong">
             <Flame className="h-3.5 w-3.5" /> New
           </span>
+        )}
+        {languageLabel(job.language) && (
+          <span className="rounded-full border border-neutral-200 px-2 py-0.5 text-[10.5px] font-semibold text-neutral-600">In {languageLabel(job.language)}</span>
         )}
         {status && (
           <span className="rounded-full bg-neutral-900 px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-white">{status}</span>

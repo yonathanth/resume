@@ -25,6 +25,8 @@ export interface JobSummary {
   postedAt: string | null;
   firstSeenAt: string;
   closedAt?: string | null;
+  /** The posting's language (ISO 639-1), when known. */
+  language?: string | null;
 }
 
 export interface JobDetail extends JobSummary {

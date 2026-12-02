@@ -48,6 +48,18 @@ export const MARKET_COUNTRIES: { code: string; name: string }[] = [
   ...MARKET.map((code) => ({ code, name: countryName(code) })).sort((a, b) => rank(a.code) - rank(b.code) || a.name.localeCompare(b.name)),
 ];
 
+let languageNames: Intl.DisplayNames | null = null;
+/** "German" for "de"; null for English or unknown (the default, not worth a label). */
+export function languageLabel(code: string | null | undefined): string | null {
+  if (!code || code === "en") return null;
+  try {
+    languageNames ??= new Intl.DisplayNames(["en"], { type: "language" });
+    return languageNames.of(code) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** When the job went up: its posting date, else when we first saw it. */
 export function postedDate(job: Pick<JobSummary, "postedAt" | "firstSeenAt">): Date {
   return new Date(job.postedAt ?? job.firstSeenAt);
