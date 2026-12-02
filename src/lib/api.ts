@@ -221,7 +221,7 @@ function goToSignIn(error?: string) {
 }
 
 /** fetch with the access token, refreshing and retrying once on a 401. For non-JSON responses (PDFs). */
-async function authedFetch(path: string, init: RequestInit = {}, isRetry = false): Promise<Response> {
+export async function authedFetch(path: string, init: RequestInit = {}, isRetry = false): Promise<Response> {
   const token = await currentToken(path);
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -395,10 +395,11 @@ export function removePushSubscription(endpoint: string) {
 }
 
 /** The one-click link from announcement emails (works signed out). */
-export function unsubscribeFromAnnouncements(u: string, t: string) {
+/** `list`: which emails — announcements, or job alerts (the link in job alert emails). */
+export function unsubscribeFromAnnouncements(u: string, t: string, list: "announcements" | "jobs" = "announcements") {
   return apiFetch<{ unsubscribed: boolean }>("/api/v1/notifications/unsubscribe", {
     method: "POST",
-    body: JSON.stringify({ u, t }),
+    body: JSON.stringify({ u, t, list }),
   });
 }
 

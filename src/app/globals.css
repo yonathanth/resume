@@ -699,3 +699,20 @@ body {
 *::-webkit-scrollbar-thumb:hover { background-color: var(--accent-light); }
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* A job posting's description (sanitized HTML from the employer's board). */
+.job-description { font-size: 14.5px; line-height: 1.65; color: #404040; overflow-wrap: anywhere; }
+.job-description > * + * { margin-top: 0.85em; }
+.job-description h2, .job-description h3, .job-description h4 { color: #0a0a0a; font-weight: 700; line-height: 1.35; margin-top: 1.4em; }
+.job-description h2 { font-size: 16px; }
+.job-description h3, .job-description h4 { font-size: 15px; }
+.job-description ul, .job-description ol { padding-left: 1.3em; }
+.job-description ul { list-style: disc; }
+.job-description ol { list-style: decimal; }
+.job-description li + li { margin-top: 0.35em; }
+.job-description li::marker { color: #a3a3a3; }
+.job-description strong, .job-description b { color: #171717; font-weight: 600; }
+.job-description a { color: #171717; text-decoration: underline; text-underline-offset: 2px; }
+.job-description table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.job-description td, .job-description th { border: 1px solid #e5e5e5; padding: 6px 8px; text-align: left; }
+.job-description blockquote { border-left: 3px solid #e5e5e5; padding-left: 12px; color: #525252; }

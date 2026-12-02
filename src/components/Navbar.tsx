@@ -15,6 +15,7 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
+  { href: "/jobs", label: "Jobs" },
   { href: "/templates", label: "Templates" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
@@ -35,6 +36,7 @@ const MENU_SECTIONS = [
   {
     title: "Explore",
     links: [
+      { href: "/jobs", label: "Jobs" },
       { href: "/templates", label: "Templates" },
       { href: "/how-it-works", label: "How it works" },
       { href: "/#results", label: "Before & after" },

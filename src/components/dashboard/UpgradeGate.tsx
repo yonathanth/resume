@@ -43,7 +43,7 @@ export function UpgradeGate({
         {/* The pitch */}
         <div className="p-7 sm:p-10">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-accent-strong">
-            <Crown className="h-3.5 w-3.5" /> Plus &amp; Pro
+            <Crown className="h-3.5 w-3.5" /> Pro
           </span>
           <div className="mt-5 flex items-center gap-3">
             <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-gradient-to-b ${ICON_TONES.accent}`}>

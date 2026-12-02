@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import {
+  Briefcase,
   LayoutDashboard,
   User,
   FolderKanban,
@@ -21,6 +22,7 @@ import { getAvatarColor, getDisplayName, getInitials } from "@/lib/utils";
 import { Moxie, type MoxieHandle } from "@/components/moxie";
 
 export type DashboardTab =
+  | "jobs"
   | "builder"
   | "career-profiles"
   | "past-projects"
@@ -45,6 +47,7 @@ type NavItem = {
 };
 
 const TOP_NAV_ITEMS: NavItem[] = [
+  { id: "jobs", label: "Jobs", href: "/dashboard/jobs", icon: Briefcase },
   { id: "builder", label: "The Builder", href: "/dashboard", icon: LayoutDashboard },
   { id: "career-profiles", label: "Career Profiles", href: "/dashboard/career-profiles", icon: User, proOnly: true },
   { id: "past-projects", label: "Past Projects", href: "/dashboard/past-projects", icon: FolderKanban },

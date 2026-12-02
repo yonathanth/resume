@@ -1,0 +1,159 @@
+"use client";
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { hasSession } from "@/lib/api";
+import {
+  createCoverLetter,
+  deleteCoverLetter,
+  getJob,
+  getJobFit,
+  getJobPreferences,
+  listCoverLetters,
+  listJobMatches,
+  listSavedJobs,
+  refreshJobMatches,
+  saveJob,
+  saveJobPreferences,
+  searchJobs,
+  unsaveJob,
+  updateCoverLetter,
+  type JobPreferences,
+  type JobSearchParams,
+  type TrackerStatus,
+} from "@/lib/jobs-api";
+import { useHasMounted } from "@/hooks/use-has-mounted";
+
+export const JOB_PREFERENCES_KEY = ["jobs", "preferences"] as const;
+export const JOB_MATCHES_KEY = ["jobs", "matches"] as const;
+export const SAVED_JOBS_KEY = ["jobs", "saved"] as const;
+const jobKey = (id: string) => ["jobs", "job", id] as const;
+const fitKey = (id: string) => ["jobs", "fit", id] as const;
+const lettersKey = (id: string) => ["jobs", "cover-letters", id] as const;
+
+/** Signed in, on the client: the account-only queries can run. */
+function useSignedIn() {
+  const mounted = useHasMounted();
+  return mounted && hasSession();
+}
+
+export function useJobSearch(params: JobSearchParams) {
+  return useQuery({
+    queryKey: ["jobs", "search", params],
+    queryFn: () => searchJobs(params),
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+}
+
+export function useJob(id: string | null) {
+  return useQuery({
+    queryKey: jobKey(id ?? ""),
+    queryFn: () => getJob(id as string),
+    enabled: Boolean(id),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useJobPreferences() {
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: JOB_PREFERENCES_KEY, queryFn: getJobPreferences, enabled: signedIn });
+}
+
+export function useSaveJobPreferences() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (prefs: JobPreferences) => saveJobPreferences(prefs),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: JOB_PREFERENCES_KEY });
+      queryClient.invalidateQueries({ queryKey: JOB_MATCHES_KEY });
+    },
+  });
+}
+
+export function useJobMatches(page: number, pageSize = 20) {
+  const signedIn = useSignedIn();
+  return useQuery({
+    queryKey: [...JOB_MATCHES_KEY, page, pageSize],
+    queryFn: () => listJobMatches(page, pageSize),
+    enabled: signedIn,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useRefreshMatches() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: refreshJobMatches,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: JOB_MATCHES_KEY });
+      queryClient.invalidateQueries({ queryKey: JOB_PREFERENCES_KEY });
+      // A new profile means new fit analyses.
+      queryClient.removeQueries({ queryKey: ["jobs", "fit"] });
+    },
+  });
+}
+
+/** How well a job fits the user. Off until `enabled` (signed in, with a profile). */
+export function useJobFit(jobId: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: fitKey(jobId ?? ""),
+    queryFn: () => getJobFit(jobId as string),
+    enabled: Boolean(jobId) && enabled,
+    staleTime: Infinity,
+    // A 402 (Pro) or 409 (no profile) is an answer, not a hiccup.
+    retry: false,
+  });
+}
+
+export function useSavedJobs() {
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: SAVED_JOBS_KEY, queryFn: listSavedJobs, enabled: signedIn });
+}
+
+export function useSaveJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ jobId, status, note }: { jobId: string; status?: TrackerStatus; note?: string | null }) => saveJob(jobId, { status, note }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SAVED_JOBS_KEY }),
+  });
+}
+
+export function useUnsaveJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) => unsaveJob(jobId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SAVED_JOBS_KEY }),
+  });
+}
+
+export function useCoverLetters(jobId: string | null, enabled = true) {
+  return useQuery({
+    queryKey: lettersKey(jobId ?? ""),
+    queryFn: () => listCoverLetters(jobId as string),
+    enabled: Boolean(jobId) && enabled,
+  });
+}
+
+export function useCreateCoverLetter(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { cvDocumentId?: string | null; notes?: string }) => createCoverLetter(jobId, input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: lettersKey(jobId) }),
+  });
+}
+
+export function useUpdateCoverLetter(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, content }: { id: string; content: string }) => updateCoverLetter(id, content),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: lettersKey(jobId) }),
+  });
+}
+
+export function useDeleteCoverLetter(jobId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteCoverLetter(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: lettersKey(jobId) }),
+  });
+}

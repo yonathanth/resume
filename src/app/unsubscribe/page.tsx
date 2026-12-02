@@ -14,6 +14,6 @@ export default async function UnsubscribePage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { u, t } = await searchParams;
-  return <UnsubscribeView u={typeof u === "string" ? u : null} t={typeof t === "string" ? t : null} />;
+  const { u, t, list } = await searchParams;
+  return <UnsubscribeView u={typeof u === "string" ? u : null} t={typeof t === "string" ? t : null} list={list === "jobs" ? "jobs" : "announcements"} />;
 }

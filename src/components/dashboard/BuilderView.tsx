@@ -360,6 +360,7 @@ export function BuilderView({
           pastProjects={pastProjectsList}
           initialSourceCvId={openFlowNow.cv ?? null}
           initialTemplate={openFlowNow.template as TemplateId | undefined}
+          initialJobId={openFlowNow.job ?? null}
         />
       )}
       {openFlowNow?.kind === "improve" && (

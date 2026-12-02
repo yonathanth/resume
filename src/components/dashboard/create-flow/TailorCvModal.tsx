@@ -45,6 +45,8 @@ import { useBackgroundProfileSync } from "@/hooks/use-background-profile-sync";
 import { ProfileSyncStep } from "./ProfileSyncStep";
 import { useToast } from "@/components/Toaster";
 import { takeHeroHandoff } from "@/lib/hero-handoff";
+import { getJob } from "@/lib/jobs-api";
+import { jobPostingText } from "@/components/jobs/job-format";
 import { ProfilePicker, isProfileUsable } from "./ProfilePicker";
 import { ConfirmedGap, GapOutcome, GapReviewStep, gapsNotInContent, withAddedSkills } from "./GapReviewStep";
 
@@ -56,6 +58,8 @@ interface TailorCvModalProps {
   /** A saved CV to tailor (from its card): the source step is skipped and its template kept. */
   initialSourceCvId?: string | null;
   initialTemplate?: TemplateId;
+  /** A job from the Jobs page: its title and posting fill the job step. */
+  initialJobId?: string | null;
 }
 
 type TailorStep =
@@ -162,6 +166,7 @@ export function TailorCvModal({
   pastProjects = [],
   initialSourceCvId = null,
   initialTemplate,
+  initialJobId = null,
 }: TailorCvModalProps) {
   // Progress kept across a refresh (or a trip to checkout): see useSaveFlowDraft below.
   const saved = useRestoredFlowDraft<TailorDraft>("tailor");
@@ -705,6 +710,19 @@ export function TailorCvModal({
                 setNewCvMethod("upload");
                 chooseTemplateThen({ kind: "upload", file: handoff.file }, "new-cv-upload");
               }
+            }}
+          />
+        )}
+        {/* Opened from a job: its title and posting fill the job step (once, not over a restored draft). */}
+        {initialJobId && !saved && (
+          <RunOnMount
+            run={() => {
+              void getJob(initialJobId)
+                .then((job) => {
+                  setTargetRole((role) => role || job.title);
+                  setJobDescription((text) => text || jobPostingText(job));
+                })
+                .catch(() => undefined);
             }}
           />
         )}
