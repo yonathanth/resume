@@ -280,7 +280,7 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
           <p className="mt-1 text-sm text-neutral-500 max-w-md mx-auto leading-relaxed">
             {isPro
               ? "One profile per role you go for."
-              : "Career profiles come with Plus and Pro. Keep everything for a role in one place and build tailored CVs from it."}
+              : "Career profiles come with Pro. Keep everything for a role in one place and build tailored CVs from it."}
           </p>
           <button
             type="button"

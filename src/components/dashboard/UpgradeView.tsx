@@ -116,10 +116,10 @@ export function UpgradeView() {
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-neutral-500">
           {tier === "pro"
-            ? "Everything is unlimited. You can switch billing period or plan here."
+            ? "You have everything. You can switch billing period here."
             : tier === "plus"
-              ? "Pro lifts every monthly limit, so you never have to count."
-              : "Plus for a focused search, Pro for no limits. Both include career profiles."}
+              ? "Pro adds every job match, cover letters and daily alerts."
+              : "Every job match, a tailored CV and cover letter for each job, and daily alerts."}
         </p>
       </div>
       <CurrentPlan status={status} />

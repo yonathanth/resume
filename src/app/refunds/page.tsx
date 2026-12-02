@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
     body: (
       <>
         <p>
-          Plus and Pro subscriptions (weekly, monthly or 3-month) renew automatically until you cancel. You can cancel
+          Pro subscriptions (weekly, monthly or 3-month) renew automatically until you cancel. You can cancel
           at any time from Settings in your dashboard, in a couple of clicks.
         </p>
         <p>
@@ -41,12 +41,12 @@ const sections: LegalSection[] = [
           of your first payment for:
         </p>
         <ul>
-          <li>a Plus or Pro subscription;</li>
-          <li>Plus Lifetime;</li>
-          <li>a Pay per CV purchase.</li>
+          <li>a Pro subscription;</li>
+          <li>Pro Lifetime;</li>
+          <li>a Plus, Plus Lifetime or Pay per CV purchase made before December 2026.</li>
         </ul>
         <p>
-          When we refund a subscription, we also cancel it, so it won&apos;t renew. When we refund Plus Lifetime or a
+          When we refund a subscription, we also cancel it, so it won&apos;t renew. When we refund a lifetime plan or a
           CV purchase, the access it unlocked ends.
         </p>
       </>

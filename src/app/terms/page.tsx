@@ -84,18 +84,16 @@ const sections: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong className="font-semibold text-neutral-800">Plus and Pro</strong>: weekly, monthly or 3-month
-            subscriptions that renew automatically until you cancel them in Settings. You keep your plan
-            until the end of the period you&apos;ve paid for. Plus includes a set number of tailorings, enhancements and
-            new CVs each billing period.
+            <strong className="font-semibold text-neutral-800">Pro</strong>: a weekly, monthly or 3-month
+            subscription that renews automatically until you cancel it in Settings. You keep Pro until the end of
+            the period you&apos;ve paid for.
           </li>
           <li>
-            <strong className="font-semibold text-neutral-800">Plus Lifetime</strong>: a one-time payment for Plus
-            for as long as gomoxie runs, with limits that reset every month.
+            <strong className="font-semibold text-neutral-800">Pro Lifetime</strong>: a one-time payment for Pro
+            for as long as gomoxie runs, under the same fair use as the subscription.
           </li>
           <li>
-            <strong className="font-semibold text-neutral-800">Pay per CV</strong>: a one-time payment that unlocks
-            downloading one CV.
+            Plans sold before December 2026 (Plus, Plus Lifetime and Pay per CV) keep working as they were bought.
           </li>
         </ul>
         <p id="fair-use" className="scroll-mt-28">

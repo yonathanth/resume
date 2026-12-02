@@ -2437,7 +2437,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
       <ProUpgradeModal
         isOpen={isPaywallOpen}
         onClose={closePaywall}
-        title="Your full score comes with Plus and Pro"
+        title="Your full score comes with Pro"
         reason="See every check behind your score, and let AI polish rewrite your summary, bullets and skills to fix what's costing points."
       />
       <UnlockCvModal unlock={unlockCv} onClose={() => setUnlockCv(null)} />

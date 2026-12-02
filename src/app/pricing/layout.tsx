@@ -7,10 +7,10 @@ import { fetchPricing } from "@/lib/pricing-server";
 // lives here, with prices from the live price list.
 export async function generateMetadata(): Promise<Metadata> {
   const pricing = await fetchPricing();
-  const free = pricing.free.generations === 1 ? "Your first AI CV is free" : `Your first ${pricing.free.generations} AI CVs are free`;
+
   return pageMetadata({
     title: "Pricing",
-    description: `${free}. Plus from ${formatPrice(pricing.plans.plus.weekly.price)} a week, Pro with unlimited AI CVs from ${formatPrice(pricing.plans.pro.weekly.price)} a week, or pay per CV. Cancel anytime.`,
+    description: `Find jobs that fit you for free. Pro adds every match, a tailored CV and cover letter for each job, and daily alerts: ${formatPrice(pricing.plans.pro.weekly.price)} a week, ${formatPrice(pricing.plans.pro.monthly.price)} a month, ${formatPrice(pricing.plans.pro.quarterly.price)} for 3 months, or ${formatPrice(pricing.lifetime.price)} once for life. Cancel anytime.`,
     path: "/pricing",
   });
 }

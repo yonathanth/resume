@@ -183,7 +183,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
         type="button"
         disabled={busy}
         onClick={() => (isPro ? props.onPolish(targets, key) : props.onUpgrade())}
-        title={isPro ? "Rewrite with AI. You can undo it." : "AI polish comes with Plus and Pro"}
+        title={isPro ? "Rewrite with AI. You can undo it." : "AI polish comes with Pro"}
         className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-accent-border text-xs font-semibold text-accent-strong hover:bg-accent-soft transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {spinning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isPro ? <Wand className="w-3.5 h-3.5" /> : <Crown className="w-3.5 h-3.5" />}
@@ -225,7 +225,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
       <button
         type="button"
         onClick={props.onUpgrade}
-        title="Comes with Plus and Pro"
+        title="Comes with Pro"
         className="w-full rounded-lg border border-accent-border bg-accent-soft/60 p-2.5 text-left hover:bg-accent-soft transition-colors cursor-pointer"
       >
         <span className="flex items-baseline justify-between gap-2">
@@ -242,7 +242,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
           <span className="block h-2 w-2/3 rounded-full bg-accent-border/60" />
         </span>
         <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent-strong">
-          <Crown className="w-3 h-3" /> Unlock with Plus or Pro
+          <Crown className="w-3 h-3" /> Unlock with Pro
         </span>
       </button>
     </li>
@@ -514,7 +514,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
                       </span>
                     </span>
                     <span className="mt-3 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-neutral-500">With Plus and Pro</span>
+                      <span className="text-[11px] font-medium text-neutral-500">With Pro</span>
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-950 text-white text-xs font-semibold group-hover:bg-neutral-800 transition-colors">
                         Unlock {fmtGain(improveGain)} <ArrowRight className="w-3.5 h-3.5" />
                       </span>

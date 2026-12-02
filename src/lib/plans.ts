@@ -21,17 +21,18 @@ export const TIER_LABEL: Record<PaidTier, string> = { plus: "Plus", pro: "Pro" }
 
 export const FALLBACK_PRICING: PricingCatalog = {
   currency: "USD",
-  free: { generations: 1, unpaidCvCap: 3 },
+  free: { generations: 1, unpaidCvCap: 0 },
+  // Plus is retired: never offered (the backend reports it unavailable too).
   plans: {
     plus: {
-      weekly: { price: 4, available: true },
-      monthly: { price: 8, available: true },
-      quarterly: { price: 12, available: true },
+      weekly: { price: 4, available: false },
+      monthly: { price: 8, available: false },
+      quarterly: { price: 12, available: false },
     },
     pro: {
-      weekly: { price: 7, available: true },
-      monthly: { price: 16, available: true },
-      quarterly: { price: 36, available: true },
+      weekly: { price: 8, available: true },
+      monthly: { price: 29, available: true },
+      quarterly: { price: 59, available: true },
     },
   },
   plusLimits: {
@@ -39,13 +40,18 @@ export const FALLBACK_PRICING: PricingCatalog = {
     monthly: { create: 8, tailor: 30, improve: 20 },
     quarterly: { create: 25, tailor: 100, improve: 65 },
   },
+  // Pro Lifetime (the backend's "plus_lifetime" product).
   lifetime: {
-    price: 79,
-    limits: { create: 5, tailor: 20, improve: 12 },
-    offer: { available: false, display: "seats", endsAt: null, soldOut: false, ended: false },
+    price: 149,
+    limits: { create: 50, tailor: 60, improve: 50 },
+    offer: { available: false, listed: true, display: "seats", endsAt: null, soldOut: false, ended: false },
   },
-  payPerCv: { cv_new: { price: 2.99, available: true }, cv_edit: { price: 1.99, available: true } },
+  // Retired: never on sale.
+  payPerCv: { cv_new: { price: 2.99, available: false }, cv_edit: { price: 1.99, available: false } },
 };
+
+/** How many top matches Free sees in full (the backend's FREE_FULL_MATCHES). */
+export const FREE_FULL_MATCHES = 5;
 
 export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2).replace(/\.00$/, "")}`;
@@ -83,14 +89,27 @@ export function describeLimits(limits: Record<CvFlowType, number>): string {
   return `${plural(limits.tailor, "tailoring", "tailorings")}, ${plural(limits.improve, "enhancement", "enhancements")} and ${plural(limits.create, "new CV", "new CVs")}`;
 }
 
+/** What Pro gives, everywhere it's listed (plan cards, lifetime, paywalls). */
+export const PRO_FEATURES = [
+  "Every job match, scored and explained",
+  "Full fit analysis: strengths, gaps, missing keywords",
+  "A tailored CV for every job",
+  "Cover letters written for each job",
+  "Daily job alerts",
+  "Unlimited saved jobs and application tracker",
+  "Career profiles and AI polish",
+];
+
 /** Feature bullets for a plan card, from the live numbers. */
 export function planFeatures(pricing: PricingCatalog, tier: "free" | PaidTier, period: BillingPeriod): string[] {
   if (tier === "free") {
+    const n = pricing.free.generations;
     return [
-      `${pricing.free.generations === 1 ? "1 free AI CV" : `${pricing.free.generations} free AI CVs`}: new, tailored or improved`,
+      "Browse every job and apply",
+      `Your top ${FREE_FULL_MATCHES} matches with how you fit`,
+      "Weekly job alerts",
+      `${n === 1 ? "1 free AI CV" : `${n} free AI CVs`} of each kind: new, tailored, improved`,
       "Every template and the full editor",
-      `Then pay per CV: ${formatPrice(pricing.payPerCv.cv_new.price)} new, ${formatPrice(pricing.payPerCv.cv_edit.price)} tailored or improved`,
-      "Pay only when you download",
     ];
   }
   if (tier === "plus") {
@@ -103,13 +122,7 @@ export function planFeatures(pricing: PricingCatalog, tier: "free" | PaidTier, p
       "Download every CV",
     ];
   }
-  return [
-    "Unlimited tailorings",
-    "Unlimited enhancements",
-    "Unlimited new CVs",
-    "Career profiles",
-    "AI polish to push your CV score up",
-  ];
+  return PRO_FEATURES;
 }
 
 /** Whole days, hours, minutes and seconds left until `endsAt` (all 0 once it's passed). */

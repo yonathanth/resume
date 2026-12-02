@@ -19,6 +19,8 @@ import {
   FALLBACK_PRICING,
   PERIODS,
   PERIOD_LABEL,
+  PERIOD_SUFFIX,
+  PRO_FEATURES,
   formatPrice,
   weeklyPrice,
   planFeatures,
@@ -28,10 +30,10 @@ import { useChangePlan, usePricing, useStartProCheckout, useStartPurchase } from
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { saveQuickIntent } from "@/lib/quick-links";
 
-// Free / Plus / Pro as three cards with a billing-period toggle, the Plus
-// Lifetime deal and pay-per-CV — shared by the pricing page (dark), the home
-// page and the upgrade page in the dashboard (light). Numbers come from the
-// backend's price list; nothing here decides access.
+// Free and Pro as cards with a billing-period toggle, and Pro Lifetime —
+// shared by the pricing page (dark), the home page and the upgrade page in
+// the dashboard (light). Numbers come from the backend's price list; nothing
+// here decides access. (Plus and pay-per-CV were retired.)
 
 export type PlanTheme = "dark" | "light";
 
@@ -292,10 +294,9 @@ export function PlanCards({ theme, signedIn, status, periodOnCards = false, free
     (checkout.isPending && checkout.variables?.tier === cardTier) ||
     (changePlan.isPending && changePlan.variables?.tier === cardTier);
 
-  const freeCard = { tier: "free" as const, name: "Free", blurb: "Try it on your next application." };
+  const freeCard = { tier: "free" as const, name: "Free", blurb: "Find jobs that fit you and try it all." };
   const paidCards: { tier: PaidTier; name: string; blurb: string; popular?: boolean }[] = [
-    { tier: "plus", name: "Plus", blurb: "Plenty for a focused job search." },
-    { tier: "pro", name: "Pro", blurb: "No limits on any of it.", popular: true },
+    { tier: "pro", name: "Pro", blurb: "Everything you need to land the job.", popular: true },
   ];
   const cards: { tier: "free" | PaidTier; name: string; blurb: string; popular?: boolean }[] = hideFree
     ? paidCards
@@ -336,10 +337,14 @@ export function PlanCards({ theme, signedIn, status, periodOnCards = false, free
                 )}
               </div>
               <div className="mt-12 flex items-baseline gap-1.5">
-                <span className={`text-5xl font-bold tracking-tight ${t.title}`}>{price ? weeklyPrice(price.price, period) : "$0"}</span>
-                {price && <span className={`text-[14px] ${t.muted}`}>/ week</span>}
+                <span className={`text-5xl font-bold tracking-tight ${t.title}`}>{price ? formatPrice(price.price) : "$0"}</span>
+                {price && <span className={`text-[14px] ${t.muted}`}>{PERIOD_SUFFIX[period]}</span>}
               </div>
-              <p className={`mt-2.5 text-[14px] ${t.body}`}>{card.blurb}</p>
+              {/* What a longer period works out to each week; the same height on every card. */}
+              <p className={`mt-1 min-h-[18px] text-[12.5px] ${t.muted}`}>
+                {price && period !== "weekly" ? `About ${weeklyPrice(price.price, period)} a week` : ""}
+              </p>
+              <p className={`mt-1.5 text-[14px] ${t.body}`}>{card.blurb}</p>
 
               {card.tier === "free" ? (
                 signedIn ? (
@@ -471,47 +476,37 @@ function formatCents(cents: number, currency: string | null): string {
 }
 
 /**
- * The Plus Lifetime deal as a plan card — the same shape as Free, Plus and Pro
- * in its own deal colors — centered under them, one column wide. Hidden when
- * it isn't listed.
+ * Pro Lifetime as a plan card — the same shape as Free and Pro in its own
+ * deal colors — centered under them, one column wide. Hidden when it isn't
+ * listed. (The backend's product id is still "plus_lifetime".)
  */
 export function LifetimeDeal({ theme, signedIn, status }: { theme: PlanTheme; signedIn: boolean; status?: SubscriptionStatusResult }) {
   const t = T[theme];
   const { data } = usePricing();
   const purchase = useStartPurchase();
   const pricing = data ?? FALLBACK_PRICING;
-  const { offer, limits } = pricing.lifetime;
-  // Listed like Plus and Pro: shown with a "Coming soon" button until its Dodo product exists.
+  const { offer } = pricing.lifetime;
+  // Listed like Pro: shown with a "Coming soon" button until its Dodo product exists.
   if (!(offer.listed ?? offer.available)) return null;
   const onSale = offer.available;
   const owned = Boolean(status?.hasLifetime);
-  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-  const features = [
-    `${count(limits.tailor, "tailoring", "tailorings")} a month`,
-    `${count(limits.improve, "enhancement", "enhancements")} a month`,
-    `${count(limits.create, "new CV", "new CVs")} a month`,
-    "Career profiles",
-    "Pay once, keep it for as long as gomoxie runs",
-  ];
+  const features = ["Everything in Pro", ...PRO_FEATURES.slice(0, 4), "Pay once, keep it for as long as gomoxie runs"];
 
   return (
-    <div className="mx-auto mt-6 max-w-6xl">
-      {/* One column of the grid above (three columns, 1.5rem gaps). */}
-      <div className={`relative mx-auto flex flex-col rounded-3xl border p-8 md:w-[calc((100%-3rem)/3)] ${t.deal}`}>
+    <div className="mx-auto mt-6 max-w-4xl">
+      {/* One column of the two-card grid above (1.5rem gap). */}
+      <div className={`relative mx-auto flex flex-col rounded-3xl border p-8 md:w-[calc((100%-1.5rem)/2)] ${t.deal}`}>
         <span className="absolute -top-3 left-8 inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wide text-neutral-950">
-          <InfinityIcon className="h-3.5 w-3.5" /> Limited offer
+          <InfinityIcon className="h-3.5 w-3.5" /> Pay once
         </span>
         <div className="flex min-h-[30px] items-center justify-between gap-3">
-          <h3 className={`text-[17px] font-semibold ${t.title}`}>Plus Lifetime</h3>
-          <span className={`shrink-0 rounded-full border px-2.5 py-1 ${t.dealChip}`}>
-            <LifetimeScarcity offer={offer} theme={theme} compact />
-          </span>
+          <h3 className={`text-[17px] font-semibold ${t.title}`}>Pro Lifetime</h3>
         </div>
         <div className="mt-12 flex items-baseline gap-1.5">
           <span className={`text-5xl font-bold tracking-tight ${t.title}`}>{formatPrice(pricing.lifetime.price)}</span>
           <span className={`text-[14px] ${t.muted}`}>once</span>
         </div>
-        <p className={`mt-1.5 text-[14px] ${t.body}`}>Plus forever, pay once.</p>
+        <p className={`mt-1.5 text-[14px] ${t.body}`}>Pro forever, no subscription.</p>
 
         {!signedIn ? (
           <Link href="/signup" onClick={() => saveQuickIntent({ kind: "lifetime" })} className={`${BUTTON} ${t.primary}`}>

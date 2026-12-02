@@ -736,11 +736,11 @@ function PlanSection() {
   const description = !paid
     ? subscription.isExpired
       ? "Your plan has ended. Your CVs and profiles are still here."
-      : `Your first AI CV is free. After that, pay per CV when you download (${formatPrice(pricing.payPerCv.cv_new.price)} new, ${formatPrice(pricing.payPerCv.cv_edit.price)} tailored or improved), or pick a plan.`
+      : `You get your top job matches and one free AI CV of each kind (new, tailored, improved). Pro adds every match, a tailored CV and cover letter for each job, and daily alerts.`
     : source === "grant"
       ? `${planName} from the gomoxie team${subscription.proGrantExpiresAt ? ` until ${formatDate(subscription.proGrantExpiresAt)}` : ""}. You aren't being charged for it.`
       : source === "lifetime"
-        ? `Plus for life. Your limits reset every month${subscription.periodEndsAt ? `, next on ${formatDate(subscription.periodEndsAt)}` : ""}.`
+        ? "Pro for life. No subscription, nothing to renew."
         : !manageable
           ? `Active until ${formatDate(subscription.currentPeriodEnd)}. This plan doesn't renew on its own.`
           : `${price ? `${formatPrice(price)} ${period ? PERIOD_SUFFIX[period] : ""}. ` : ""}${
@@ -796,14 +796,14 @@ function PlanSection() {
               )}
             </p>
           )}
-          {/* The Plus Lifetime deal, while it's listed (see the backend's price list). */}
+          {/* Pro Lifetime, while it's listed (see the backend's price list). */}
           {!paid && (pricing.lifetime.offer.listed ?? pricing.lifetime.offer.available) && (
             <Link
               href="/dashboard/upgrade"
               className="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:border-amber-400"
             >
               <InfinityIcon className="h-3.5 w-3.5" />
-              Plus Lifetime: {formatPrice(pricing.lifetime.price)} once, limited offer
+              Pro Lifetime: {formatPrice(pricing.lifetime.price)} once, no subscription
             </Link>
           )}
         </div>
@@ -1092,7 +1092,7 @@ function CareerProfilesSection({ me }: { me: ApiUser }) {
       </fieldset>
       {!isPro && (
         <p className="mt-4 text-xs text-neutral-500">
-          Career profiles come with Plus and Pro.{" "}
+          Career profiles come with Pro.{" "}
           <Link href="/dashboard/upgrade" className="font-semibold text-accent-strong hover:text-accent">
             Upgrade
           </Link>

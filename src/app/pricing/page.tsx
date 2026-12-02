@@ -12,8 +12,8 @@ import { LifetimeDeal, PlanCards } from "@/components/pricing/PlanCards";
 import { FALLBACK_PRICING } from "@/lib/plans";
 import { pricingFaqs } from "@/lib/help-content";
 
-// Free, Plus and Pro with a billing-period toggle, the Plus Lifetime deal and
-// pay-per-CV (see components/pricing/PlanCards.tsx). A signed-in visitor
+// Free and Pro with a billing-period toggle, and Pro Lifetime (see
+// components/pricing/PlanCards.tsx). A signed-in visitor
 // starts checkout for that exact plan from here; a signed-out one goes to
 // /signup first — there's no anonymous checkout.
 
@@ -41,7 +41,7 @@ export default function PricingPage() {
           <h1 className="text-4xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.05]">
             Simple <span className="text-accent">pricing.</span>
           </h1>
-          <p className="mt-4 text-[16px] text-neutral-400">Start free. Pick a plan when you&apos;re applying a lot, or pay per CV when you&apos;re not.</p>
+          <p className="mt-4 text-[16px] text-neutral-400">Start free with your top job matches. Go Pro when you&apos;re ready to apply everywhere.</p>
         </Reveal>
 
         <Reveal delay={100} className="mt-12">

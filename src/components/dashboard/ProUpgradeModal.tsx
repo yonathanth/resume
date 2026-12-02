@@ -10,14 +10,13 @@ import {
   type CvUnlockProduct,
   type PaidTier,
 } from "@/lib/api";
-import { FALLBACK_PRICING, PERIODS, PERIOD_LABEL, PERIOD_WEEKS, describeLimits, formatPrice, planFeatures, weeklyPrice } from "@/lib/plans";
+import { FALLBACK_PRICING, PERIODS, PERIOD_LABEL, PERIOD_WEEKS, formatPrice, planFeatures, weeklyPrice } from "@/lib/plans";
 import { useChangePlan, usePricing, useStartProCheckout, useStartPurchase, useSubscriptionStatus } from "@/hooks/use-subscription";
-import { LifetimeScarcity } from "@/components/pricing/PlanCards";
 import type { PaywallDetails } from "@/hooks/use-pro-gate";
 
-// The paywall: Moxie jumping for the crown, then the options as rows — Plus,
-// Pro (most popular), the Plus Lifetime deal in its own ticket, and, when the
-// backend allows it, carrying on for free and paying for this CV at download.
+// The paywall: Moxie jumping for the crown, then the options as rows — Pro,
+// Pro Lifetime in its own ticket, and (for CVs locked before pay-per-CV was
+// retired) unlocking just one CV.
 // One Continue button acts on the selected row. Used by the CV flows (402
 // PRO_REQUIRED), paid-only features (career profiles, AI polish) and locked
 // downloads (UnlockCvModal).
@@ -44,8 +43,8 @@ interface PlanPaywallProps {
 
 const REASON_COPY: Record<PaywallDetails["reason"], { title: string; body: string }> = {
   free_used: {
-    title: "You've used your free CV.",
-    body: "",
+    title: "You've used your free one",
+    body: "Pro gives you a tailored CV for every job, every match and cover letters.",
   },
   plan_limit: {
     title: "You've reached this period's limit.",
@@ -56,7 +55,7 @@ const REASON_COPY: Record<PaywallDetails["reason"], { title: string; body: strin
     body: "Pay for one of them to make another, or get a plan and download them all.",
   },
   fair_use: { title: "You've reached the fair-use limit", body: "It resets with your next billing period." },
-  feature: { title: "This comes with Plus and Pro", body: "Upgrade to use it." },
+  feature: { title: "This comes with Pro", body: "Upgrade to use it." },
 };
 
 export function ProUpgradeModal({
@@ -92,7 +91,7 @@ export function ProUpgradeModal({
     ? "Unlock just this one, or get a plan and download every CV."
     : paywall && paywall.reason !== "feature"
       ? copy?.body
-      : reason ?? "Get more AI CVs and career profiles.";
+      : reason ?? "Every match, a tailored CV and cover letter for each job.";
   const fairUse = paywall?.reason === "fair_use";
   const subscribed = status?.planSource === "subscription" && status.subscriptionProvider === "DODO";
   // Plans worth offering: never the one they're on (or a lower one).
@@ -214,7 +213,7 @@ export function ProUpgradeModal({
                       <span>
                         <span className="block text-[15px] font-semibold text-neutral-950">{t === "pro" ? "Pro" : "Plus"}</span>
                         <span className="block text-[12.5px] font-medium text-neutral-900">
-                          {t === "pro" ? "Unlimited CVs + career profiles" : "Higher limits + career profiles"}
+                          {t === "pro" ? "Every match, tailored CVs, cover letters" : "Higher limits + career profiles"}
                         </span>
                       </span>
                       <span className="flex items-center gap-2 text-right">
@@ -232,7 +231,7 @@ export function ProUpgradeModal({
                 );
               })}
 
-              {/* Plus Lifetime — its own ticket, outside the radio rows */}
+              {/* Pro Lifetime — its own ticket, outside the radio rows */}
               {showLifetime && (
                 <button
                   type="button"
@@ -247,12 +246,9 @@ export function ProUpgradeModal({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13.5px] font-semibold text-neutral-950">
-                      Plus Lifetime · {formatPrice(lifetime.price)} once
+                      Pro Lifetime · {formatPrice(lifetime.price)} once
                     </span>
-                    <span className="block truncate text-[12px] text-amber-800">
-                      <LifetimeScarcity offer={lifetime.offer} theme="light" compact />
-                      <span className="text-neutral-500"> · {describeLimits(lifetime.limits)} a month</span>
-                    </span>
+                    <span className="block truncate text-[12px] text-amber-800">Pro forever, no subscription</span>
                   </span>
                   {!lifetimeOnSale ? (
                     <span className="shrink-0 rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-700">
@@ -420,7 +416,7 @@ export function CareerProfilesPaywall({ isOpen, onClose }: { isOpen: boolean; on
     <ProUpgradeModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Career profiles come with Plus and Pro"
+      title="Career profiles come with Pro"
       reason="Save your experience once per role and start every new CV from it. New CVs keep it up to date."
       dismissLabel="Back"
     />

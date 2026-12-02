@@ -18,7 +18,7 @@ import { SOFT_TONES, type SoftTone } from "@/components/dashboard/create-flow/Op
 const QUICK_LINKS: { title: string; description: string; icon: React.ComponentType<{ className?: string }>; tone: SoftTone; href: string }[] = [
   { title: "Get started", description: "Create a free account.", icon: UserPlus, tone: "peach", href: "/signup" },
   { title: "Browse templates", description: "See every layout.", icon: LayoutTemplate, tone: "sage", href: "/templates" },
-  { title: "Pricing", description: "Free, Plus and Pro plans.", icon: CreditCard, tone: "blue", href: "/pricing" },
+  { title: "Pricing", description: "Free and Pro plans.", icon: CreditCard, tone: "blue", href: "/pricing" },
   { title: "Log in", description: "Back to your CVs.", icon: LogIn, tone: "lavender", href: "/login" },
 ];
 
