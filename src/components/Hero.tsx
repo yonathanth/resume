@@ -28,7 +28,7 @@ function scoreClasses(score: number) {
 /** The right side of the hero: ranked matches, why the top one fits, and what's ready to send. */
 function HeroMatchesPreview() {
   return (
-    <div aria-hidden="true" className="relative mx-auto w-full max-w-[440px] pb-10 pt-2 lg:pb-14">
+    <div aria-hidden="true" className="relative mx-auto w-full max-w-[440px] pb-36 pt-2">
       <div className="hero-rise [animation-delay:260ms] overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-[0_30px_70px_-35px_rgba(15,17,21,0.45)]">
         <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-3.5">
           <span className="text-[14px] font-bold text-neutral-950">Your matches</span>
