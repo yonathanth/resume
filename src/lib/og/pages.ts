@@ -18,7 +18,7 @@ export const PAGE_CARDS = {
   },
   pricing: {
     title: "Start free. Upgrade when you need more.",
-    description: "Your first AI CV is free. Plus and Pro when you need more, or pay per CV.",
+    description: "Find jobs that fit you for free. Pro adds every match, tailored CVs and cover letters.",
     lines: ["Start free.", "Upgrade anytime."],
     accent: "free.",
     pose: "crown",

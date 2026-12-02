@@ -1,5 +1,5 @@
 import type { PricingCatalog } from "@/lib/api";
-import { formatPrice } from "@/lib/plans";
+import { FREE_FULL_MATCHES, formatPrice } from "@/lib/plans";
 
 // Help center content, shared by the dashboard Help page, the public /help
 // page and the pricing page's FAQ. Answers describe how the app actually
@@ -12,46 +12,25 @@ export const SUPPORT_EMAIL = "support@gomoxie.app";
 export type Faq = { q: string; a: string };
 export type FaqGroup = { topic: string; faqs: Faq[] };
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** "Your first AI CV is free" / "Your first 3 AI CVs are free". */
-function freeLine(p: PricingCatalog) {
-  const n = p.free.generations;
-  return n === 1 ? "Your first AI CV is free" : `Your first ${n} AI CVs are free`;
-}
-
-/** "$2.99 for a new CV, $1.99 for one tailored or improved from a CV you already have". */
-function payPerCvLine(p: PricingCatalog) {
-  return `${formatPrice(p.payPerCv.cv_new.price)} for a new CV, ${formatPrice(p.payPerCv.cv_edit.price)} for one tailored or improved from a CV you already have`;
-}
-
-/** "30 tailorings, 20 improvements and 8 new CVs". */
-function limitsLine(limits: { create: number; tailor: number; improve: number }) {
-  return `${plural(limits.tailor, "tailoring", "tailorings")}, ${plural(limits.improve, "improvement", "improvements")} and ${plural(limits.create, "new CV", "new CVs")}`;
-}
-
 /** The answers about plans and paying, shared by the help center and the pricing page. */
 function planFaqs(p: PricingCatalog) {
+  const pro = p.plans.pro;
   return {
     free: {
-      q: "How many CVs can I make for free?",
-      a: `${freeLine(p)}: a new one, a tailored one or an improved one, with every template, the full editor and your CV score. After that you can keep making CVs and pay only for the ones you download (${payPerCvLine(p)}), with up to ${plural(p.free.unpaidCvCap, "unpaid CV", "unpaid CVs")} waiting at a time. Editing by hand and switching templates never count, and if the AI fails to produce a CV, it doesn't count either.`,
+      q: "What do I get for free?",
+      a: `Search every job, see your top ${FREE_FULL_MATCHES} matches with how you fit, and get a weekly email of new ones. You also get one free AI CV of each kind: a new one, one tailored to a job and one improved, with every template, the full editor and your CV score. Editing by hand and switching templates never count, and if the AI fails to produce a CV, it doesn't count either.`,
     },
-    payPerCv: {
-      q: "How does paying per CV work?",
-      a: `Make your CV, edit it as much as you like, and pay when you download it: ${payPerCvLine(p)}. Any paid plan also unlocks the CVs you made on the free plan.`,
+    pro: {
+      q: "What does Pro add?",
+      a: `Every job match scored and explained, the full fit analysis (strengths, gaps and the keywords your CV is missing), a tailored CV and a cover letter for each job, daily job alerts, unlimited saved jobs, career profiles and AI polish. Pro is ${formatPrice(pro.weekly.price)} a week, ${formatPrice(pro.monthly.price)} a month or ${formatPrice(pro.quarterly.price)} for 3 months, renewing until you cancel, all under our fair use policy.`,
     },
-    plusVsPro: {
-      q: "What's the difference between Plus and Pro?",
-      a: `Plus is from ${formatPrice(p.plans.plus.weekly.price)} a week, with a set number of AI CVs each period (on the monthly plan: ${limitsLine(p.plusLimits.monthly)}). Pro is from ${formatPrice(p.plans.pro.weekly.price)} a week, with no limits under our fair use policy. Both add career profiles, your CV score's full breakdown and one-click AI polish. Each comes weekly, monthly or every 3 months, and renews until you cancel.`,
-    },
-    plusLimit: {
-      q: "What happens when I reach my Plus limit?",
-      a: "You can still make CVs and pay for each one when you download it, or move up to Pro for no limits. Your Plus limits reset at the start of each billing period.",
+    matching: {
+      q: "How does job matching work?",
+      a: "We read your CV and what you're after (job titles, countries, remote or not, level, pay), compare it with every open job, and rank them by how well they fit. The best ones get a short reason from our AI, and opening a job shows the full picture: what you already have, what's missing, and what to add to your CV. Jobs come straight from employers' own career pages and are refreshed several times a day.",
     },
     lifetime: {
-      q: "What is Plus Lifetime?",
-      a: `One payment of ${formatPrice(p.lifetime.price)} for Plus for good: ${limitsLine(p.lifetime.limits)} every month, reset monthly. It's only offered for a limited time; when it's available, you'll see it on the pricing page.`,
+      q: "What is Pro Lifetime?",
+      a: `One payment of ${formatPrice(p.lifetime.price)} for Pro for good, with no subscription to renew, under the same fair use as the monthly plan.`,
     },
     cancel: {
       q: "Can I cancel or switch plans anytime?",
@@ -94,7 +73,7 @@ export function faqGroups(pricing: PricingCatalog): FaqGroup[] {
       faqs: [
         {
           q: "What is the CV score?",
-          a: "Your CV's score shows how strong it is and lists what to fix next, from missing details to weak bullet points. Everyone sees what's missing; Plus and Pro add the full breakdown and one-click AI polish, which you can always undo.",
+          a: "Your CV's score shows how strong it is and lists what to fix next, from missing details to weak bullet points. Everyone sees what's missing; Pro adds the full breakdown and one-click AI polish, which you can always undo.",
         },
         {
           q: "Can I switch templates after I've started?",
@@ -119,7 +98,7 @@ export function faqGroups(pricing: PricingCatalog): FaqGroup[] {
       faqs: [
         {
           q: "What is a career profile?",
-          a: "A profile holds everything about you for one role you're going for, say \"Backend Engineer\" or \"Product Manager\": your experience, skills, education and projects. Fill it in yourself or save a CV to it, then every new CV for that role starts from all of it, with no retyping. Career profiles come with Plus and Pro; if you downgrade, they stay saved and readable.",
+          a: "A profile holds everything about you for one role you're going for, say \"Backend Engineer\" or \"Product Manager\": your experience, skills, education and projects. Fill it in yourself or save a CV to it, then every new CV for that role starts from all of it, with no retyping. Career profiles come with Pro; if you downgrade, they stay saved and readable.",
         },
         {
           q: "Will a new CV overwrite my profile?",
@@ -139,7 +118,7 @@ export function faqGroups(pricing: PricingCatalog): FaqGroup[] {
     },
     {
       topic: "Plan & billing",
-      faqs: [plans.plusVsPro, plans.plusLimit, plans.payPerCv, plans.lifetime, plans.cancel],
+      faqs: [plans.free, plans.pro, plans.matching, plans.lifetime, plans.cancel],
     },
     {
       topic: "Account & privacy",
@@ -163,7 +142,7 @@ export function pricingFaqs(pricing: PricingCatalog): Faq[] {
   const formats = faqGroups(pricing)
     .flatMap((g) => g.faqs)
     .find((f) => f.q === "Which file formats are supported?");
-  return [plans.free, plans.payPerCv, plans.plusVsPro, plans.plusLimit, plans.lifetime, plans.cancel, ...(formats ? [formats] : [])];
+  return [plans.free, plans.pro, plans.matching, plans.lifetime, plans.cancel, ...(formats ? [formats] : [])];
 }
 
 export const WRITING_TIPS = [

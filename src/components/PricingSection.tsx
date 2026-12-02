@@ -9,8 +9,8 @@ import { hasSession } from "@/lib/api";
 import { useSubscriptionStatus } from "@/hooks/use-subscription";
 import { LifetimeDeal, PlanCards } from "@/components/pricing/PlanCards";
 
-// The home page's pricing: the same Free / Plus / Pro cards as /pricing, in
-// the home page's light style. The lifetime deal, pay per CV and the FAQ are
+// The home page's pricing: the same Free / Pro cards as /pricing, in
+// the home page's light style. Pro Lifetime and the FAQ are
 // on /pricing.
 export function PricingSection() {
   const hasMounted = useHasMounted();
