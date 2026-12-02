@@ -16,6 +16,7 @@ import { HiredAtStrip } from "./landing/HiredAtStrip";
 import { FeaturesSection } from "./landing/FeaturesSection";
 import { MoxiePeek } from "./landing/MoxiePeek";
 import { ReviewsSection } from "./landing/ReviewsSection";
+import { JobsHowItWorks } from "./landing/JobsHowItWorks";
 
 // The single before & after ("Recruiters give you six seconds", Robel Kassa) —
 // hidden for now; the swipeable "Real results" stories below take its place.
@@ -32,13 +33,13 @@ const SHOW_REVIEWS = false;
 export function HomePage() {
   const router = useRouter();
 
-  // Signed-in visitors go straight to their dashboard. The dashboard's own
+  // Signed-in visitors go straight to their job matches. The dashboard's own
   // logo links to "/?home", so they can still open this page on purpose.
   // Only the local "signed in" hint is checked (no refresh call), so
   // logged-out visitors never wait on the network to see the page.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("home")) return;
-    if (hasSession()) router.replace("/dashboard");
+    if (hasSession()) router.replace("/dashboard/jobs");
   }, [router]);
 
   return (
@@ -52,21 +53,27 @@ export function HomePage() {
 
       {/* Main Content Sections */}
       <main className="relative z-10 flex flex-col">
-        {/* Mobbin-inspired Hero */}
+        {/* Jobs that fit you, with a live count of open jobs */}
         <Hero />
+
+        {/* How matching works: add a CV, see jobs that fit, apply */}
+        <div className={`${styles.sectionScene} ${styles.glowLeft}`}>
+          <LandingDetail kind="keywords" />
+          <JobsHowItWorks />
+        </div>
 
         {/* Where users got hired */}
         {SHOW_HIRED_AT && <HiredAtStrip />}
 
-        {/* Everything it does: create, improve, tailor, and the tools around them */}
+        {/* The CV tools that come with every application: create, improve, tailor */}
         <div className={`${styles.sectionScene} ${styles.glowRight}`}>
           <LandingDetail kind="resume" />
           <FeaturesSection />
         </div>
 
-        {/* How It Works (Directly below Hero) */}
+        {/* Building the CV itself, step by step */}
         <div className={`${styles.sectionScene} ${styles.glowLeft}`}>
-          <LandingDetail kind="keywords" />
+          <LandingDetail kind="resume" />
           <HowItWorks />
         </div>
 

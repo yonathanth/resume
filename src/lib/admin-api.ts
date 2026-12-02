@@ -778,3 +778,44 @@ export const listFeedback = (query: {
   from?: string;
   to?: string;
 }) => get<Paged<FeedbackEntry> & { summary: FeedbackSummary }>("/feedback", query);
+
+// ── Jobs: sources and how matching is used
+
+export interface AdminJobsOverview {
+  jobs: { open: number; embedded: number; newToday: number; closedToday: number };
+  bySource: { source: string; open: number }[];
+  byLanguage: { language: string | null; open: number }[];
+  boards: { total: number; failing: number; inactive: number; lastSuccessAt: string | null };
+  usage: { matchingUsers: number; matches: number; savedJobs: number; applied: number; coverLetters: number; alerts: Record<string, number> };
+}
+
+export interface AdminJobSource {
+  id: string;
+  ats: string;
+  slug: string;
+  name: string;
+  active: boolean;
+  openJobs: number;
+  failCount: number;
+  lastError: string | null;
+  lastFetchedAt: string | null;
+  lastSuccessAt: string | null;
+}
+
+export type AdminJobSourceStatus = "all" | "failing" | "inactive" | "active";
+
+export function getJobsOverview() {
+  return get<AdminJobsOverview>("/jobs/overview");
+}
+
+export function listJobSources(query: { status?: AdminJobSourceStatus; ats?: string; q?: string; page?: number; pageSize?: number }) {
+  return get<Paged<AdminJobSource> & { byAts: { ats: string; boards: number; openJobs: number }[] }>("/jobs/sources", query);
+}
+
+export function setJobSourceActive(id: string, active: boolean) {
+  return send<{ active: boolean; closed: number }>("PATCH", `/jobs/sources/${id}`, { active });
+}
+
+export function fetchJobSourceNow(id: string) {
+  return send<{ ok: boolean; created: number; updated: number; closed: number; inMarket: number; error?: string }>("POST", `/jobs/sources/${id}/fetch`);
+}

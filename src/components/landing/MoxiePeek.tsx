@@ -220,7 +220,7 @@ export function MoxiePeek() {
             </button>
           </div>
           <p className="moxie-continue-in mt-0.5 pl-0.5 text-[12.5px] leading-snug text-neutral-500 [animation-delay:1s] sm:text-[13px]">
-            Want a quick start? It's free.
+            Want a quick start? It&apos;s free.
           </p>
 
           {/* The quick start: no account needed until the AI runs (see /try) */}

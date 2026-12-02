@@ -87,9 +87,9 @@ export function FeaturesSection() {
     <section id="features" className="mx-auto w-full max-w-page px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <Reveal className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-5xl sm:leading-[1.08]">
-          Start <span className="text-accent">wherever</span> you are.
+          Every application, <span className="text-accent">ready</span>.
           <br />
-          <span className="text-neutral-400">We take it from there.</span>
+          <span className="text-neutral-400">Your CV, done for each job.</span>
         </h2>
       </Reveal>
 
@@ -98,9 +98,9 @@ export function FeaturesSection() {
           <div className="grid grid-cols-1 lg:min-h-[480px] lg:grid-cols-[1.05fr_1fr]">
             {/* The pitch */}
             <div className="flex flex-col justify-center px-6 pb-8 pt-2 sm:px-10 sm:pb-10 lg:p-12">
-              <h3 className="text-2xl font-bold tracking-tight text-neutral-950 sm:text-[32px] sm:leading-[1.15]">Everything your CV needs, in one place.</h3>
+              <h3 className="text-2xl font-bold tracking-tight text-neutral-950 sm:text-[32px] sm:leading-[1.15]">A CV for every job, in minutes.</h3>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-neutral-600 sm:text-base">
-                Starting from nothing, fixing an old CV, or applying for a specific role: create, improve, tailor and polish it all here.
+                No CV yet, an old one to fix, or a job to apply for: build it, improve it, tailor it to the posting and check its score before you send it.
               </p>
 
               <div className="mt-8 flex flex-col gap-2.5 sm:flex-row sm:items-center">

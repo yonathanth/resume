@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Briefcase,
   Activity,
   BarChart3,
   Bell,
@@ -47,6 +48,7 @@ const NAV: { href: string; label: string; icon: React.ComponentType<{ className?
   { href: "/admin/insights", label: "Insights", icon: TrendingUp },
   { href: "/admin/feedback", label: "Feedback", icon: MessageSquare },
   { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/jobs", label: "Jobs", icon: Briefcase },
   { href: "/admin/billing", label: "Subscriptions & Payments", icon: CreditCard },
   { href: "/admin/plans", label: "Plans & Entitlements", icon: KeyRound },
   { href: "/admin/notifications", label: "Notifications", icon: Bell },
