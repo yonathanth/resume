@@ -25,7 +25,6 @@ import { ApiError } from "@/lib/api";
 import type { TrackerStatus } from "@/lib/jobs-api";
 import { dashboardFlowHref } from "@/lib/flow-url";
 import { useJob, useSaveJob, useUnsaveJob } from "@/hooks/use-jobs";
-import { CompanyAvatar } from "./JobCard";
 import { FitPanel } from "./FitPanel";
 import { CoverLetterModal } from "./CoverLetterModal";
 import { EMPLOYMENT_LABEL, STATUS_LABEL, TRACKER_STATUSES, WORKPLACE_LABEL, postedAgo, postedDate, salaryText } from "./job-format";
@@ -123,8 +122,7 @@ export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: 
         {job.closedAt && (
           <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] font-medium text-amber-800">This job is no longer listed by the employer.</p>
         )}
-        <div className="flex items-start gap-3.5">
-          <CompanyAvatar name={job.companyName} size={48} />
+        <div>
           <div className="min-w-0">
             <h1 className="text-[21px] font-bold leading-snug tracking-tight text-neutral-950">{job.title}</h1>
             <p className="mt-1 text-[14px] text-neutral-600">
