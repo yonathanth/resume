@@ -4,6 +4,7 @@ import React, { useRef } from "react";
 import Link from "next/link";
 import {
   Briefcase,
+  SquareKanban,
   LayoutDashboard,
   User,
   FolderKanban,
@@ -23,6 +24,7 @@ import { Moxie, type MoxieHandle } from "@/components/moxie";
 
 export type DashboardTab =
   | "jobs"
+  | "tracker"
   | "builder"
   | "career-profiles"
   | "past-projects"
@@ -48,6 +50,7 @@ type NavItem = {
 
 const TOP_NAV_ITEMS: NavItem[] = [
   { id: "jobs", label: "Jobs", href: "/dashboard/jobs", icon: Briefcase },
+  { id: "tracker", label: "Tracker", href: "/dashboard/tracker", icon: SquareKanban },
   { id: "builder", label: "The Builder", href: "/dashboard", icon: LayoutDashboard },
   { id: "career-profiles", label: "Career Profiles", href: "/dashboard/career-profiles", icon: User, proOnly: true },
   { id: "past-projects", label: "Past Projects", href: "/dashboard/past-projects", icon: FolderKanban },

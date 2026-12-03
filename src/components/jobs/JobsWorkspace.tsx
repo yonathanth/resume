@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Bookmark, Crown, Inbox, Loader2, RefreshCw, Search, Settings2, Target } from "lucide-react";
+import { Crown, Inbox, Loader2, RefreshCw, Search, Settings2, Target } from "lucide-react";
 import { ApiError, isPaidPlan } from "@/lib/api";
 import type { TrackerStatus } from "@/lib/jobs-api";
 import { useJobMatches, useJobPreferences, useRefreshMatches, useSavedJobs } from "@/hooks/use-jobs";
@@ -13,13 +13,12 @@ import { JobDetailPane, type JobDetailContext } from "./JobDetailPane";
 import { JobPreferencesModal } from "./JobPreferencesModal";
 import { JobsSplit, Pager } from "./JobsSplit";
 import { EMPTY_SEARCH, SearchJobs, type SearchState } from "./SearchJobs";
-import { STATUS_LABEL, TRACKER_STATUSES } from "./job-format";
+import { STATUS_LABEL } from "./job-format";
 
-type Tab = "matches" | "search" | "tracker";
+type Tab = "matches" | "search";
 const TABS: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "matches", label: "Matches", icon: Target },
   { id: "search", label: "Search", icon: Search },
-  { id: "tracker", label: "Saved & applied", icon: Bookmark },
 ];
 const MATCHES_PAGE_SIZE = 20;
 
@@ -83,7 +82,6 @@ export function JobsWorkspace() {
   const [matchesPage, setMatchesPage] = useState(1);
   const matches = useJobMatches(matchesPage, MATCHES_PAGE_SIZE);
   const [search, setSearch] = useState<SearchState>(EMPTY_SEARCH);
-  const [trackerFilter, setTrackerFilter] = useState<TrackerStatus | "all">("all");
   const [prefsOpen, setPrefsOpen] = useState(params.get("preferences") === "1");
   const [paywall, setPaywall] = useState<string | null>(null);
   const [refreshNote, setRefreshNote] = useState<string | null>(null);
@@ -144,47 +142,6 @@ export function JobsWorkspace() {
   let list: React.ReactNode;
   if (tab === "search") {
     list = <SearchJobs state={search} onChange={setSearch} selectedId={selectedId} onSelect={selectJob} savedStatus={(id) => savedStatus.get(id)} />;
-  } else if (tab === "tracker") {
-    const items = (saved.data?.items ?? []).filter((s) => trackerFilter === "all" || s.status === trackerFilter);
-    list = (
-      <div>
-        <div className="sticky top-0 z-10 flex gap-1.5 overflow-x-auto border-b border-neutral-200 bg-white px-4 py-3">
-          {(["all", ...TRACKER_STATUSES] as const).map((s) => {
-            const count = s === "all" ? (saved.data?.total ?? 0) : (saved.data?.counts[s] ?? 0);
-            const on = trackerFilter === s;
-            return (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setTrackerFilter(s)}
-                className={`shrink-0 rounded-full border px-2.5 py-1 text-[12.5px] font-semibold cursor-pointer ${on ? "border-neutral-950 bg-neutral-950 text-white" : "border-neutral-200 text-neutral-700 hover:border-neutral-300"}`}
-              >
-                {s === "all" ? "All" : STATUS_LABEL[s]} <span className={on ? "text-neutral-300" : "text-neutral-400"}>{count}</span>
-              </button>
-            );
-          })}
-        </div>
-        {saved.data?.limit != null && (
-          <p className="border-b border-neutral-100 px-5 py-2.5 text-[12.5px] text-neutral-500">
-            {saved.data.total} of {saved.data.limit} saved on Free.{" "}
-            <button type="button" onClick={() => ctx.onUpgrade("Save and track as many jobs as you like with Pro.")} className="font-semibold text-neutral-900 underline underline-offset-2 cursor-pointer">
-              Save more with Pro
-            </button>
-          </p>
-        )}
-        {saved.isPending ? (
-          Array.from({ length: 4 }, (_, i) => <JobCardSkeleton key={i} />)
-        ) : items.length === 0 ? (
-          <div className="flex flex-col items-center px-8 py-14 text-center">
-            <Bookmark className="h-8 w-8 text-neutral-300" />
-            <p className="mt-3 text-sm font-semibold text-neutral-800">{trackerFilter === "all" ? "No saved jobs yet" : `Nothing in ${STATUS_LABEL[trackerFilter as TrackerStatus]}`}</p>
-            <p className="mt-1 text-[13px] text-neutral-500">Save jobs you like and track each application here, from applied to offer.</p>
-          </div>
-        ) : (
-          items.map((s) => <JobCard key={s.job.id} job={s.job} selected={s.job.id === selectedId} onSelect={() => selectJob(s.job.id)} status={STATUS_LABEL[s.status]} />)
-        )}
-      </div>
-    );
   } else {
     const data = matches.data;
     const updating = refresh.isPending;
@@ -274,7 +231,6 @@ export function JobsWorkspace() {
         {TABS.map((t) => {
           const Icon = t.icon;
           const on = t.id === tab;
-          const count = t.id === "tracker" ? saved.data?.total : undefined;
           return (
             <button
               key={t.id}
@@ -285,7 +241,6 @@ export function JobsWorkspace() {
             >
               <Icon className="h-4 w-4" />
               {t.label}
-              {count ? <span className="rounded-full bg-neutral-100 px-1.5 text-[11px] font-bold text-neutral-600">{count}</span> : null}
               {on && <span aria-hidden className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent" />}
             </button>
           );

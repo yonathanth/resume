@@ -39,6 +39,7 @@ function initialOnboardingDeferral(): boolean {
 // The sidebar's pages, listed in the top bar's menu on small screens.
 const MOBILE_NAV_ITEMS: { href: string; label: string }[] = [
   { href: "/dashboard/jobs", label: "Jobs" },
+  { href: "/dashboard/tracker", label: "Tracker" },
   { href: "/dashboard", label: "The Builder" },
   { href: "/dashboard/career-profiles", label: "Career Profiles" },
   { href: "/dashboard/past-projects", label: "Past Projects" },
@@ -48,6 +49,7 @@ const MOBILE_NAV_ITEMS: { href: string; label: string }[] = [
 // Each page's title, shown only in the top bar.
 const PAGE_TITLES: Record<DashboardTab, string> = {
   jobs: "Jobs",
+  tracker: "Application Tracker",
   builder: "The Builder",
   "career-profiles": "Career Profiles",
   "past-projects": "Past Projects",
@@ -58,6 +60,7 @@ const PAGE_TITLES: Record<DashboardTab, string> = {
 };
 const TAB_HREFS: Record<DashboardTab, string> = {
   jobs: "/dashboard/jobs",
+  tracker: "/dashboard/tracker",
   builder: "/dashboard",
   "career-profiles": "/dashboard/career-profiles",
   "past-projects": "/dashboard/past-projects",
@@ -117,6 +120,8 @@ function DashboardChrome({ children }: { children: React.ReactNode }) {
 
   const activeTab: DashboardTab = pathname.startsWith("/dashboard/jobs")
     ? "jobs"
+    : pathname.startsWith("/dashboard/tracker")
+      ? "tracker"
     : pathname.startsWith("/dashboard/career-profiles")
     ? "career-profiles"
     : pathname.startsWith("/dashboard/past-projects")
