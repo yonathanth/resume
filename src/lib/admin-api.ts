@@ -172,6 +172,19 @@ export interface Overview {
     freeUsesSpent: Record<FlowKey, number>;
     usersWhoUsedFree: Record<FlowKey, number>;
   };
+  /** Job search: counts are current except the "in period" ones (fitsOpened onwards, newMatchingUsers). */
+  jobs: {
+    source: "database";
+    openJobs: number;
+    matchingUsers: number;
+    newMatchingUsers: number;
+    fitsOpened: number;
+    saved: number;
+    applied: number;
+    coverLetters: number;
+    alertsSent: number;
+    alertsFailed: number;
+  };
   ai: {
     source: "tracked";
     trackingSince: string | null;
@@ -210,6 +223,8 @@ export interface InsightsSegment {
   onboarded: number;
   firstCv: number;
   downloaded: number;
+  /** Started job matching. */
+  matching: number;
   pro: number;
 }
 
@@ -219,6 +234,10 @@ export interface Insights {
   /** When the first product event was recorded; event-based numbers start here. */
   trackingSince: string | null;
   funnel: { key: string; label: string; count: number; of: number }[];
+  /** The same cohort's way into job search: resume for matching → matches → fit → saved → applied → cover letter. */
+  jobsFunnel: { key: string; label: string; count: number; of: number }[];
+  /** Where people added their resume for matching, in the period (people, not events). */
+  jobsResumeSurfaces: { value: string; count: number }[];
   segments: Record<"intent" | "careerStage" | "source" | "surface", InsightsSegment[]>;
   attribution: Record<"utmSource" | "utmCampaign" | "referrer" | "quickLink", { value: string; count: number }[]>;
   onboarding: { steps: { step: string; viewed: number; skipped: number }[] };
@@ -412,9 +431,51 @@ export interface UserDetail {
   ai: { totals: { status: string; count: number; tokens: number }[]; recent: AiEventRow[] };
   emails: EmailLogRow[];
   audit: AuditEntry[];
+  jobs: UserJobs;
+}
+
+export type JobAlertFrequency = "off" | "daily" | "weekly";
+
+/** A job as the user page lists it. */
+export interface AdminJobBrief {
+  id: string;
+  title: string;
+  companyName: string;
+  locationText: string | null;
+  closedAt: string | null;
+}
+
+export interface UserJobs {
+  /** Null until they set up job search. */
+  preferences: {
+    targetTitles: string[];
+    countries: string[];
+    workplaceTypes: string[];
+    employmentTypes: string[];
+    seniority: string | null;
+    salaryMin: number | null;
+    salaryCurrency: string | null;
+    cvDocumentId: string | null;
+    /** Has a resume to match on. */
+    matching: boolean;
+    matchedAt: string | null;
+    alertFrequency: JobAlertFrequency;
+    alertsSentAt: string | null;
+    createdAt: string;
+  } | null;
+  matches: number;
+  fitsOpened: number;
+  savedByStatus: Record<string, number>;
+  coverLetters: number;
+  topMatches: { score: number; reason: string | null; analyzedAt: string | null; job: AdminJobBrief }[];
+  saved: { status: string; appliedAt: string | null; updatedAt: string; note: string | null; job: AdminJobBrief }[];
 }
 
 export const getUser = (id: string) => get<UserDetail>(`/users/${id}`);
+export const refreshUserMatches = (id: string, reason?: string) =>
+  send<{ matched: number; aiRanked: boolean }>("POST", `/users/${id}/jobs/refresh-matches`, { reason });
+export const setUserJobAlerts = (id: string, frequency: JobAlertFrequency, reason: string) =>
+  send<Ok>("POST", `/users/${id}/jobs/alerts`, { frequency, reason });
 
 type Ok = { success: true };
 export const verifyUserEmail = (id: string, reason: string) => send<Ok>("POST", `/users/${id}/verify-email`, { reason });
@@ -787,7 +848,14 @@ export interface AdminJobsOverview {
   byLanguage: { language: string | null; open: number }[];
   boards: { total: number; failing: number; inactive: number; lastSuccessAt: string | null };
   usage: { matchingUsers: number; matches: number; savedJobs: number; applied: number; coverLetters: number; alerts: Record<string, number> };
+  /** Job alert emails in the last 7 days. */
+  alertEmails: { sent: number; failed: number; skipped: number; lastSentAt: string | null };
+  /** The jobs most people saved. */
+  topSaved: { id: string; title: string; companyName: string; closed: boolean; saves: number; applied: number }[];
 }
+
+export const JOB_ATS = ["greenhouse", "lever", "lever_eu", "ashby", "smartrecruiters", "usajobs", "workday"] as const;
+export type JobAts = (typeof JOB_ATS)[number];
 
 export interface AdminJobSource {
   id: string;
@@ -814,6 +882,11 @@ export function listJobSources(query: { status?: AdminJobSourceStatus; ats?: str
 
 export function setJobSourceActive(id: string, active: boolean) {
   return send<{ active: boolean; closed: number }>("PATCH", `/jobs/sources/${id}`, { active });
+}
+
+/** Add an employer's board; it's fetched straight away. */
+export function addJobSource(input: { ats: JobAts; slug: string; name: string }) {
+  return send<{ id: string; ok: boolean; created: number; updated: number; closed: number; inMarket: number; error?: string }>("POST", "/jobs/sources", input);
 }
 
 export function fetchJobSourceNow(id: string) {

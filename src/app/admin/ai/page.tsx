@@ -34,7 +34,32 @@ const PERIODS = [7, 30, 90] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const EVENTS_PAGE_SIZE = 25;
 
-const OPERATIONS = ["cv_generation", "polish_summary", "role_match", "jd_analysis", "cv_review", "cv_polish"] as const;
+const OPERATIONS = [
+  "cv_generation",
+  "polish_summary",
+  "role_match",
+  "jd_analysis",
+  "cv_review",
+  "cv_polish",
+  "job_rank",
+  "job_fit",
+  "cover_letter",
+  "job_embedding",
+] as const;
+
+/** What each operation is, for the filter. */
+const OPERATION_LABEL: Record<(typeof OPERATIONS)[number], string> = {
+  cv_generation: "Resume generation",
+  polish_summary: "Summary polish",
+  role_match: "Career profile matching",
+  jd_analysis: "Job description analysis",
+  cv_review: "Resume review",
+  cv_polish: "Resume polish",
+  job_rank: "Job match ranking",
+  job_fit: "Job fit analysis",
+  cover_letter: "Cover letter",
+  job_embedding: "Job and resume embeddings",
+};
 
 type StatusKind = "ok" | "user" | "provider" | "app" | "platform";
 
@@ -442,7 +467,7 @@ function EventsSection({
                 <option value="">All operations</option>
                 {OPERATIONS.map((o) => (
                   <option key={o} value={o}>
-                    {o}
+                    {OPERATION_LABEL[o]} ({o})
                   </option>
                 ))}
               </select>

@@ -217,6 +217,44 @@ function RevenueCard({ data }: { data: Overview }) {
   );
 }
 
+/** Job search: how many people use matching, and what they did with it in the period. */
+function JobSearchCard({ data }: { data: Overview }) {
+  const j = data.jobs;
+  const period = periodLabel(data.days);
+  const items: [string, number, string][] = [
+    ["Open jobs", j.openJobs, "Now"],
+    ["People matching", j.matchingUsers, `+${formatNumber(j.newMatchingUsers)} started (${period})`],
+    ["Fits opened", j.fitsOpened, period],
+    ["Jobs saved", j.saved, period],
+    ["Marked applied", j.applied, period],
+    ["Cover letters", j.coverLetters, period],
+  ];
+  return (
+    <Card
+      title={
+        <span className="inline-flex items-center gap-2">
+          Job search <SourceTag source="database" />
+        </span>
+      }
+      description={`Matching, the tracker and cover letters · last ${data.days} days`}
+      actions={<CardLink href="/admin/jobs">Jobs</CardLink>}
+    >
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {items.map(([label, value, hint]) => (
+          <div key={label}>
+            <dt className="text-xs font-semibold text-neutral-500">{label}</dt>
+            <dd className="mt-0.5 text-lg font-bold tabular-nums text-neutral-950">{formatNumber(value)}</dd>
+            <dd className="text-[11px] text-neutral-400">{hint}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className={`mt-4 text-xs ${j.alertsFailed > 0 ? "text-rose-700" : "text-neutral-500"}`}>
+        Job alert emails: {formatNumber(j.alertsSent)} sent{j.alertsFailed > 0 ? `, ${formatNumber(j.alertsFailed)} failed` : ""} in the last {data.days} days.
+      </p>
+    </Card>
+  );
+}
+
 function AiSummaryCard({ data }: { data: Overview }) {
   const ai = data.ai;
   const items: [string, number, "neutral" | "good" | "bad" | "warn"][] = [
@@ -502,9 +540,9 @@ function OverviewBody({ data }: { data: Overview }) {
         />
         <StatCard label="Suspended" value={formatNumber(users.suspended)} tone={users.suspended > 0 ? "bad" : "neutral"} hint="Can't sign in or use the app" source="database" />
         <StatCard
-          label="Plus & Pro users"
+          label="Pro users"
           value={formatNumber(plans.pro)}
-          hint={`${formatNumber(plans.paid)} paying · ${formatNumber(plans.complimentary)} granted or lifetime`}
+          hint={`${formatNumber(plans.paid)} paying · ${formatNumber(plans.complimentary)} granted or lifetime (incl. legacy Plus)`}
           tone="good"
           source="database"
         />
@@ -525,6 +563,8 @@ function OverviewBody({ data }: { data: Overview }) {
         />
         <StatCard label="Career profiles" value={formatNumber(content.totalProfiles)} hint="All time" source="database" />
       </div>
+
+      <JobSearchCard data={data} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <Card

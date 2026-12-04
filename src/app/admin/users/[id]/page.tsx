@@ -13,9 +13,10 @@ import { OverviewTab } from "@/components/admin/users/OverviewTab";
 import { AccessTab } from "@/components/admin/users/AccessTab";
 import { BillingTab } from "@/components/admin/users/BillingTab";
 import { ActivityTab } from "@/components/admin/users/ActivityTab";
+import { JobsTab } from "@/components/admin/users/JobsTab";
 import { ProBadge, displayName } from "@/components/admin/users/shared";
 
-type TabId = "overview" | "access" | "billing" | "activity";
+type TabId = "overview" | "jobs" | "access" | "billing" | "activity";
 
 function BackLink() {
   return (
@@ -105,6 +106,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       <Tabs<TabId>
         tabs={[
           { id: "overview", label: "Overview" },
+          { id: "jobs", label: "Job search", count: detail.jobs.matches || undefined },
           { id: "access", label: "Access & entitlements", count: activeGrants || undefined },
           { id: "billing", label: "Billing", count: detail.payments.length || undefined },
           { id: "activity", label: "Activity" },
@@ -114,6 +116,7 @@ export default function AdminUserDetailPage({ params }: { params: Promise<{ id: 
       />
 
       {tab === "overview" && <OverviewTab detail={detail} />}
+      {tab === "jobs" && <JobsTab detail={detail} />}
       {tab === "access" && <AccessTab detail={detail} />}
       {tab === "billing" && <BillingTab detail={detail} />}
       {tab === "activity" && <ActivityTab detail={detail} />}
