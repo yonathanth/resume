@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PenLine, Upload, X } from "lucide-react";
 import { setHeroHandoff } from "@/lib/hero-handoff";
-import { Moxie, MOXIE_GROUND, type MoxieHandle } from "@/components/moxie";
+import { Moxie, MoxieLoader, MOXIE_GROUND, type MoxieHandle } from "@/components/moxie";
 import { EDGE_X, PEEK_BUBBLE_AT, PEEK_OUT_AT } from "@/components/moxie/moxie.animations";
 import { WordByWord } from "@/components/moxie/WordByWord";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -20,8 +20,7 @@ const PEEK_EVERY_MS = [3000, 4000] as const;
 const PEEK_FOR_MS = 2800;
 /** The controller eases her to neutral before an animation starts; her beats are counted from after it. */
 const SETTLE_MS = 350;
-/** Her celebration when a resume is picked, before the flow opens. */
-const CELEBRATE_MS = 900;
+
 /** Past this much of the first screen, she shrinks back to a peek (a tap brings the quick start back). */
 const MINI_AFTER = 0.6;
 /** Moxie "typing" before her line arrives (moxie-typing in globals.css). */
@@ -66,6 +65,13 @@ export function MoxiePeek() {
   const [scrolled, setScrolled] = useState(false);
   const [opened, setOpened] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  /** A resume was picked: Moxie takes it over the whole screen while /try/match opens. */
+  const [handingOff, setHandingOff] = useState(false);
+
+  // The quick start's next page, loaded ahead so picking a resume moves on at once.
+  useEffect(() => {
+    router.prefetch("/try/match");
+  }, [router]);
 
   const clearTimers = () => {
     timers.current.forEach(clearTimeout);
@@ -151,12 +157,9 @@ export function MoxiePeek() {
     }
     setFileError(null);
     setHeroHandoff({ file });
-    if (reducedMotion) {
-      router.push("/try/match");
-      return;
-    }
-    moxieRef.current?.play("celebrate");
-    window.setTimeout(() => router.push("/try/match"), CELEBRATE_MS);
+    // No waiting on the home page: Moxie takes the resume over the whole screen, and the flow opens under her.
+    setHandingOff(true);
+    router.push("/try/match");
   };
 
   const mini = scrolled && !opened;
@@ -183,6 +186,8 @@ export function MoxiePeek() {
     if (reveal === "peek") moxieRef.current?.play("peekEdge");
     else if (was.reveal === "peek") moxieRef.current?.play(reveal === "out" ? "peekEdgeOut" : "peekEdgeAway");
   }, [reveal, stage]);
+
+  if (handingOff) return <MoxieLoader animation="read" intro="wave" messages={["Got it! Opening your resume…"]} />;
 
   return (
     <div className="[--peek-size:84px] sm:[--peek-size:96px] lg:[--peek-size:112px]">
