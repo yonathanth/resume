@@ -11,56 +11,52 @@ export interface TourStep {
   onShow?: () => void;
 }
 
-// The Builder's own content: both tours start with it (the dashboard layout
-// goes to the Builder before starting the tour).
-const BUILDER_STEPS: TourStep[] = [
-  {
-    target: "builder-actions",
-    title: "Start here",
-    body: "Create a new resume, improve one you already have, tailor it to a job posting, or write a cover letter.",
-  },
-  {
-    target: "recent-resumes",
-    title: "Your documents",
-    body: "Your latest resumes and cover letters show below. Open one to edit it, or See all for every one you've made.",
-  },
-];
-
-/** The dashboard tour, started from the top bar's menu. */
+// The dashboard tour follows the sidebar (on screen on every page), jobs
+// first: find jobs that fit, track them, and make what you send for each.
 const DASHBOARD_STEPS: TourStep[] = [
-  ...BUILDER_STEPS,
+  {
+    target: "jobs",
+    title: "Jobs that fit you",
+    body: "Open jobs ranked by how well they fit your resume, with the reasons. Open one to see how you fit, then tailor your resume and write its cover letter right there.",
+  },
+  {
+    target: "tracker",
+    title: "Your tracker",
+    body: "Save the jobs you like and move them along as you go: applied, interviewing, offer. Nothing to follow up slips by.",
+  },
+  {
+    target: "builder",
+    title: "The Builder",
+    body: "Make or improve a resume, tailor one to any job posting, or write a cover letter, even for a job you found somewhere else. Everything you made is here.",
+  },
   {
     target: "career-profiles",
     title: "Career Profiles",
-    body: "One profile per role you're going for. Each remembers your skills and history, so new resumes start half-written.",
-  },
-  {
-    target: "jobs",
-    title: "Jobs",
-    body: "Open jobs ranked by how well you fit, with the reasons. Tailor your resume or write a cover letter for any of them.",
+    body: "One per role you're going for (Pro). Each remembers your skills and history, so new resumes start half-written, and you can match jobs to one.",
   },
   {
     target: "templates",
     title: "Templates",
-    body: "Browse every layout with real example content. Switching templates later never loses anything you wrote.",
+    body: "Every layout, with real example content. Switching templates later never loses anything you wrote.",
   },
   {
     target: "menu",
     title: "The menu",
-    body: "Help, this tour, your account settings, and logging out all live here.",
+    body: "Your plan and account settings, Help, this tour, and logging out.",
   },
 ];
 
-/**
- * The same tour below md, where the sidebar is hidden: the Builder's content,
- * then the menu (which holds the other pages).
- */
+// Phones have no sidebar: one look at where things are.
 const MOBILE_DASHBOARD_STEPS: TourStep[] = [
-  ...BUILDER_STEPS,
+  {
+    target: "tour-welcome",
+    title: "Jobs that fit you",
+    body: "Your matches are open jobs ranked by how well they fit your resume. Open one to tailor your resume and write its cover letter right there.",
+  },
   {
     target: "menu",
-    title: "Everything else is in the menu",
-    body: "Jobs, your tracker, Career Profiles and Templates, plus Help, Settings and this tour.",
+    title: "Everything is in the menu",
+    body: "Jobs, your tracker, the Builder, Career Profiles and Templates, plus your plan, Help and this tour.",
   },
 ];
 

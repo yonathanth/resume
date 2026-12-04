@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { getCvDocument, getSubscriptionStatus, planTier } from "@/lib/api";
+import { confirmCheckoutReturn, getCvDocument, getSubscriptionStatus, planTier } from "@/lib/api";
 import {
   clearPendingPurchase,
   markPaidReturn,
@@ -88,6 +88,14 @@ export default function DodoReturnPage() {
     };
 
     const poll = async () => {
+      // First, have the backend read this checkout from Dodo and apply it, so
+      // the plan doesn't depend on the webhook arriving (it never reaches a
+      // local backend). The polling below still covers a slow Dodo.
+      const params = new URLSearchParams(window.location.search);
+      const subscriptionId = params.get("subscription_id") ?? undefined;
+      const paymentId = params.get("payment_id") ?? undefined;
+      if (subscriptionId || paymentId) await confirmCheckoutReturn({ subscriptionId, paymentId }).catch(() => undefined);
+
       for (let attempt = 0; attempt < MAX_POLLS && !cancelled; attempt++) {
         try {
           if (await isDone()) {
