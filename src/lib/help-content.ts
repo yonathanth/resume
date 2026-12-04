@@ -94,7 +94,7 @@ export function faqGroups(pricing: PricingCatalog): FaqGroup[] {
         },
         {
           q: "Can gomoxie write my cover letter?",
-          a: "Yes, with Pro. Open a job and ask for a cover letter: it's written from your resume for that specific job, in plain, natural language rather than a template. Read it over and edit anything before you send it.",
+          a: "Yes. Open a job and ask for a cover letter, or paste the description of a job you found somewhere else: it's written from your resume for that specific job, in plain, natural language rather than a template. Read it over and edit anything before you send it. Your first cover letter is free; with Pro you can write one for every job.",
         },
       ],
     },

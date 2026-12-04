@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Crown, Inbox, Loader2, RefreshCw, Search, Settings2, Target } from "lucide-react";
+import { Crown, FileText, Inbox, Loader2, RefreshCw, Search, Settings2, Target } from "lucide-react";
 import { ApiError, isPaidPlan } from "@/lib/api";
 import type { TrackerStatus } from "@/lib/jobs-api";
 import { useJobMatches, useJobPreferences, useRefreshMatches, useSavedJobs } from "@/hooks/use-jobs";
@@ -48,6 +48,29 @@ function MatchesSetup({ onStart, onBrowse }: { onStart: () => void; onBrowse: ()
       <button type="button" onClick={onBrowse} className="mt-2 px-3 py-2 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900 cursor-pointer">
         Or browse all jobs
       </button>
+    </div>
+  );
+}
+
+/**
+ * Matches made from job titles alone (no resume to read) are rough: asks for
+ * a resume, which the preferences window takes right there.
+ */
+function AddResumePrompt({ onAdd }: { onAdd: () => void }) {
+  return (
+    <div className="mx-4 my-3 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-amber-700 ring-1 ring-amber-200">
+        <FileText className="h-4.5 w-4.5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[14px] font-bold text-neutral-950">Add your resume for better matches</p>
+        <p className="mt-0.5 text-[12.5px] leading-snug text-neutral-600">
+          These matches only use the job titles you gave us. With your resume, Moxie compares your skills and experience to every job, and tells you why you fit.
+        </p>
+        <button type="button" onClick={onAdd} className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3 py-2 text-[13px] font-semibold text-white hover:bg-neutral-800 cursor-pointer">
+          Add my resume
+        </button>
+      </div>
     </div>
   );
 }
@@ -179,6 +202,7 @@ export function JobsWorkspace() {
             </div>
             {refreshNote && <p className="mt-2 text-[12.5px] font-medium text-amber-700">{refreshNote}</p>}
           </div>
+          {prefs.data?.matches.basedOn === "titles" && <AddResumePrompt onAdd={() => setPrefsOpen(true)} />}
           {updating && !data?.items.length ? (
             <div className="flex flex-col items-center px-8 py-14 text-center">
               <Loader2 className="h-6 w-6 animate-spin text-accent" />

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Mail, Plus, Search, X } from "lucide-react";
 import { useAllCoverLetters } from "@/hooks/use-jobs";
+import { letterTarget } from "@/lib/jobs-api";
 import { CoverLetterCards, DocumentTabs, type DocumentsTab } from "@/components/jobs/CoverLetterCards";
 import { useCoverLetterTool } from "@/components/jobs/CoverLetterTool";
 import { ResumeDraft, TemplateId } from "./create-flow/types";
@@ -73,8 +74,12 @@ export function PastProjectsView({
   const hasDrafts = drafts.length > 0;
   const allLetters = letters.data ?? [];
   const filteredLetters = allLetters
-    .filter((l) => !query || l.job.title.toLowerCase().includes(query) || l.job.companyName.toLowerCase().includes(query))
-    .sort((a, b) => (sortBy === "title" ? a.job.title.localeCompare(b.job.title) : b.updatedAt.localeCompare(a.updatedAt)));
+    .filter((l) => {
+      if (!query) return true;
+      const { title, company } = letterTarget(l);
+      return title.toLowerCase().includes(query) || company.toLowerCase().includes(query);
+    })
+    .sort((a, b) => (sortBy === "title" ? letterTarget(a).title.localeCompare(letterTarget(b).title) : b.updatedAt.localeCompare(a.updatedAt)));
   const onLetters = tab === "letters";
   const hasItems = onLetters ? allLetters.length > 0 : hasDrafts;
 

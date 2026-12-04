@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Bell, Crown, FilePlus2, Loader2, Upload, X } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { dashboardFlowHref } from "@/lib/flow-url";
-import type { AlertFrequency, EmploymentType, JobPreferences, PreferencesResponse, Seniority, WorkplaceType } from "@/lib/jobs-api";
-import { useSaveJobPreferences } from "@/hooks/use-jobs";
+import { addMatchingResume, type AlertFrequency, type EmploymentType, type JobPreferences, type PreferencesResponse, type Seniority, type WorkplaceType } from "@/lib/jobs-api";
+import { JOB_MATCHES_KEY, JOB_PREFERENCES_KEY, useSaveJobPreferences } from "@/hooks/use-jobs";
 import { ProfessionsInput, addProfession } from "@/components/dashboard/ProfessionsInput";
 import { EMPLOYMENT_LABEL, MARKET_COUNTRIES, SENIORITY_LABEL, WORKPLACE_LABEL, countryName } from "./job-format";
 
@@ -14,6 +15,7 @@ const WORKPLACES: Exclude<WorkplaceType, "unknown">[] = ["remote", "hybrid", "on
 const EMPLOYMENT: EmploymentType[] = ["full_time", "part_time", "contract", "internship", "temporary"];
 const LEVELS: Seniority[] = ["entry", "mid", "senior", "lead", "executive"];
 const CURRENCIES = ["USD", "EUR", "GBP", "CAD", "CHF"];
+const RESUME_ACCEPT = ".pdf,.docx,.png,.jpg,.jpeg";
 
 function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -175,8 +177,10 @@ export function JobPreferencesFields({
 }
 
 /**
- * What the user wants and which resume to match on. Saving works the matches out
- * again (the caller refreshes them).
+ * What the user wants and what to match on: one of their resumes, or on Pro
+ * a career profile. A resume can be uploaded right here (it's read and made
+ * the one matching uses). Saving works the matches out again (the caller
+ * refreshes them).
  */
 export function JobPreferencesModal({
   data,
@@ -195,21 +199,60 @@ export function JobPreferencesModal({
   firstTime?: boolean;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const save = useSaveJobPreferences();
   const start = data.preferences;
   const [prefs, setPrefs] = useState<JobPreferences>({
     ...start,
     targetTitles: start.targetTitles.length ? start.targetTitles : data.suggestedTitles.slice(0, 5),
     cvDocumentId: start.cvDocumentId ?? data.cvs[0]?.id ?? null,
+    // A profile chosen while on Pro is kept only while they're on Pro.
+    careerProfileId: isPro ? (start.careerProfileId ?? null) : null,
   });
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof JobPreferences>(key: K, value: JobPreferences[K]) => setPrefs((p) => ({ ...p, [key]: value }));
 
   const hasCv = data.cvs.length > 0;
+  const profiles = data.careerProfiles ?? [];
+
+  /** Upload a resume here: read, saved, and made the one matching uses. */
+  const upload = async (file: File) => {
+    setError(null);
+    setUploading(true);
+    try {
+      const added = await addMatchingResume(file, "dashboard");
+      setPrefs((p) => ({
+        ...p,
+        cvDocumentId: added.cvDocumentId,
+        careerProfileId: null,
+        targetTitles: p.targetTitles.length ? p.targetTitles : added.targetTitles.slice(0, 5),
+      }));
+      await Promise.all([queryClient.invalidateQueries({ queryKey: JOB_PREFERENCES_KEY }), queryClient.invalidateQueries({ queryKey: JOB_MATCHES_KEY })]);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "We couldn't read that resume. Please try another file.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // What matching reads, as one select value: "cv:<id>" or "profile:<id>".
+  const source = prefs.careerProfileId ? `profile:${prefs.careerProfileId}` : prefs.cvDocumentId ? `cv:${prefs.cvDocumentId}` : "";
+  const chooseSource = (value: string) => {
+    const [kind, id] = value.split(":");
+    if (kind === "profile") {
+      if (!isPro) {
+        onUpgrade("Match jobs on any of your career profiles with Pro.");
+        return;
+      }
+      setPrefs((p) => ({ ...p, careerProfileId: id }));
+    } else setPrefs((p) => ({ ...p, cvDocumentId: id || null, careerProfileId: null }));
+  };
   const submit = () => {
     const titles = addProfession(prefs.targetTitles, titleDraft);
-    if (!hasCv && titles.length === 0) {
+    if (!hasCv && !prefs.careerProfileId && titles.length === 0) {
       setError("Add a resume, or at least one job title you're after.");
       return;
     }
@@ -220,7 +263,7 @@ export function JobPreferencesModal({
       onError: (err) => setError(err instanceof ApiError ? err.message : "Couldn't save your preferences. Please try again."),
     });
   };
-  const openFlow = (kind: "create" | "improve") => router.push(dashboardFlowHref(kind, { from: "/dashboard/jobs" }));
+  const openFlow = (kind: "create") => router.push(dashboardFlowHref(kind, { from: "/dashboard/jobs" }));
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
@@ -238,29 +281,77 @@ export function JobPreferencesModal({
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-          <Field label="Your resume" hint={hasCv ? "The one we match jobs to." : "Matches are best with a resume. Upload the one you have, or build one in a few minutes."}>
-            {hasCv ? (
-              <select
-                value={prefs.cvDocumentId ?? ""}
-                onChange={(e) => set("cvDocumentId", e.target.value || null)}
-                className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none"
-              >
-                {data.cvs.map((cv) => (
-                  <option key={cv.id} value={cv.id}>
-                    {cv.title || cv.headline || "Untitled resume"}
-                    {cv.headline && cv.title ? ` (${cv.headline})` : ""}
-                  </option>
-                ))}
-              </select>
+          <Field
+            label="Match jobs to"
+            hint={
+              hasCv || profiles.length
+                ? isPro
+                  ? "One of your resumes, or a career profile."
+                  : "The resume we match jobs to."
+                : "Matches are best with a resume: we compare your skills and experience to each job. Upload the one you have, or build one in a few minutes."
+            }
+          >
+            {uploading ? (
+              <div className="flex items-center gap-2.5 rounded-lg border border-accent-border bg-accent-soft/40 px-3 py-2.5 text-sm font-medium text-neutral-800">
+                <Loader2 className="h-4 w-4 animate-spin text-accent" /> Reading your resume…
+              </div>
+            ) : hasCv || (isPro && profiles.length > 0) ? (
+              <>
+                <select
+                  aria-label="Match jobs to"
+                  value={source}
+                  onChange={(e) => chooseSource(e.target.value)}
+                  className="w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none"
+                >
+                  {hasCv && (
+                    <optgroup label="Resumes">
+                      {data.cvs.map((cv) => (
+                        <option key={cv.id} value={`cv:${cv.id}`}>
+                          {cv.title || cv.headline || "Untitled resume"}
+                          {cv.headline && cv.title ? ` (${cv.headline})` : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {profiles.length > 0 && (
+                    <optgroup label={isPro ? "Career profiles" : "Career profiles (Pro)"}>
+                      {profiles.map((p) => (
+                        <option key={p.id} value={`profile:${p.id}`}>
+                          {p.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                </select>
+                <button type="button" onClick={() => fileRef.current?.click()} className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-600 hover:text-neutral-950 cursor-pointer">
+                  <Upload className="h-3.5 w-3.5" /> Upload a different resume
+                </button>
+              </>
             ) : (
               <div className="flex flex-col gap-2 sm:flex-row">
-                <button type="button" onClick={() => openFlow("improve")} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm font-semibold text-neutral-800 hover:border-neutral-300 cursor-pointer">
+                <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-neutral-950 px-3 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 cursor-pointer">
                   <Upload className="h-4 w-4" /> Upload my resume
                 </button>
                 <button type="button" onClick={() => openFlow("create")} className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-neutral-200 px-3 py-2.5 text-sm font-semibold text-neutral-800 hover:border-neutral-300 cursor-pointer">
                   <FilePlus2 className="h-4 w-4" /> Build a resume
                 </button>
               </div>
+            )}
+            <input
+              ref={fileRef}
+              type="file"
+              accept={RESUME_ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (file) void upload(file);
+              }}
+            />
+            {!isPro && profiles.length > 0 && hasCv && (
+              <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-neutral-500">
+                <Crown className="h-3.5 w-3.5 text-accent-strong" /> With Pro, match jobs to any of your {profiles.length} career profile{profiles.length === 1 ? "" : "s"}.
+              </p>
             )}
           </Field>
 
@@ -296,7 +387,7 @@ export function JobPreferencesModal({
           <button type="button" onClick={onClose} disabled={save.isPending} className="rounded-lg px-4 py-2.5 text-sm font-semibold text-neutral-600 hover:text-neutral-900 cursor-pointer">
             Cancel
           </button>
-          <button type="button" onClick={submit} disabled={save.isPending} className="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 cursor-pointer disabled:opacity-60">
+          <button type="button" onClick={submit} disabled={save.isPending || uploading} className="inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 cursor-pointer disabled:opacity-60">
             {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {firstTime ? "Find my matches" : "Save and update matches"}
           </button>

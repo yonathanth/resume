@@ -2,13 +2,14 @@
 
 import React, { useState } from "react";
 import { Mail } from "lucide-react";
-import type { CoverLetterWithJob } from "@/lib/jobs-api";
+import { letterTarget, type CoverLetterWithJob } from "@/lib/jobs-api";
 import { ProUpgradeModal } from "@/components/dashboard/ProUpgradeModal";
-import { CoverLetterModal } from "./CoverLetterModal";
+import { CoverLetterModal, PastedCoverLetterModal } from "./CoverLetterModal";
 
 // The user's cover letters as cards (the Builder's documents, All documents).
-// A card opens the letter in the same writer as on its job's page, where it
-// can be edited, copied, downloaded or rewritten.
+// A card opens the letter in the same writer as on its job's page (or, for a
+// job they pasted, the pasted-job writer), where it can be edited, copied,
+// downloaded or rewritten.
 
 function edited(iso: string): string {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
@@ -31,7 +32,9 @@ export function CoverLetterCards({ letters }: { letters: CoverLetterWithJob[] })
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {letters.map((letter) => (
+        {letters.map((letter) => {
+          const target = letterTarget(letter);
+          return (
           <button
             key={letter.id}
             type="button"
@@ -43,17 +46,28 @@ export function CoverLetterCards({ letters }: { letters: CoverLetterWithJob[] })
                 <Mail className="h-[18px] w-[18px]" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold tracking-tight text-neutral-950 group-hover:text-accent-strong">{letter.job.title}</span>
-                <span className="block truncate text-[13px] text-neutral-500">{letter.job.companyName}</span>
+                <span className="block truncate text-[15px] font-semibold tracking-tight text-neutral-950 group-hover:text-accent-strong">{target.title}</span>
+                <span className="block truncate text-[13px] text-neutral-500">{target.company || "Pasted job"}</span>
               </span>
             </div>
             <p className="mt-3 line-clamp-3 text-[13px] leading-relaxed text-neutral-600">{opening(letter.content)}</p>
             <p className="mt-auto pt-3 text-[12px] font-medium text-neutral-400">{edited(letter.updatedAt)}</p>
           </button>
-        ))}
+          );
+        })}
       </div>
 
-      {open && (
+      {open && !open.job && (
+        <PastedCoverLetterModal
+          letter={open}
+          onClose={() => setOpen(null)}
+          onUpgrade={() => {
+            setOpen(null);
+            setPaywall(true);
+          }}
+        />
+      )}
+      {open?.job && (
         <CoverLetterModal
           jobId={open.job.id}
           jobTitle={open.job.title}
