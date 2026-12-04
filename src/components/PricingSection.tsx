@@ -7,10 +7,10 @@ import { Reveal } from "@/components/Reveal";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { hasSession } from "@/lib/api";
 import { useSubscriptionStatus } from "@/hooks/use-subscription";
-import { LifetimeDeal, PlanCards } from "@/components/pricing/PlanCards";
+import { PlanCards } from "@/components/pricing/PlanCards";
 
-// The home page's pricing: the same Free / Pro cards as /pricing, in
-// the home page's light style. Pro Lifetime and the FAQ are
+// The home page's pricing: the same Free / Pro / Pro Lifetime cards as /pricing, in
+// the home page's light style. The FAQ is
 // on /pricing.
 export function PricingSection() {
   const hasMounted = useHasMounted();
@@ -24,13 +24,12 @@ export function PricingSection() {
           Simple <span className="text-accent">pricing.</span>
         </h2>
         <p className="mt-5 text-base text-neutral-500 sm:text-lg">
-          Your first CV is free, whether it&apos;s new, improved or tailored. Upgrade only when you need more.
+          Your first resume is free, whether it&apos;s new, improved or tailored. Upgrade only when you need more.
         </p>
       </Reveal>
 
       <Reveal delay={100} className="mt-12">
-        <PlanCards theme="light" signedIn={isSignedIn} status={status} periodOnCards />
-        <LifetimeDeal theme="light" signedIn={isSignedIn} status={status} />
+        <PlanCards theme="light" signedIn={isSignedIn} status={status} periodOnCards withLifetime />
       </Reveal>
 
       <Reveal className="mt-12 flex flex-col items-center text-center">

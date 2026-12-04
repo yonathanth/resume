@@ -37,7 +37,7 @@ export function useSubscriptionStatus() {
   });
 }
 
-// The public price list (prices, Plus limits, the lifetime deal, pay per CV).
+// The public price list (prices, Plus limits, the lifetime deal, pay per resume).
 // Signed out too — the pricing page shows it to everyone.
 export function usePricing() {
   return useQuery({ queryKey: PRICING_QUERY_KEY, queryFn: getPricing, staleTime: 5 * 60 * 1000 });
@@ -65,7 +65,7 @@ export interface StartCheckoutInput {
 // Starts a Plus / Pro subscription checkout and sends the browser there. The
 // plan only changes once Dodo's webhook confirms the payment — this only
 // gets the user to the checkout page.
-// `downloadCvId`: started from that CV's locked download, so it's downloaded once paid.
+// `downloadCvId`: started from that resume's locked download, so it's downloaded once paid.
 export function useStartProCheckout(downloadCvId?: string) {
   return useMutation({
     mutationFn: ({ tier, period }: StartCheckoutInput) => createSubscriptionCheckout(tier, period),
@@ -76,7 +76,7 @@ export function useStartProCheckout(downloadCvId?: string) {
   });
 }
 
-// Starts a one-time checkout: Plus Lifetime, or unlocking one CV's download.
+// Starts a one-time checkout: Plus Lifetime, or unlocking one resume's download.
 export function useStartPurchase(downloadCvId?: string) {
   return useMutation({
     mutationFn: (purchase: OneTimePurchase) => createPurchaseCheckout(purchase),

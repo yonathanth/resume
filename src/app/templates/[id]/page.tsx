@@ -13,7 +13,7 @@ import type { ApiCvTemplate } from "@/lib/api";
 import { TemplateCard } from "@/components/dashboard/TemplatesView";
 
 // One page per template (/templates/classic, /templates/sidebar, …): a real
-// preview, who it suits, what it includes, and a button that starts a CV with
+// preview, who it suits, what it includes, and a button that starts a resume with
 // it — no account needed until the AI runs (/try/create?template=<id>).
 // Built from the backend's template registry; refreshed hourly, and a
 // template added later renders on its first visit.
@@ -40,7 +40,7 @@ function TemplatePreview({ template, className = "", eager = false }: { template
     // eslint-disable-next-line @next/next/no-img-element -- rendered by the backend; a plain image keeps it crawlable without image-domain config
     <img
       src={templatePreviewUrl(template.id)}
-      alt={`${template.name} resume template example: a sample CV laid out in the ${template.name} design`}
+      alt={`${template.name} resume template example: a sample resume laid out in the ${template.name} design`}
       width={794}
       height={1123}
       loading={eager ? "eager" : "lazy"}
@@ -115,7 +115,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
                 All templates
               </CtaButton>
             </div>
-            <p className="mt-3 text-[13px] text-neutral-500">Free to start. No account needed until you see your CV.</p>
+            <p className="mt-3 text-[13px] text-neutral-500">Free to start. No account needed until you see your resume.</p>
 
             <div className="mt-9 space-y-3">
               {copy && (
@@ -143,7 +143,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
             <ul className="mt-6 space-y-2.5 rounded-xl border border-accent-border/60 bg-accent-soft/40 px-5 py-4">
               {[
                 "Reads cleanly in applicant tracking systems",
-                "Filled in by AI from your story or your current CV",
+                "Filled in by AI from your story or your current resume",
                 "Switch templates any time without losing anything",
                 "Downloads as a PDF that looks the same everywhere",
               ].map((point) => (

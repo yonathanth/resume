@@ -19,12 +19,12 @@ interface PhoneInputProps {
 /**
  * A phone number with its country code: a dropdown of every country with its
  * code beside the number. Stores one consistent string, "+251 911 234 567",
- * so CVs and the account show numbers the same way.
+ * so resumes and the account show numbers the same way.
  */
 export function PhoneInput({ value, onChange, id, name, placeholder = "911 234 567", className = "", invalid }: PhoneInputProps) {
   const [country, setCountry] = useState<Country>(() => splitPhone(value).country);
   const local = splitPhone(value, country).local;
-  // Keep the chosen country when the value changes from outside (e.g. a CV loaded), unless its code differs.
+  // Keep the chosen country when the value changes from outside (e.g. a resume loaded), unless its code differs.
   const lastEmitted = useRef(value);
   useEffect(() => {
     if (value !== lastEmitted.current) {

@@ -31,8 +31,8 @@ export const FALLBACK_PRICING: PricingCatalog = {
     },
     pro: {
       weekly: { price: 8, available: true },
-      monthly: { price: 29, available: true },
-      quarterly: { price: 59, available: true },
+      monthly: { price: 28, available: true },
+      quarterly: { price: 48, available: true },
     },
   },
   plusLimits: {
@@ -52,6 +52,9 @@ export const FALLBACK_PRICING: PricingCatalog = {
 
 /** How many top matches Free sees in full (the backend's FREE_FULL_MATCHES). */
 export const FREE_FULL_MATCHES = 5;
+
+/** How many jobs Free can save to the tracker (the backend's FREE_SAVED_JOBS). */
+export const FREE_SAVED_JOBS = 10;
 
 export function formatPrice(amount: number): string {
   return `$${amount.toFixed(2).replace(/\.00$/, "")}`;
@@ -84,16 +87,16 @@ export function fromPrice(pricing: PricingCatalog, tier: PaidTier): { price: str
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** "30 tailorings, 20 enhancements and 8 new CVs" */
+/** "30 tailorings, 20 enhancements and 8 new resumes" */
 export function describeLimits(limits: Record<CvFlowType, number>): string {
-  return `${plural(limits.tailor, "tailoring", "tailorings")}, ${plural(limits.improve, "enhancement", "enhancements")} and ${plural(limits.create, "new CV", "new CVs")}`;
+  return `${plural(limits.tailor, "tailoring", "tailorings")}, ${plural(limits.improve, "enhancement", "enhancements")} and ${plural(limits.create, "new resume", "new resumes")}`;
 }
 
 /** What Pro gives, everywhere it's listed (plan cards, lifetime, paywalls). */
 export const PRO_FEATURES = [
   "Every job match, scored and explained",
   "Full fit analysis: strengths, gaps, missing keywords",
-  "A tailored CV for every job",
+  "A tailored resume for every job",
   "Cover letters written for each job",
   "Daily job alerts",
   "Unlimited saved jobs and application tracker",
@@ -108,7 +111,7 @@ export function planFeatures(pricing: PricingCatalog, tier: "free" | PaidTier, p
       "Browse every job and apply",
       `Your top ${FREE_FULL_MATCHES} matches with how you fit`,
       "Weekly job alerts",
-      `${n === 1 ? "1 free AI CV" : `${n} free AI CVs`} of each kind: new, tailored, improved`,
+      `${n === 1 ? "1 free AI resume" : `${n} free AI resumes`} of each kind: new, tailored, improved`,
       "Every template and the full editor",
     ];
   }
@@ -117,9 +120,9 @@ export function planFeatures(pricing: PricingCatalog, tier: "free" | PaidTier, p
     return [
       `${plural(l.tailor, "tailoring", "tailorings")} ${PERIOD_PHRASE[period]}`,
       `${plural(l.improve, "enhancement", "enhancements")} ${PERIOD_PHRASE[period]}`,
-      `${plural(l.create, "new CV", "new CVs")} ${PERIOD_PHRASE[period]}`,
+      `${plural(l.create, "new resume", "new resumes")} ${PERIOD_PHRASE[period]}`,
       "Career profiles",
-      "Download every CV",
+      "Download every resume",
     ];
   }
   return PRO_FEATURES;

@@ -37,8 +37,22 @@ export interface JobDetail extends JobSummary {
   source: string;
 }
 
+/** Kinds of work the search's chips filter by (the backend's services/jobs/categories.ts). */
+export type JobCategory =
+  | "healthcare"
+  | "sales"
+  | "admin"
+  | "customer_service"
+  | "engineering"
+  | "finance"
+  | "marketing"
+  | "retail_hospitality"
+  | "trades_logistics"
+  | "education";
+
 export interface JobSearchParams {
   q?: string;
+  category?: JobCategory;
   country?: string;
   workplace?: Exclude<WorkplaceType, "unknown">[];
   employmentType?: EmploymentType[];
@@ -207,6 +221,36 @@ export interface CoverLetter {
   content: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/** A cover letter in the list of all of them: with the job it's for. */
+export interface CoverLetterWithJob extends CoverLetter {
+  job: { id: string; title: string; companyName: string };
+}
+
+/** Every cover letter of the user's, newest first. */
+export function listAllCoverLetters() {
+  return apiFetch<CoverLetterWithJob[]>("/api/v1/cover-letters");
+}
+
+export interface MatchingResumeResult {
+  cvDocumentId: string;
+  title: string;
+  targetTitles: string[];
+  firstName: string | null;
+  lastName: string | null;
+  matches: MatchesState;
+}
+
+/**
+ * Upload a resume for job matching: it's read, saved as a resume, and made
+ * the one matching uses (not charged as a free AI resume). `surface` is where
+ * it was added: the public quick start ("try") or onboarding ("dashboard").
+ */
+export function addMatchingResume(file: File, surface: "try" | "dashboard") {
+  const body = new FormData();
+  body.append("file", file);
+  return apiFetch<MatchingResumeResult>(`/api/v1/jobs/resume?surface=${surface}`, { method: "POST", body });
 }
 
 export function listCoverLetters(jobId: string) {

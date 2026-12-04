@@ -4,11 +4,11 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import { ApiError, type CvUnlockProduct, type PlanTier } from "@/lib/api";
 import { consumePaidReturn } from "@/lib/payment-session";
 
-/** Why the backend refused to start a CV, from its 402 PRO_REQUIRED (see entitlement.service.ts). */
+/** Why the backend refused to start a resume, from its 402 PRO_REQUIRED (see entitlement.service.ts). */
 export interface PaywallDetails {
   reason: "free_used" | "plan_limit" | "unpaid_cap" | "fair_use" | "feature";
   message: string;
-  /** The user may go on and pay for this CV at download. */
+  /** The user may go on and pay for this resume at download. */
   canPayLater: boolean;
   product: CvUnlockProduct;
   price: number;
@@ -28,7 +28,7 @@ function detailsOf(err: ApiError): PaywallDetails {
   };
 }
 
-// Shared paywall trigger for every AI CV call site (Create, Tailor, Enhance)
+// Shared paywall trigger for every AI resume call site (Create, Tailor, Enhance)
 // and paid-only features. The backend is the sole source of truth for limits
 // — this hook never counts anything, it only reacts to its PRO_REQUIRED
 // rejection. When the user picks "pay at download" on the paywall, the flow's
@@ -75,7 +75,7 @@ export function useProGate<R = never>() {
       setResume(null);
     },
     isProRequired,
-    /** True once the user chose to pay for this flow's CV at download — send it as `payLater`. */
+    /** True once the user chose to pay for this flow's resume at download — send it as `payLater`. */
     payLater: () => payLaterRef.current,
     /** Offered only when the backend allows it and the step can be run again. */
     canPayLater: () => Boolean(paywall?.canPayLater && retryRef.current),

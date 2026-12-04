@@ -10,7 +10,7 @@ import { Reveal } from "@/components/Reveal";
 // The public templates page's gallery: the same cards as the dashboard's
 // TemplatesView (preview with a frosted name strip, "Use this template"
 // under it). A card opens that template's own page (/templates/<id>); "Use
-// this template" starts a CV with it straight away, no account needed yet.
+// this template" starts a resume with it straight away, no account needed yet.
 
 const ALL = "All";
 

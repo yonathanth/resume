@@ -7,7 +7,7 @@ import { useActivation, usePromptAction } from "@/hooks/use-activation";
 import { track } from "@/lib/analytics";
 
 /**
- * "Want a quick tour?", offered once someone has their first CV — when the
+ * "Want a quick tour?", offered once someone has their first resume — when the
  * pages the tour points at have something in them. Shown until they take it
  * or say no (recorded on the server, so it doesn't come back on another
  * device). `ready` is false while anything else is over the dashboard; it
@@ -52,10 +52,10 @@ export function TourOffer({ ready: readyProp, onStartTour }: { ready: boolean; o
         </span>
         <div className="min-w-0">
           <p id="tour-offer-title" className="text-sm font-semibold text-neutral-950">
-            Nice, your first CV is done
+            Nice, your first resume is done
           </p>
           <p className="mt-0.5 text-[13px] leading-snug text-neutral-500">
-            Take a 30-second tour of what else is here: profiles, past CVs and templates.
+            Take a 30-second tour of what else is here: profiles, past resumes and templates.
           </p>
         </div>
       </div>

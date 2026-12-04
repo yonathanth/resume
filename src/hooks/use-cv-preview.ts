@@ -16,7 +16,7 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 }
 
 /**
- * Live preview HTML for the editor: re-renders the CV with the backend
+ * Live preview HTML for the editor: re-renders the resume with the backend
  * template shortly after the user stops typing. The last good render stays
  * on screen while a new one is in flight (or if it fails), and a stale
  * response can never replace a newer one — React Query keys each render by

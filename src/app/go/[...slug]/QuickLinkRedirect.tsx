@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getAccessToken, refreshAccessToken } from "@/lib/api";
-import { saveQuickIntent, type QuickIntent } from "@/lib/quick-links";
+import { authHref, postAuthPath, saveQuickIntent, type QuickIntent } from "@/lib/quick-links";
 import { CenteredSpinner } from "@/components/CenteredSpinner";
 import { noteQuickLink } from "@/lib/analytics";
 
@@ -34,8 +34,13 @@ export function QuickLinkRedirect({ intent }: { intent: QuickIntent }) {
         router.replace(tryIt);
         return;
       }
-      saveQuickIntent(intent);
-      router.replace(token ? "/dashboard" : "/signup");
+      if (token) {
+        // Signed in: straight there; the dashboard finishes it (opens the flow, starts checkout).
+        saveQuickIntent(intent);
+        router.replace(postAuthPath(intent));
+      } else {
+        router.replace(authHref(intent));
+      }
     })();
     return () => {
       cancelled = true;

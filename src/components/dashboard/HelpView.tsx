@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { FilePlus, LayoutTemplate, User, CreditCard, Search, Mail, ArrowRight } from "lucide-react";
+import { Briefcase, FilePlus, LayoutTemplate, CreditCard, Search, Mail, ArrowRight } from "lucide-react";
 import { useDashboard } from "./DashboardContext";
 import { useMe } from "@/hooks/use-auth";
 import { SOFT_TONES, SoftTone } from "./create-flow/OptionCard";
@@ -30,9 +30,9 @@ export function HelpView() {
     onClick?: () => void;
     href?: string;
   }[] = [
-    { title: "New CV", description: "Start a new CV in a few minutes.", icon: FilePlus, tone: "peach", onClick: handleNewResume },
+    { title: "New resume", description: "Start a new resume in a few minutes.", icon: FilePlus, tone: "peach", onClick: handleNewResume },
     { title: "Browse templates", description: "Preview every layout.", icon: LayoutTemplate, tone: "sage", href: "/dashboard/templates" },
-    { title: "Career profiles", description: "Your experience and skills, one profile per role.", icon: User, tone: "lavender", href: "/dashboard/career-profiles" },
+    { title: "Job matches", description: "Open jobs ranked by how well you fit.", icon: Briefcase, tone: "lavender", href: "/dashboard/jobs" },
     { title: "Plan & billing", description: "Upgrade, renew or cancel.", icon: CreditCard, tone: "blue", href: "/dashboard/settings#plan" },
   ];
 
@@ -50,7 +50,7 @@ export function HelpView() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search questions, e.g. download, cancel, template"
+            placeholder="Search questions, e.g. matches, alerts, cancel"
             className="w-full pl-10 pr-4 py-3 rounded-lg border border-neutral-300 bg-white text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/10 transition"
           />
         </div>

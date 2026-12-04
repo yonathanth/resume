@@ -9,31 +9,33 @@ import { useRefreshSubscriptionStatus } from "@/hooks/use-subscription";
 import { ApiError, getCvDocument, type CvFlowType } from "@/lib/api";
 import { EditorSkeleton } from "@/components/dashboard/create-flow/EditorSkeleton";
 import { AiDraftFeedback } from "@/components/dashboard/feedback/AiDraftFeedback";
+import { SeeJobsForResume } from "@/components/jobs/SeeJobsForResume";
 import { notifyCvDownloaded, notifyLeftEditor } from "@/lib/cv-rating";
 
 const FLOW_KINDS: readonly CvFlowType[] = ["create", "tailor", "improve"];
 
-/** ?fresh=<flow>: the CV was just written by that flow (see editorHref). */
+/** ?fresh=<flow>: the resume was just written by that flow (see editorHref). */
 function readFreshFlow(): CvFlowType | null {
   if (typeof window === "undefined") return null;
   const value = new URLSearchParams(window.location.search).get("fresh") as CvFlowType | null;
   return value && FLOW_KINDS.includes(value) ? value : null;
 }
 
-/** ?download=1: back from paying to unlock this CV, so it downloads straight away (see the effect that drops it). */
+/** ?download=1: back from paying to unlock this resume, so it downloads straight away (see the effect that drops it). */
 function readAutoDownload(): boolean {
   if (typeof window === "undefined") return false;
   return new URLSearchParams(window.location.search).get("download") === "1";
 }
 import { applyCvContent, createBlankCv, toResumeDraft } from "@/lib/cv-mapper";
 import { CvData, DEFAULT_TEMPLATE_ID } from "@/components/dashboard/create-flow/types";
+import { BUILDER_PATH } from "@/lib/flow-url";
 
-// A dedicated page (its own route) for editing a CV, rather than an overlay
+// A dedicated page (its own route) for editing a resume, rather than an overlay
 // component swapped in over whichever page triggered it — reachable and
 // refreshable directly at /dashboard/editor/[id]. Always loads the
 // document's real saved content fresh from the backend. Opened straight from
 // a flow, it asks how the draft came out. Downloads and leaving it are
-// announced for the CV rating (see CvRatingHost in the dashboard layout).
+// announced for the resume rating (see CvRatingHost in the dashboard layout).
 export default function CvEditorPage({
   params,
 }: {
@@ -46,14 +48,14 @@ export default function CvEditorPage({
   // Keyed by document id, so navigating to another resume shows the loading
   // state again instead of the previous one's content.
   // "not_found" only when the server says so (404); any other failure (a database
-  // hiccup, a dropped connection) is "failed": the CV is fine, it just didn't load.
+  // hiccup, a dropped connection) is "failed": the resume is fine, it just didn't load.
   const [loaded, setLoaded] = useState<{ id: string; cv: CvData | null; error: "not_found" | "failed" | null; version: number } | null>(null);
-  // Bumped to load the CV again (it was tailored in place, or after a failed load); the editor remounts once it has.
+  // Bumped to load the resume again (it was tailored in place, or after a failed load); the editor remounts once it has.
   const [version, setVersion] = useState(0);
   const cvData = loaded?.id === id ? loaded.cv : null;
   const loadError = loaded?.id === id && loaded.version === version ? loaded.error : null;
   // Read once: the feedback card drops the param from the address when it opens.
-  // (Nothing that uses it renders before the CV has loaded, so the server render is unaffected.)
+  // (Nothing that uses it renders before the resume has loaded, so the server render is unaffected.)
   const [freshFlow] = useState(readFreshFlow);
   const [autoDownload] = useState(readAutoDownload);
 
@@ -93,7 +95,7 @@ export default function CvEditorPage({
       .catch((err) => {
         if (cancelled) return;
         const notFound = err instanceof ApiError && (err.status === 404 || err.status === 403);
-        // A failed reload keeps the CV on screen rather than replacing it with an error.
+        // A failed reload keeps the resume on screen rather than replacing it with an error.
         setLoaded((prev) =>
           !notFound && prev?.id === id && prev.cv ? prev : { id, cv: null, error: notFound ? "not_found" : "failed", version }
         );
@@ -131,7 +133,7 @@ export default function CvEditorPage({
             </button>
             <button
               type="button"
-              onClick={() => router.push("/dashboard")}
+              onClick={() => router.push(BUILDER_PATH)}
               className="px-4 py-2.5 rounded-lg border border-neutral-300 text-sm font-semibold text-neutral-700 hover:border-neutral-400 transition-colors cursor-pointer"
             >
               Back to dashboard
@@ -156,17 +158,19 @@ export default function CvEditorPage({
         autoDownload={autoDownload && loaded?.version === 0}
         onBack={() => {
           notifyLeftEditor(id);
-          router.push("/dashboard");
+          router.push(BUILDER_PATH);
         }}
         onSave={(savedCv) => {
           notifyLeftEditor(id);
           updateDraftFromSavedCv(savedCv);
           refreshSubscriptionStatus();
-          router.push("/dashboard");
+          router.push(BUILDER_PATH);
         }}
         onDownloaded={notifyCvDownloaded}
       />
       {freshFlow && <AiDraftFeedback cvDocumentId={id} flowType={freshFlow} />}
+      {/* A new or improved resume: on to the jobs it fits. */}
+      {(freshFlow === "create" || freshFlow === "improve") && <SeeJobsForResume cvDocumentId={id} />}
     </>
   );
 }

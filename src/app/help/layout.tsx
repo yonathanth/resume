@@ -8,7 +8,7 @@ import { fetchPricing } from "@/lib/pricing-server";
 // FAQ as structured data — live here.
 export const metadata: Metadata = pageMetadata({
   title: "Help center",
-  description: "Answers about creating, improving, tailoring and downloading your CV, templates, career profiles, plans and your account.",
+  description: "Answers about job matching, job alerts, tracking applications, cover letters, building and tailoring your resume, plans and your account.",
   path: "/help",
 });
 

@@ -19,7 +19,7 @@ import {
 } from "@/lib/api";
 import { toResumeDraft } from "@/lib/cv-mapper";
 import type { FlowKind } from "@/lib/flow-drafts";
-import { dashboardFlowHref, markFlowClosed } from "@/lib/flow-url";
+import { dashboardFlowHref, markFlowClosed, BUILDER_PATH } from "@/lib/flow-url";
 import { editorHref, ensureSavedCv, fillAccountFromFinishedCv } from "@/lib/finished-cv";
 import { clearTryHandoff } from "@/lib/try-handoff";
 import { ME_QUERY_KEY } from "@/hooks/use-auth";
@@ -32,7 +32,7 @@ import {
 
 interface DashboardContextValue {
   drafts: ResumeDraft[];
-  /** True until the user's CVs have loaded the first time. */
+  /** True until the user's resumes have loaded the first time. */
   isLoadingDrafts: boolean;
   /** Re-fetches the drafts list from the server — called whenever the
    * builder page is (re)entered so it never shows a stale list. */
@@ -47,14 +47,14 @@ interface DashboardContextValue {
   updateDraftFromSavedCv: (savedCv: CvData) => void;
   handleUseTemplate: (templateId: TemplateId) => void;
   handleCreateCvFromProfile: (profileId: string) => void;
-  /** Opens the Tailor flow on a saved CV, keeping its template. */
+  /** Opens the Tailor flow on a saved resume, keeping its template. */
   handleTailorDraft: (draft: ResumeDraft) => void;
   handleNewResume: () => void;
   /** Opens a flow on the Builder — in its URL, so a refresh reopens it and Back closes it (see flow-url). */
   openFlow: (flow: FlowKind, options?: { template?: string; profile?: string; cv?: string }) => void;
   /** Closes the open flow (✕): back to the plain dashboard URL. */
   closeFlow: (session: string, from?: string) => void;
-  /** A flow finished: its CV opens on its own editor page, in place of the flow's URL. */
+  /** A flow finished: its resume opens on its own editor page, in place of the flow's URL. */
   openFinishedCv: (cv: CvData, session: string, flow: FlowKind) => Promise<void>;
   goToPastProjects: () => void;
   goToTemplates: () => void;
@@ -81,7 +81,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   }, [allDrafts]);
 
   const [activeEditingCv, setActiveEditingCv] = useState<CvData | null>(null);
-  // A finished flow is opening its CV in the editor (see openFinishedCv): the
+  // A finished flow is opening its resume in the editor (see openFinishedCv): the
   // address it started from. The cover shows only while the page is still
   // there, so it lifts by itself once the editor's address takes over.
   const [openingFrom, setOpeningFrom] = useState<string | null>(null);
@@ -91,13 +91,13 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
 
   // Opens a draft in its own dedicated editor page (a real route, not an
   // overlay component swapped in over whichever page triggered it) — the
-  // page itself fetches the CV's real saved content by id.
+  // page itself fetches the resume's real saved content by id.
   const handleOpenDraftInEditor = (draft: ResumeDraft) => {
     router.push(`/dashboard/editor/${draft.id}`);
   };
 
-  // Upserts the drafts list from a just-saved CV — shared by the editor page
-  // and the "open studio directly" flow after generating a new CV.
+  // Upserts the drafts list from a just-saved resume — shared by the editor page
+  // and the "open studio directly" flow after generating a new resume.
   const updateDraftFromSavedCv = (savedCv: CvData) => {
     const id = savedCv.id && savedCv.id !== "cv-new" ? savedCv.id : `draft-${Date.now()}`;
     const newDraft: ResumeDraft = {
@@ -124,7 +124,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       return [newDraft, ...prev];
     });
     // Instant optimistic update above, then confirm/correct with the real
-    // server state — the new/updated CV is already persisted by this point.
+    // server state — the new/updated resume is already persisted by this point.
     queryClient.invalidateQueries({ queryKey: CV_DRAFTS_QUERY_KEY });
   };
 
@@ -134,7 +134,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const handleDuplicateDraft = async (draft: ResumeDraft) => {
     try {
       const original = await getCvDocument(draft.id);
-      // sourceCvId: a copy of a CV still to be paid for stays locked.
+      // sourceCvId: a copy of a resume still to be paid for stays locked.
       const newDoc = await createCvDocument(original.profileId ?? undefined, original.templateId, original.id);
       const copyTitle = `${draft.title} (Copy)`;
       await updateCvContent(newDoc.id, { content: original.content, title: copyTitle });
@@ -184,21 +184,21 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   // Back to the page the flow was opened from (Past projects, Templates…).
   // Closing or finishing a flow ends a /try handoff (see lib/try-handoff):
   // onboarding no longer waits for it.
-  const closeFlow = (session: string, from = "/dashboard") => {
+  const closeFlow = (session: string, from = BUILDER_PATH) => {
     markFlowClosed(session);
     clearTryHandoff();
     router.replace(from, { scroll: false });
   };
 
   const openFinishedCv = async (cv: CvData, session: string, flow: FlowKind) => {
-    // Cover the page while the CV is saved and the editor opens, so the
+    // Cover the page while the resume is saved and the editor opens, so the
     // dashboard never flashes between the flow and the editor.
     setOpeningFrom(`${window.location.pathname}${window.location.search}`);
     markFlowClosed(session);
     try {
       const id = await ensureSavedCv(cv);
       queryClient.invalidateQueries({ queryKey: CV_DRAFTS_QUERY_KEY });
-      // A first CV can answer onboarding's questions (a /try sign-up, or an upload during onboarding).
+      // A first resume can answer onboarding's questions (a /try sign-up, or an upload during onboarding).
       const user = await fillAccountFromFinishedCv(id, flow);
       if (user) queryClient.setQueryData(ME_QUERY_KEY, user);
       clearTryHandoff();
@@ -206,7 +206,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Couldn't save it as a document just now: open it here, where the editor saves it on the first change.
       clearTryHandoff();
-      router.replace("/dashboard", { scroll: false });
+      router.replace(BUILDER_PATH, { scroll: false });
       setActiveEditingCv(cv);
       setOpeningFrom(null);
     }
@@ -249,7 +249,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       {children}
       {openingCv && (
         // The editor in outline, so the hand-off to the editor page is seamless (it shows the same while it loads).
-        <div role="status" aria-label="Opening your CV" className="fixed inset-0 z-[95] bg-[#fbfbfb] animate-in fade-in duration-300">
+        <div role="status" aria-label="Opening your resume" className="fixed inset-0 z-[95] bg-[#fbfbfb] animate-in fade-in duration-300">
           <EditorSkeleton />
         </div>
       )}

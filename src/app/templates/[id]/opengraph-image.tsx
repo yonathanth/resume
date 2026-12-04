@@ -3,7 +3,7 @@ import { PAGE_CARDS } from "@/lib/og/pages";
 import { TEMPLATE_NAMES } from "@/lib/og/template-names.generated";
 import { fetchPublicTemplate, templatePreviewFetchUrl } from "@/lib/templates-server";
 
-// A template page's share image: the real template (its sample CV) with Moxie
+// A template page's share image: the real template (its sample resume) with Moxie
 // beside it. Its picture and name are static in the frontend (see
 // templatePicture), so the card doesn't wait on the backend; a template
 // added since they were rendered falls back to the backend's.

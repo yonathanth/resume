@@ -9,10 +9,10 @@ export type PaymentReturnState = "pending" | "confirmed" | "timeout" | "failed";
 /** After a successful payment: long enough to watch the crown land on her and her jump for joy. */
 export const PAYMENT_CONFIRMED_REDIRECT_MS = 3000;
 
-/** A plan (or the lifetime deal) gets the crown; unlocking one CV gets it stamped and sent to download. */
+/** A plan (or the lifetime deal) gets the crown; unlocking one resume gets it stamped and sent to download. */
 export type PaymentReturnKind = "plan" | "cv";
 
-const CV_CONFIRMED = { line: "Payment confirmed!", note: "Downloading your CV…" };
+const CV_CONFIRMED = { line: "Payment confirmed!", note: "Downloading your resume…" };
 
 const COPY: Record<PaymentReturnState, { line: string; note?: string }> = {
   pending: { line: "Confirming your payment…" },
@@ -39,12 +39,12 @@ export function PaymentReturnView({
 }: {
   state: PaymentReturnState;
   kind?: PaymentReturnKind;
-  /** A CV downloads next (one just unlocked, or the one a plan was bought from). */
+  /** A resume downloads next (one just unlocked, or the one a plan was bought from). */
   downloadsCv?: boolean;
 }) {
   const confirmed = state === "confirmed";
   const { line, note } = confirmed && downloadsCv ? CV_CONFIRMED : COPY[state];
-  // The crown is for joining a plan; a single CV is approved with her stamp instead.
+  // The crown is for joining a plan; a single resume is approved with her stamp instead.
   const confirmedAnimation = kind === "cv" ? "stamp" : "paid";
   return (
     <div className="h-screen w-full flex items-center justify-center bg-[#f5f5f7] px-4">

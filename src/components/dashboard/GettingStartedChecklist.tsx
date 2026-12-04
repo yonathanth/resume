@@ -19,8 +19,8 @@ interface Item {
 }
 
 /**
- * Three first steps on the Builder: a first CV, its PDF, and keeping it as a
- * Career Profile (or, without Pro, tailoring a CV to a job — profiles are a
+ * Three first steps on the Builder: a first resume, its PDF, and keeping it as a
+ * Career Profile (or, without Pro, tailoring a resume to a job — profiles are a
  * Pro feature and a checklist shouldn't end at a paywall). Done steps tick
  * off from what the server knows; the card goes away once all three are done
  * or they close it, for good (on every device).
@@ -38,10 +38,10 @@ export function GettingStartedChecklist() {
     ? [
         {
           key: "first_cv",
-          title: "Create your first CV",
+          title: "Create your first resume",
           hint: "About five minutes, start to finish.",
           done: steps.firstCv,
-          onClick: () => openFlow(me?.signupIntent ?? "create"),
+          onClick: () => openFlow(me?.signupIntent && me.signupIntent !== "jobs" ? me.signupIntent : "create"),
         },
         {
           key: "download",
@@ -54,14 +54,14 @@ export function GettingStartedChecklist() {
           ? {
               key: "career_profile",
               title: "Save it to a Career Profile",
-              hint: "Your next CV for the same role starts half-written.",
+              hint: "Your next resume for the same role starts half-written.",
               done: steps.careerProfile,
               href: "/dashboard/career-profiles",
             }
           : {
               key: "tailor",
-              title: "Tailor a CV to a job",
-              hint: "Paste a job posting; we match your CV to it.",
+              title: "Tailor a resume to a job",
+              hint: "Paste a job posting; we match your resume to it.",
               done: steps.tailoredCv,
               onClick: () => openFlow("tailor"),
             },

@@ -210,7 +210,7 @@ function PlatformCard({ data, canWrite }: { data: SettingsResponse; canWrite: bo
         />
         <ToggleRow
           label="Pause AI generation"
-          description="When on, every AI endpoint answers 503 (temporarily unavailable) and nothing is charged against anyone's free CV or plan limits."
+          description="When on, every AI endpoint answers 503 (temporarily unavailable) and nothing is charged against anyone's free resume or plan limits."
           checked={value.aiGenerationPaused}
           onChange={(v) => update((p) => ({ ...p, aiGenerationPaused: v }))}
           disabled={!canWrite}
@@ -616,7 +616,7 @@ function LifecycleEmailsCard({ data, canWrite }: { data: SettingsResponse; canWr
           description={
             <>
               A <span className="font-semibold">welcome</span> once onboarding is done, a <span className="font-semibold">nudge</span> a day after sign-up if
-              they haven&apos;t made a CV, and a <span className="font-semibold">reminder</span> if they made one but never downloaded it. Each at most once
+              they haven&apos;t made a resume, and a <span className="font-semibold">reminder</span> if they made one but never downloaded it. Each at most once
               per account.
             </>
           }

@@ -7,6 +7,7 @@ import { useMoxieWait } from "@/components/moxie/MoxieWait";
 import { DashboardShellSkeleton, ShimmerStatus } from "@/components/Shimmer";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { peekTryHandoff } from "@/lib/try-handoff";
+import { authHref, peekQuickIntent, validQuickIntent } from "@/lib/quick-links";
 
 // Client-side gate for signed-in-only pages. The access token lives only in
 // memory, so a fresh page load restores it from the httpOnly refresh cookie
@@ -14,7 +15,7 @@ import { peekTryHandoff } from "@/lib/try-handoff";
 // refuses sends the user to /login; a network blip offers a retry instead.
 // From then on apiFetch refreshes the token before it expires. Coming back
 // from Google mid-/try-flow (see lib/try-handoff) the check is a plain
-// spinner: Moxie's "Did you know?" would only stand between them and their CV.
+// spinner: Moxie's "Did you know?" would only stand between them and their resume.
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<"checking" | "authed" | "offline">("checking");
@@ -34,7 +35,10 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       const result = await restoreSession();
       if (cancelled) return;
       if (result.status === "signed_out") {
-        router.replace("/login");
+        // Back to this page once they've logged in (a link to their matches,
+        // the tracker...), unless they're already headed somewhere.
+        const here = validQuickIntent({ kind: "open", path: window.location.pathname + window.location.search });
+        router.replace(here && !peekQuickIntent() ? authHref(here, "login") : "/login");
         return;
       }
       setState(result.status === "ok" ? "authed" : "offline");

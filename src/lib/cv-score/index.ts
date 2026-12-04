@@ -7,7 +7,7 @@ import { scoreCv, type CvScore, type ScoreCheck, type ScoreInput, type ScoreJobR
 export * from "./engine";
 
 /**
- * The editor's side of the CV score. engine.ts is a verbatim copy of the
+ * The editor's side of the resume score. engine.ts is a verbatim copy of the
  * backend's src/services/score/engine.ts (a backend test fails if they
  * differ), so the live number here is the number the backend stores.
  */
@@ -20,7 +20,7 @@ export type JobRequirementsState =
   | { status: "invalid" }
   | { status: "ready"; data: ScoreJobRequirements };
 
-/** Whether the CV's job description has been analyzed — the same "same text" rule the backend uses (its hash ignores whitespace). */
+/** Whether the resume's job description has been analyzed — the same "same text" rule the backend uses (its hash ignores whitespace). */
 export function jobRequirementsState(cv: Pick<CvData, "jobDescription" | "jobRequirements">): JobRequirementsState {
   const jd = normalizeJd(cv.jobDescription);
   if (!jd) return { status: "none" };
@@ -29,7 +29,7 @@ export function jobRequirementsState(cv: Pick<CvData, "jobDescription" | "jobReq
   return stored.data ? { status: "ready", data: stored.data } : { status: "invalid" };
 }
 
-/** Scores the editor's CV exactly as the backend will score it once saved (with its template's sections). */
+/** Scores the editor's resume exactly as the backend will score it once saved (with its template's sections). */
 export function scoreEditorCv(cv: CvData, content: CVContentDTO, sections: string[]): CvScore {
   const job = jobRequirementsState(cv);
   return scoreCv(content as ScoreInput, job.status === "ready" ? job.data : null, { sections });

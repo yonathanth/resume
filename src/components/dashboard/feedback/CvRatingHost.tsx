@@ -21,8 +21,8 @@ const PROMPT_FOR: Record<RatingTrigger, "cv_rating_exit" | "cv_rating_download">
 };
 
 /**
- * Asks "How did your CV turn out?" at two moments:
- *   - leaving the editor (Back or Done) once they have their first CV
+ * Asks "How did your resume turn out?" at two moments:
+ *   - leaving the editor (Back or Done) once they have their first resume
  *   - right after a PDF download (from the editor or a resume card)
  * Each moment asks at most once per account, and neither asks again once
  * they've rated (all kept on the server, so it holds on every device).

@@ -55,7 +55,7 @@ interface TailorCvModalProps {
   onClose: () => void;
   onComplete: (cvData: CvData) => void;
   pastProjects?: PastProjectOption[];
-  /** A saved CV to tailor (from its card): the source step is skipped and its template kept. */
+  /** A saved resume to tailor (from its card): the source step is skipped and its template kept. */
   initialSourceCvId?: string | null;
   initialTemplate?: TemplateId;
   /** A job from the Jobs page: its title and posting fill the job step. */
@@ -188,7 +188,7 @@ export function TailorCvModal({
     saved?.selectedProjectId ?? initialSourceCvId ?? (pastProjects[0]?.id || "draft-1")
   );
 
-  // New CV / Scratch sub-flow states
+  // New resume / Scratch sub-flow states
   const [newCvMethod, setNewCvMethod] = useState<"scratch" | "upload">(saved?.newCvMethod ?? "scratch");
   const [freestyleStory, setFreestyleStory] = useState(saved?.freestyleStory ?? "");
   const [fullName, setFullName] = useState(saved?.fullName ?? "");
@@ -216,7 +216,7 @@ export function TailorCvModal({
   const [mismatch, setMismatch] = useState<GenerateCvMismatch | null>(null);
   // The profile / past resume currently being loaded from a click.
   const [loadingSourceId, setLoadingSourceId] = useState<string | null>(null);
-  // Opened on a specific CV (editor / CV card): it's read straight away and
+  // Opened on a specific resume (editor / resume card): it's read straight away and
   // the flow goes to the job step, so the source picker mustn't flash first.
   // Cleared once that read ends either way — on failure the picker is the fallback.
   const [preparingInitialSource, setPreparingInitialSource] = useState(Boolean(initialSourceCvId && !saved));
@@ -233,7 +233,7 @@ export function TailorCvModal({
   // re-tailor too, since they're facts about the user, not about this job.
   const [confirmedGaps, setConfirmedGaps] = useState<ConfirmedGap[]>(saved?.confirmedGaps ?? []);
 
-  // A CV document created mid-flow should never outlive an abandoned
+  // A resume document created mid-flow should never outlive an abandoned
   // session — only a completed flow keeps it (see markCompleted() below).
   const { markCompleted } = useDraftCvLifecycle(isOpen, cvDocumentId);
 
@@ -252,7 +252,7 @@ export function TailorCvModal({
   const [profilesPaywallOpen, setProfilesPaywallOpen] = useState(false);
   // Profile updates set to automatic: no last step, the profile is updated in the background.
   const backgroundSync = useBackgroundProfileSync();
-  // The profile this CV is being tailored from, if any — facts go back to it.
+  // The profile this resume is being tailored from, if any — facts go back to it.
   const [sourceProfileId, setSourceProfileId] = useState<string | null>(saved?.sourceProfileId ?? null);
   const subscriptionStatus = useSubscriptionStatus().data;
   const canUseProfiles = canUseCareerProfiles(subscriptionStatus);
@@ -274,7 +274,7 @@ export function TailorCvModal({
 
   // Pulls the REAL content behind the selected career profile or past
   // project (never the fabricated skeleton) before moving to the JD step.
-  // Tailoring "from a career profile" keeps the new CV attached to that same
+  // Tailoring "from a career profile" keeps the new resume attached to that same
   // profile — it's a new document for the same trajectory, not a detached one.
   // Runs the step that sends things to the AI, now that a template is chosen.
   const runAfterTemplate = (next: NonNullable<typeof templateNext>, templateId: TemplateId) => {
@@ -388,7 +388,7 @@ export function TailorCvModal({
     setFlowError(null);
     const text = freestyleStory.trim();
     if (!text) {
-      // Never analyze placeholder text — it would build a CV about someone
+      // Never analyze placeholder text — it would build a resume about someone
       // else and spend one of the user's free generations doing it.
       setFlowError("Tell us about your experience first. A few sentences is enough.");
       return;
@@ -426,7 +426,7 @@ export function TailorCvModal({
     }
   };
 
-  // Derive the base CV from the chosen source. Anything the source doesn't
+  // Derive the base resume from the chosen source. Anything the source doesn't
   // supply stays blank — never the sample person's details.
   const getBaseCv = (): CvData => {
     // A profile's content arrives through latestContent (see buildTailoredCv).
@@ -447,7 +447,7 @@ export function TailorCvModal({
     questionAnswers
   );
 
-  // Generate finalized tailored CV
+  // Generate finalized tailored resume
   // `content` is passed in when finishing straight after the AI pass, before its state update has landed.
   const buildTailoredCv = (content: CVContentDTO | undefined = latestContent): CvData => {
     const base = getBaseCv();
@@ -482,7 +482,7 @@ export function TailorCvModal({
     if (canUseProfiles && cvDocumentId && backgroundSync.autoSync === "always") {
       const fromProfile = sourceType === "profile" && sourceProfileId;
       const hasNewDetails = confirmedGaps.length > 0 || Object.values(questionAnswers).some((answer) => answer.trim());
-      // A CV from a profile only gives back what the user added in this flow.
+      // A resume from a profile only gives back what the user added in this flow.
       if (!fromProfile || hasNewDetails) {
         backgroundSync.syncCv({
           cvDocumentId,
@@ -534,7 +534,7 @@ export function TailorCvModal({
         // Writing strength only — how far to tailor to the job is fixed in the backend's tailoring rules.
         enhancementLevel: 0.7,
         focusInstructions: gapsToAdd.length
-          ? "Work every requirement listed under \"Details the candidate confirmed\" into this CV where it belongs, " +
+          ? "Work every requirement listed under \"Details the candidate confirmed\" into this resume where it belongs, " +
             "using only what the candidate wrote about it."
           : undefined,
         // A copied resume / profile is charged here, on its first AI pass.
@@ -545,7 +545,7 @@ export function TailorCvModal({
         setMismatch(document);
         return null;
       }
-      // Whatever the user ticked must end up in the CV: anything the AI
+      // Whatever the user ticked must end up in the resume: anything the AI
       // left out goes into the skills section.
       let content = document.content;
       const notInCv = gapsNotInContent(content, gapsToAdd);
@@ -566,12 +566,12 @@ export function TailorCvModal({
       return { remaining, content };
     } catch (err) {
       if (proGate.isProRequired(err, retry, resumeAs)) return null;
-      setFlowError(flowErrorMessage(err, "Could not tailor your CV. Please try again."));
+      setFlowError(flowErrorMessage(err, "Could not tailor your resume. Please try again."));
       return null;
     }
   };
 
-  // "Tailor My CV". When the job asks for things the CV doesn't show, the
+  // "Tailor My resume". When the job asks for things the resume doesn't show, the
   // user gets a chance to add the ones they simply left out before the end.
   const handleContinueToTemplate = async () => {
     setFlowError(null);
@@ -590,7 +590,7 @@ export function TailorCvModal({
     toTheEnd(result.content);
   };
 
-  // "Add to my CV" on the gaps step — re-tailors with the confirmed gaps.
+  // "Add to my resume" on the gaps step — re-tailors with the confirmed gaps.
   const handleAddConfirmedGaps = async (added: ConfirmedGap[]) => {
     setFlowError(null);
     const all = [...confirmedGaps.filter((c) => !added.some((a) => a.gap === c.gap)), ...added];
@@ -604,7 +604,7 @@ export function TailorCvModal({
     setConfirmedGaps(all);
     setJobGaps(notPicked);
     // Said here too: without Pro there's no profile step to show it, the flow goes straight to the editor.
-    toast.success(`Added ${added.length === 1 ? "1 requirement" : `${added.length} requirements`} to your CV`, {
+    toast.success(`Added ${added.length === 1 ? "1 requirement" : `${added.length} requirements`} to your resume`, {
       id: "gaps-added",
       duration: 3500,
     });
@@ -664,14 +664,14 @@ export function TailorCvModal({
                       },
                     },
                     {
-                      label: "Tailor a different CV",
+                      label: "Tailor a different resume",
                       onClick: () => {
                         setMismatch(null);
                         setStep("select-source");
                       },
                     },
                     {
-                      label: "Open my CV without tailoring",
+                      label: "Open my resume without tailoring",
                       onClick: () => {
                         setMismatch(null);
                         handleFinish();
@@ -699,7 +699,7 @@ export function TailorCvModal({
         )}
 
         {/* ================= STEP 1: SELECT SOURCE (3 Options) ================= */}
-        {/* From the landing page's hero: the job is filled in, and a dropped CV goes on to the template step. */}
+        {/* From the landing page's hero: the job is filled in, and a dropped resume goes on to the template step. */}
         {step === "select-source" && !initialSourceCvId && (
           <RunOnMount
             run={() => {
@@ -726,12 +726,12 @@ export function TailorCvModal({
             }}
           />
         )}
-        {/* Opened from a CV's card: read that CV (with its own template), then straight to the job. */}
+        {/* Opened from a resume's card: read that resume (with its own template), then straight to the job. */}
         {step === "select-source" && initialSourceCvId && !saved && !cvDocumentId && (
           <RunOnMount run={() => void handlePrepareExistingSource(initialSourceCvId, selectedTemplate)} />
         )}
         {step === "select-source" && preparingInitialSource && !aiWait && (
-          <div className="flex min-h-[220px] items-center justify-center" role="status" aria-label="Opening your CV">
+          <div className="flex min-h-[220px] items-center justify-center" role="status" aria-label="Opening your resume">
             <span className="h-6 w-6 animate-spin rounded-full border-2 border-neutral-200 border-t-neutral-900" />
           </div>
         )}
@@ -750,7 +750,7 @@ export function TailorCvModal({
               <OptionCard
                 icon={FileText}
                 tone="sky"
-                title="Use an existing CV"
+                title="Use an existing resume"
                 description={isGuest ? "Upload a PDF, Word file or photo of your resume." : "Upload a file, or pick one of the resumes you've saved here."}
                 onClick={() => {
                   // Nothing saved here yet to pick from: straight to the upload.
@@ -790,7 +790,7 @@ export function TailorCvModal({
               <OptionCard
                 icon={FilePlus}
                 tone="accent"
-                title="Create a new CV"
+                title="Create a new resume"
                 description="Tell us about yourself and we'll write it for this job."
                 onClick={() => {
                   setSourceType("new-cv");
@@ -849,18 +849,18 @@ export function TailorCvModal({
           </div>
         )}
 
-        {/* ================= STEP 2B-1: USE AN EXISTING CV (upload, or one made here) ================= */}
+        {/* ================= STEP 2B-1: USE AN EXISTING RESUME (upload, or one made here) ================= */}
         {step === "existing-cv-choice" && (
           <div>
             <div className="text-center mb-6">
-              <h2 className="text-xl font-bold tracking-tight text-neutral-950">Use an Existing CV</h2>
+              <h2 className="text-xl font-bold tracking-tight text-neutral-950">Use an Existing resume</h2>
             </div>
 
             <div className="space-y-3 mb-6">
               <OptionCard
                 icon={Upload}
                 tone="sky"
-                title="Upload a CV"
+                title="Upload a resume"
                 description="A PDF, Word file or photo of your resume."
                 onClick={() => {
                   setSourceType("new-cv");
@@ -959,7 +959,7 @@ export function TailorCvModal({
           </div>
         )}
 
-        {/* ================= STEP 2B-4: UPLOAD CV ================= */}
+        {/* ================= STEP 2B-4: UPLOAD RESUME ================= */}
         {step === "new-cv-upload" && (
           <div>
             <div className="text-center mb-5">
@@ -1014,7 +1014,7 @@ export function TailorCvModal({
             lasts while the upload is read, and the AI-wait loader covers that. */}
 
         {/* ================= STEP 2B-6: MISSING ESSENTIALS PROMPT ================= */}
-        {/* Exact same missing details step as Create New CV Flow */}
+        {/* Exact same missing details step as Create New Resume Flow */}
         {step === "new-cv-missing" && (
           <div>
             <div className="text-center mb-5">
@@ -1096,7 +1096,7 @@ export function TailorCvModal({
                 onClick={handleContinueToTemplate}
                 className="w-2/3 py-3.5 rounded-lg bg-neutral-950 text-white font-bold text-sm hover:bg-neutral-800 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <span>{refineMutation.isPending ? "Tailoring..." : "Tailor My CV"}</span>
+                <span>{refineMutation.isPending ? "Tailoring..." : "Tailor My resume"}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1107,7 +1107,7 @@ export function TailorCvModal({
         )}
 
         {/* ================= STEP 4: GAPS → ADD WHAT THE USER LEFT OUT, OR CONTINUE AS IS ================= */}
-        {/* Before the end: on Pro, the offer to save the CV to a profile; otherwise straight into the editor. */}
+        {/* Before the end: on Pro, the offer to save the resume to a profile; otherwise straight into the editor. */}
         {step === "review-gaps" && (
           <GapReviewStep
             gaps={jobGaps}

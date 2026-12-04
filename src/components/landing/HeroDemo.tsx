@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Check, WandSparkles } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-// The hero's picture of the outcome: one CV, before and after — vague bullets
+// The hero's picture of the outcome: one resume, before and after — vague bullets
 // rewritten into results, the score and the job match climbing with them.
 // It loops on its own (still, on the "after", for reduced motion).
 
@@ -160,7 +160,7 @@ export function HeroDemo({ compact = false }: { compact?: boolean }) {
   );
 
   return (
-    <div className="relative w-full" aria-label="Example: a CV before and after gomoxie" role="img">
+    <div className="relative w-full" aria-label="Example: a resume before and after gomoxie" role="img">
       {compact ? (
         <div className="rounded-3xl border border-neutral-200 bg-white p-5 text-left shadow-[0_30px_80px_-40px_rgba(15,17,21,0.35)]">
           <div className="flex items-center gap-4 border-b border-neutral-100 pb-4">
@@ -178,7 +178,7 @@ export function HeroDemo({ compact = false }: { compact?: boolean }) {
           <div className="mt-5 rounded-2xl bg-neutral-50 p-4">{matchBar}</div>
         </div>
       ) : (
-        // Wide: the CV on the left, what it scores on the right.
+        // Wide: the resume on the left, what it scores on the right.
         <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] overflow-hidden rounded-3xl border border-neutral-200 bg-white text-left shadow-[0_40px_100px_-50px_rgba(15,17,21,0.4)]">
           <div className="p-8">
             <div className="flex items-center justify-between gap-4">
@@ -195,7 +195,7 @@ export function HeroDemo({ compact = false }: { compact?: boolean }) {
             <div className="flex items-center gap-4">
               <ScoreRing score={score} size={112} />
               <div>
-                <div className="text-[13px] font-semibold uppercase tracking-[0.12em] text-neutral-400">CV score</div>
+                <div className="text-[13px] font-semibold uppercase tracking-[0.12em] text-neutral-400">Resume score</div>
                 <div className="mt-1 text-[14px] text-neutral-600">{showAfter ? "Ready to send" : "Needs work"}</div>
               </div>
             </div>

@@ -40,7 +40,7 @@ function MatchesSetup({ onStart, onBrowse }: { onStart: () => void; onBrowse: ()
       </span>
       <h2 className="mt-4 text-[19px] font-bold tracking-tight text-neutral-950">Find jobs that fit you</h2>
       <p className="mt-2 max-w-xs text-[13.5px] leading-relaxed text-neutral-600">
-        Tell us which CV to use and what you&apos;re after. We&apos;ll rank thousands of jobs by how well they fit, and say why.
+        Tell us which resume to use and what you&apos;re after. We&apos;ll rank thousands of jobs by how well they fit, and say why.
       </p>
       <button type="button" onClick={onStart} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-neutral-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 cursor-pointer">
         Get my matches
@@ -119,7 +119,7 @@ export function JobsWorkspace() {
     });
   }, [refresh]);
 
-  // Stale matches (new jobs arrived, or the CV changed) are redone once per visit.
+  // Stale matches (new jobs arrived, or the resume changed) are redone once per visit.
   const autoRefreshed = useRef(false);
   useEffect(() => {
     if (state === "stale" && !autoRefreshed.current && !refresh.isPending) {
@@ -135,7 +135,7 @@ export function JobsWorkspace() {
     savedStatus: selectedId ? savedStatus.get(selectedId) : undefined,
     matchingCvId: prefs.data?.preferences.cvDocumentId ?? prefs.data?.cvs[0]?.id ?? null,
     onSetup: () => setPrefsOpen(true),
-    onUpgrade: (reason) => setPaywall(reason ?? "Every match, a tailored CV and cover letter for each job, and daily alerts."),
+    onUpgrade: (reason) => setPaywall(reason ?? "Every match, a tailored resume and cover letter for each job, and daily alerts."),
   };
 
   // ── The list for the current tab
@@ -182,7 +182,7 @@ export function JobsWorkspace() {
           {updating && !data?.items.length ? (
             <div className="flex flex-col items-center px-8 py-14 text-center">
               <Loader2 className="h-6 w-6 animate-spin text-accent" />
-              <p className="mt-3 text-sm font-semibold text-neutral-900">Reading thousands of jobs against your CV</p>
+              <p className="mt-3 text-sm font-semibold text-neutral-900">Reading thousands of jobs against your resume</p>
               <p className="mt-1 text-[13px] text-neutral-500">This takes about 15 seconds.</p>
             </div>
           ) : matches.isPending ? (

@@ -1,4 +1,4 @@
-// A CV file picked during onboarding ("I have a CV to improve"), handed to
+// A resume file picked during onboarding ("I have a resume to improve"), handed to
 // the Improve flow when it opens, so they don't have to pick it twice. Kept in
 // memory only (a File can't be stored): a refresh in between just means
 // picking it again in the flow.

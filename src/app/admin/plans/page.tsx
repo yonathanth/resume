@@ -782,9 +782,9 @@ function PromotionsCard() {
       <div className="space-y-3 text-sm text-neutral-700">
         <p>
           A temporary promotion is a <b>time-boxed grant</b> on a user&apos;s page: Plus or Pro access, or a single feature, with an end date. It stops applying on
-          its own when it ends, and the user falls back to what billing says. Extra free CVs can be given the same way with a free-CV grant.
+          its own when it ends, and the user falls back to what billing says. Extra free resumes can be given the same way with a free-resume grant.
         </p>
-        <p>There is no automatic trial today. New users start on Free with the free CVs set above.</p>
+        <p>There is no automatic trial today. New users start on Free with the free resumes set above.</p>
         <Link href="/admin/users" className="inline-flex items-center gap-1 text-xs font-semibold text-accent-strong hover:underline">
           Find a user to grant a promotion
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -806,7 +806,7 @@ export default function PlansPage() {
       <Note tone="info">
         <ul className="list-disc pl-4 space-y-0.5">
           <li>
-            <b>Free</b>: a shared pool of free AI CVs (any flow), then pay per CV at download, plus every feature whose rule is &ldquo;All&rdquo;.
+            <b>Free</b>: a shared pool of free AI resumes (any flow), then pay per resume at download, plus every feature whose rule is &ldquo;All&rdquo;.
           </li>
           <li>
             <b>Plus</b>: set limits per billing period (Lifetime resets monthly). <b>Pro</b>: unlimited to the user, with hidden fair-use caps. Both

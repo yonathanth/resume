@@ -8,8 +8,8 @@ import { useSubscriptionStatus } from "@/hooks/use-subscription";
 import { TemplatePicker } from "./TemplatePicker";
 import { TemplateId, templateLabel } from "./types";
 
-/** The long AI waits in the create / tailor / enhance flows. */
-export type AiWait = "read-file" | "read-story" | "read-cv" | "write" | "improve" | "tailor";
+/** The long AI waits in the create / tailor / enhance flows, and writing a cover letter for a job. */
+export type AiWait = "read-file" | "read-story" | "read-cv" | "write" | "improve" | "tailor" | "cover-letter";
 
 /**
  * What Moxie does in each wait, and what she says while she does it — one
@@ -18,7 +18,7 @@ export type AiWait = "read-file" | "read-story" | "read-cv" | "write" | "improve
 const AI_WAITS: Record<AiWait, Omit<MoxieLoaderProps, "done">> = {
   "read-file": {
     animation: "read",
-    messages: ["Reading your CV…", "Finding your jobs and dates…", "Picking out your skills…", "Sorting it all into sections…"],
+    messages: ["Reading your resume…", "Finding your jobs and dates…", "Picking out your skills…", "Sorting it all into sections…"],
   },
   "read-story": {
     animation: "read",
@@ -30,18 +30,23 @@ const AI_WAITS: Record<AiWait, Omit<MoxieLoaderProps, "done">> = {
   },
   write: {
     animation: "write",
-    messages: ["Writing your CV…", "Choosing strong action verbs…", "Turning duties into results…", "Fitting it to your template…"],
-    doneMessage: "Your CV is ready!",
+    messages: ["Writing your resume…", "Choosing strong action verbs…", "Turning duties into results…", "Fitting it to your template…"],
+    doneMessage: "Your resume is ready!",
   },
   improve: {
     animation: "polish",
-    messages: ["Improving your CV…", "Tightening every bullet…", "Bringing your results forward…", "Cutting the filler…"],
-    doneMessage: "Your CV is sharper!",
+    messages: ["Improving your resume…", "Tightening every bullet…", "Bringing your results forward…", "Cutting the filler…"],
+    doneMessage: "Your resume is sharper!",
   },
   tailor: {
     animation: "tailor",
     messages: ["Reading the job post…", "Matching your experience to it…", "Cutting what doesn't fit…", "Keeping it all true to you…"],
     doneMessage: "Tailored to the job!",
+  },
+  "cover-letter": {
+    animation: "write",
+    messages: ["Reading the job post…", "Picking your strongest matches for it…", "Writing your letter…", "Keeping it plain and true to you…"],
+    doneMessage: "Your letter is ready!",
   },
 };
 
@@ -71,7 +76,7 @@ export function AiWaitLoader({
 const AI_DONE_MS = 1200;
 
 /**
- * Moxie's ta-da when the AI finishes the CV. A flow awaits `celebrate(wait)`
+ * Moxie's ta-da when the AI finishes the resume. A flow awaits `celebrate(wait)`
  * after a successful final AI step and before moving on (or closing); while
  * it runs, `done` is that wait, so the loader stays up in its done state.
  * Only call it on success — a failed call should drop straight back to the step.
@@ -208,17 +213,17 @@ export function StepEyebrow({ children }: { children: React.ReactNode }) {
 /**
  * What went wrong in a flow, in words a person can act on: what happened,
  * whether anything was used up, and what to do next. The backend gives back
- * a CV's charge whenever the AI fails, so "nothing was used up" holds there.
+ * a resume's charge whenever the AI fails, so "nothing was used up" holds there.
  */
 export function flowErrorMessage(err: unknown, fallback: string): string {
   if (err instanceof ApiError) {
     switch (err.code) {
       case "AI_GENERATION_FAILED":
-        return "Moxie couldn't finish your CV this time. Nothing was used up, so it won't count against your CVs. Please try again, it usually works on the next go.";
+        return "Moxie couldn't finish your resume this time. Nothing was used up, so it won't count against your resumes. Please try again, it usually works on the next go.";
       case "AI_RATE_LIMITED":
         return "Moxie is very busy right now. Nothing was used up. Wait a moment, then try again.";
       case "RATE_LIMITED":
-        return "Moxie needs a short breather between CVs. Wait a few seconds, then try again.";
+        return "Moxie needs a short breather between resumes. Wait a few seconds, then try again.";
       case "AI_PAUSED":
         return "Moxie is taking a short maintenance break. Your details are kept, so come back in a little while and carry on.";
       case "SERVICE_UNAVAILABLE":
@@ -323,7 +328,7 @@ export function TemplateStep({
 }
 
 /**
- * What the job asks for that the CV doesn't show (the AI's "no match"
+ * What the job asks for that the resume doesn't show (the AI's "no match"
  * requirements — it never invents them). Renders nothing when there are none.
  */
 /** `afterReview`: the user already went through these (Tailor's gap review) and left them out. */
@@ -331,11 +336,11 @@ export function JobGaps({ gaps, afterReview = false }: { gaps: string[]; afterRe
   if (gaps.length === 0) return null;
   return (
     <div className="mb-6 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4 text-left">
-      <p className="text-sm font-semibold text-neutral-900">{afterReview ? "Still not covered by your CV" : "Not covered by your CV"}</p>
+      <p className="text-sm font-semibold text-neutral-900">{afterReview ? "Still not covered by your resume" : "Not covered by your resume"}</p>
       <p className="mt-0.5 text-xs leading-relaxed text-neutral-500">
         {afterReview
           ? "You didn't add these. If you do have any of them, you can still add them in the editor."
-          : "The job asks for these, but your CV doesn't show them. If you have any of them, add them in the editor."}
+          : "The job asks for these, but your resume doesn't show them. If you have any of them, add them in the editor."}
       </p>
       <ul className="mt-3 space-y-1.5">
         {gaps.map((gap) => (
@@ -355,7 +360,7 @@ export interface MismatchOption {
 }
 
 /**
- * When the AI won't tailor a CV to a job because the job is in another field
+ * When the AI won't tailor a resume to a job because the job is in another field
  * (it never invents experience), the same dialog in every flow: what happened,
  * in plain words, what the job asks for, and what the user can do next.
  * `options[0]` is the main choice.
@@ -398,7 +403,7 @@ export function JobMismatchDialog({
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
           Your experience doesn&apos;t overlap with what this job asks for, and we only write what&apos;s true about you,
-          so we can&apos;t tailor your CV to it.
+          so we can&apos;t tailor your resume to it.
         </p>
         {shownMissing.length > 0 && (
           <div className="mt-4">
@@ -476,7 +481,7 @@ export function gapsNotice(gaps: string[]): string | undefined {
   if (gaps.length === 0) return undefined;
   const shown = gaps.slice(0, 3).join("; ");
   const more = gaps.length > 3 ? ` and ${gaps.length - 3} more` : "";
-  return `Not on your CV yet: ${shown}${more}. Add any you have in the editor.`;
+  return `Not on your resume yet: ${shown}${more}. Add any you have in the editor.`;
 }
 
 /** Runs `run` once, when it's rendered — for a step that has nothing left to show (e.g. a flow restored at its end). */

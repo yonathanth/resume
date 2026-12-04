@@ -106,13 +106,13 @@ interface CvEditorWorkspaceProps {
   initialData: CvData;
   onBack: () => void;
   onSave: (data: CvData) => void;
-  /** After a PDF download succeeds, with the CV's document id. */
+  /** After a PDF download succeeds, with the resume's document id. */
   onDownloaded?: (cvDocumentId: string) => void;
-  /** Load this CV again from the server (after it was tailored in place). Without it, the editor route is opened. */
+  /** Load this resume again from the server (after it was tailored in place). Without it, the editor route is opened. */
   onReload?: () => void;
-  /** The CV just came out of a flow: open the score panel briefly so people see what it says (see CvScorePanel). */
+  /** The resume just came out of a flow: open the score panel briefly so people see what it says (see CvScorePanel). */
   introduceScore?: boolean;
-  /** Start the PDF download as soon as the editor opens (back from paying to unlock this CV). */
+  /** Start the PDF download as soon as the editor opens (back from paying to unlock this resume). */
   autoDownload?: boolean;
 }
 
@@ -570,8 +570,8 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   const [cv, setCv] = useState<CvData>(initialData);
 
   // The name, email, phone and occupation given at sign-up fill any of those
-  // the CV leaves empty, so nobody is asked twice. Runs once per editor visit
-  // and never overwrites what the CV already has; autosave then stores it.
+  // the resume leaves empty, so nobody is asked twice. Runs once per editor visit
+  // and never overwrites what the resume already has; autosave then stores it.
   const { data: me } = useMe();
   const filledFromAccountRef = useRef(false);
   useEffect(() => {
@@ -604,7 +604,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   // Tour button runs it any time.
   const [showWalkthrough, setShowWalkthrough] = useState(() => typeof window !== "undefined" && !hasSeenEditorTour());
   const [zoomLevel, setZoomLevel] = useState<number>(100);
-  // On phones a CV that already has content (opened from the list, or just
+  // On phones a resume that already has content (opened from the list, or just
   // made by a flow) opens on its preview; a blank one opens on the form.
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState<boolean>(
     () =>
@@ -626,7 +626,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
     else if (delta < -6) setPreviewButtonHidden(false);
   };
 
-  // The switcher offers only the listed templates; the CV's own template is looked up among all of them, so one
+  // The switcher offers only the listed templates; the resume's own template is looked up among all of them, so one
   // using a hidden (photo) template still renders as it was made.
   const { data: templates } = useCvTemplates();
   const { data: allTemplates } = useCvTemplates({ includeHidden: true });
@@ -678,14 +678,14 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   }, []);
   // The spotlight tour: starts by itself on the first visit, or from the Tour button.
   // Below lg the preview column (and its Show gaps switch) is hidden, so the
-  // tour points at the floating "Preview CV" button instead.
+  // tour points at the floating "Preview resume" button instead.
   const narrowScreen = typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
   const previewSteps: TourStep[] = narrowScreen
     ? [
         {
           target: "editor-mobile-preview",
-          title: "See your CV",
-          body: "Tap Preview CV to see your pages exactly as they'll download, with your score and the download button.",
+          title: "See your resume",
+          body: "Tap Preview resume to see your pages exactly as they'll download, with your score and the download button.",
         },
       ]
     : [
@@ -704,13 +704,13 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
     {
       target: "editor-tabs",
       title: "Fill it in section by section",
-      body: "Each tab opens one part of your CV. Start with your contact details, then work along. A red dot means it's needed before you can download; orange means it has gaps.",
+      body: "Each tab opens one part of your resume. Start with your contact details, then work along. A red dot means it's needed before you can download; orange means it has gaps.",
       onShow: () => openSection("personal"),
     },
     {
       target: "editor-form",
       title: "Type here",
-      body: "The form for the open tab. Everything you type goes straight onto your CV and saves as you go.",
+      body: "The form for the open tab. Everything you type goes straight onto your resume and saves as you go.",
     },
     ...previewSteps,
     {
@@ -833,7 +833,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   const lastSavedKeyRef = useRef(saveKey);
   const failedKeyRef = useRef<string | null>(null);
   const inFlightRef = useRef<Promise<string> | null>(null);
-  // A CV started from a blank guided flow has no backend document yet — one
+  // A resume started from a blank guided flow has no backend document yet — one
   // is created the first time it needs saving, so nothing typed is lost.
   const docIdRef = useRef<string | null>(initialData.id && initialData.id !== "cv-new" ? initialData.id : null);
 
@@ -935,7 +935,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
     return () => window.removeEventListener("keydown", handler);
   }, [saveNow, toast]);
 
-  // ---- CV score (lib/cv-score) ----
+  // ---- resume score (lib/cv-score) ----
   // The same rules the backend stores the score with, run live on every edit.
   // Only the sections this template shows count for half-filled entries. (The React Compiler memoizes this.)
   const cvScore = scoreEditorCv(cv, content, currentTemplate?.sections.map((s) => s.key) ?? templateSectionKeys);
@@ -990,7 +990,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
       const { tips } = await reviewMutation.mutateAsync({ cvId: id, content: toCVContentPatch(latestRef.current.cv) });
       setReviewTips(tips);
     } catch (err) {
-      toast.error("Couldn't check your CV", { description: err instanceof ApiError ? err.message : "Please try again in a moment." });
+      toast.error("Couldn't check your resume", { description: err instanceof ApiError ? err.message : "Please try again in a moment." });
     }
   };
 
@@ -1063,7 +1063,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
       });
     } catch (err) {
       if (isProRequired(err)) return;
-      toast.error("Couldn't polish your CV", { description: err instanceof ApiError ? err.message : "Please try again in a moment." });
+      toast.error("Couldn't polish your resume", { description: err instanceof ApiError ? err.message : "Please try again in a moment." });
     } finally {
       setPolishingKey(null);
     }
@@ -1078,7 +1078,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   ].filter(Boolean) as { label: string; section: EditorSection }[];
   const sectionsMissingForExport = new Set(missingForExport.map((m) => m.section));
 
-  // A CV that must be paid for before it downloads (see UnlockCvModal).
+  // A resume that must be paid for before it downloads (see UnlockCvModal).
   const [unlockCv, setUnlockCv] = useState<ReturnType<typeof cvUnlockFromError>>(null);
 
   // Save → finalize (validates it's complete) → render server-side → save file.
@@ -1106,7 +1106,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
       toast.success("Your PDF is ready", { description: `Saved as ${fileName}`, moxie: "downloaded", placement: "top" });
       onDownloaded?.(id);
     } catch (err) {
-      // Made past the free CV: pay for it (or get a plan), then download.
+      // Made past the free resume: pay for it (or get a plan), then download.
       const unlock = cvUnlockFromError(err);
       if (unlock) {
         setUnlockCv(unlock);
@@ -1123,7 +1123,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
     }
   };
 
-  // Back from paying to unlock this CV: download it right away, once.
+  // Back from paying to unlock this resume: download it right away, once.
   const autoDownloadStarted = useRef(false);
   useEffect(() => {
     if (!autoDownload || autoDownloadStarted.current) return;
@@ -1133,12 +1133,12 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   }, [autoDownload]);
 
   // "Tailor to a job": its own short flow (QuickTailorDialog) — into a new
-  // copy, or this CV itself — then the tailored CV opens.
+  // copy, or this resume itself — then the tailored resume opens.
   const router = useRouter();
   const [tailorOpen, setTailorOpen] = useState(false);
   const openTailored = (id: string) => {
     setTailorOpen(false);
-    // This CV, tailored in place: the page reloads it when it can; otherwise open it fresh.
+    // This resume, tailored in place: the page reloads it when it can; otherwise open it fresh.
     if (id === cv.id && onReload) onReload();
     else router.push(editorHref(id, "tailor"));
   };
@@ -1259,7 +1259,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
   // The preview's view toggle, above the desktop preview.
   const renderPreviewControls = () => (
     <div className="flex flex-wrap items-center gap-2 min-w-0">
-      {/* What the preview shows: the CV exactly as it will download, or with its gaps highlighted. */}
+      {/* What the preview shows: the resume exactly as it will download, or with its gaps highlighted. */}
       <div data-tour="editor-gaps" className="inline-flex p-1 rounded-lg bg-white border border-neutral-300 shadow-[0_1px_2px_rgba(0,0,0,0.05)]" role="group" aria-label="Preview view">
         {(
           [
@@ -1341,12 +1341,12 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
             <CvScorePanel {...scorePanelProps} tour={narrowScreen} />
           </div>
 
-          {/* Tailor this CV to a job: the Tailor flow, starting from this CV. */}
+          {/* Tailor this resume to a job: the Tailor flow, starting from this resume. */}
           <button
             type="button"
             onClick={() => setTailorOpen(true)}
             className={secondaryButtonClass}
-            title="Tailor this CV, or a copy of it, to a job description"
+            title="Tailor this resume, or a copy of it, to a job description"
           >
             <Target className="w-4 h-4 text-accent-strong" />
             <span className="hidden md:inline">Tailor to a job</span>
@@ -1370,7 +1370,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
             type="button"
             onClick={() => setMobilePreviewOpen(true)}
             className={`${secondaryButtonClass} max-sm:hidden lg:hidden`}
-            title="See your CV"
+            title="See your resume"
           >
             <Eye className="w-4 h-4 text-neutral-500" />
             <span className="hidden sm:inline">Preview</span>
@@ -1448,7 +1448,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
       </header>
 
       {/* Section tabs span the form and the preview, so fewer hide. */}
-          <nav data-tour="editor-tabs" aria-label="CV sections" className="shrink-0 bg-white border-b border-neutral-200 px-4 sm:px-6 py-2.5 z-20">
+          <nav data-tour="editor-tabs" aria-label="Resume sections" className="shrink-0 bg-white border-b border-neutral-200 px-4 sm:px-6 py-2.5 z-20">
             <OverflowRow>
               {visibleSections.map((sec) => {
                 const active = shownSection === sec.id;
@@ -1591,10 +1591,10 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    {/* How it reads on the CV: the address, or the label as clickable text. Shown once there's an address. */}
+                    {/* How it reads on the resume: the address, or the label as clickable text. Shown once there's an address. */}
                     {link.url.trim() && (
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
-                        <span>Show on CV as</span>
+                        <span>Show on resume as</span>
                         <div role="radiogroup" aria-label="Show this link as" className="inline-flex min-w-0 max-w-full rounded-md border border-neutral-200 bg-neutral-50 p-0.5">
                           {(
                             [
@@ -1622,7 +1622,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
                                 } ${option.value === "label" && !label ? "italic" : ""}`}
                               >
                                 {option.value === "label" && <Link2 className="inline w-3 h-3 mr-1 -mt-0.5 text-[#2563eb]" aria-hidden="true" />}
-                                {/* The name option looks the way it will on the CV: link blue, underlined. */}
+                                {/* The name option looks the way it will on the resume: link blue, underlined. */}
                                 <span className={option.value === "label" && label ? "text-[#2563eb] underline decoration-1 underline-offset-2" : ""}>
                                   {option.text}
                                 </span>
@@ -2195,7 +2195,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
               <div className="space-y-5">
                 <SectionHeader
                   title={sectionLabel("personalDetails")}
-                  subtitle="Only what you want on your CV, e.g. nationality or driving licence"
+                  subtitle="Only what you want on your resume, e.g. nationality or driving licence"
                   icon={SECTION_META.personalDetails.icon}
                   tone={SECTION_META.personalDetails.tone}
                 />
@@ -2238,7 +2238,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
               <div className="space-y-5">
                 <SectionHeader
                   title={sectionLabel("consent")}
-                  subtitle="Printed as small text at the end of your CV"
+                  subtitle="Printed as small text at the end of your resume"
                   icon={SECTION_META.consent.icon}
                   tone={SECTION_META.consent.tone}
                 />
@@ -2276,7 +2276,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
               >
                 <div className="progress-slide h-full w-1/3 rounded-full bg-accent" />
               </div>
-              <CvPreviewFrame html={preview.html} zoom={zoomLevel / 100} onPick={handlePick} title="Live preview of your CV" />
+              <CvPreviewFrame html={preview.html} zoom={zoomLevel / 100} onPick={handlePick} title="Live preview of your resume" />
             </div>
           </div>
         </div>
@@ -2327,13 +2327,13 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
           className="inline-flex items-center gap-2 pl-4 pr-5 py-2.5 rounded-full bg-neutral-950 hover:bg-neutral-800 text-sm font-semibold text-white shadow-[0_10px_28px_-10px_rgba(0,0,0,0.5)] active:scale-[0.98] transition cursor-pointer"
         >
           <Eye className="w-4 h-4 text-accent-light" />
-          Preview CV
+          Preview resume
         </button>
       </div>
 
       {/* Full screen on phones: score and Download on top, the pages, Edit at the bottom. */}
       {mobilePreviewOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-[#ebebed] flex flex-col" role="dialog" aria-modal="true" aria-label="Your CV">
+        <div className="lg:hidden fixed inset-0 z-50 bg-[#ebebed] flex flex-col" role="dialog" aria-modal="true" aria-label="Your resume">
           <div className="shrink-0 h-12 pl-1.5 pr-4 bg-white border-b border-neutral-200 flex items-center gap-1.5">
             <button
               type="button"
@@ -2370,7 +2370,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
             </div>
             <CvPreviewFrame
               html={preview.html}
-              title="Your CV"
+              title="Your resume"
               onPick={(path) => {
                 setMobilePreviewOpen(false);
                 handlePick(path);
@@ -2442,7 +2442,7 @@ export function CvEditorWorkspace({ initialData, onBack, onSave, onDownloaded, o
       />
       <UnlockCvModal unlock={unlockCv} onClose={() => setUnlockCv(null)} />
 
-      {/* Spotlight tour over the real editor — shown before editing a CV that opened incomplete. */}
+      {/* Spotlight tour over the real editor — shown before editing a resume that opened incomplete. */}
       {showWalkthrough && (
         <QuickTour
           steps={editorTour}

@@ -92,7 +92,7 @@ export interface CvScorePanelProps {
   reviewing: boolean;
   tips: CvReviewTip[] | null;
   onUpgrade: () => void;
-  /** Show the "CV score" label beside the ring on phones too (it's hidden there in the cramped top bar). */
+  /** Show the "Resume score" label beside the ring on phones too (it's hidden there in the cramped top bar). */
   labelOnPhones?: boolean;
   /** Fill the width it's given (the phone preview's top bar). */
   fill?: boolean;
@@ -101,7 +101,7 @@ export interface CvScorePanelProps {
   /** Where the dropdown opens on phones, below whatever bar holds the badge. */
   phoneDropdownTop?: string;
   /**
-   * Open the panel by itself for a few seconds (a CV just came out of a flow),
+   * Open the panel by itself for a few seconds (a resume just came out of a flow),
    * so people find out the score explains itself. Only the copy the tour
    * points at opens; it stays open once they interact with it.
    */
@@ -128,7 +128,7 @@ function takeIntro(): boolean {
 const LOCKED_PREVIEW = 3;
 
 /**
- * The editor's CV score: a ring that opens what's missing (for everyone),
+ * The editor's resume score: a ring that opens what's missing (for everyone),
  * each with the points it adds, and — on a paid plan — the full breakdown
  * with AI polish for what AI can fix without inventing anything.
  */
@@ -232,7 +232,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-900">
             <Lock className="w-3.5 h-3.5 text-accent-strong shrink-0" aria-hidden="true" />
             {/* Only the area it's about: a check's own name ("Overall length") would give the advice away. */}
-            {score.categories.find((c) => c.key === check.category)?.label ?? "Your CV"} tip
+            {score.categories.find((c) => c.key === check.category)?.label ?? "Your resume"} tip
           </span>
           <span className="shrink-0 text-xs font-bold tabular-nums text-emerald-700">{fmtGain(overallGain(score, check))}</span>
         </span>
@@ -257,12 +257,12 @@ export function CvScorePanel(props: CvScorePanelProps) {
         className={`${props.fill ? "w-full" : ""} inline-flex items-center gap-2 pl-1 pr-1 ${props.labelOnPhones ? "pr-3" : "sm:pr-3"} py-1 rounded-lg border bg-white transition-colors cursor-pointer ${
           open ? "border-neutral-400" : "border-neutral-300 hover:border-neutral-400 hover:bg-neutral-50"
         }`}
-        title="Your CV score. Click to see why, and what lifts it"
+        title="Your resume score. Click to see why, and what lifts it"
         aria-expanded={open}
       >
         <ScoreRing score={score.total} size={36} />
         <span className={`${props.labelOnPhones ? "flex" : "hidden sm:flex"} flex-col items-start leading-tight`}>
-          <span className="text-xs font-medium text-neutral-500">CV score</span>
+          <span className="text-xs font-medium text-neutral-500">Resume score</span>
           <span className="inline-flex items-center gap-1 text-sm font-semibold whitespace-nowrap text-accent-strong underline decoration-accent-border decoration-2 underline-offset-4">
             See why <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
@@ -274,7 +274,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
           <div className="fixed inset-0 z-40" onClick={close} />
           <div
             role="dialog"
-            aria-label="CV score"
+            aria-label="Resume score"
             onPointerEnter={keepOpen}
             onPointerDown={keepOpen}
             onFocus={keepOpen}
@@ -300,9 +300,9 @@ export function CvScorePanel(props: CvScorePanelProps) {
                   <div className={`text-base font-bold ${tone.text}`}>{tone.label}</div>
                   <p className="text-[13px] text-neutral-500 leading-relaxed mt-0.5">
                     {score.depthCap ? (
-                      // The checks would give more, but there's too little in the CV to back it up.
+                      // The checks would give more, but there's too little in the resume to back it up.
                       <>
-                        Held at <strong className="text-neutral-700">{score.depthCap.max}</strong> because your CV is short (about{" "}
+                        Held at <strong className="text-neutral-700">{score.depthCap.max}</strong> because your resume is short (about{" "}
                         {score.depthCap.words} words). More detail in your roles lifts it; aim for {score.depthCap.target}+.
                       </>
                     ) : score.total >= TARGET_SCORE ? (
@@ -320,10 +320,10 @@ export function CvScorePanel(props: CvScorePanelProps) {
               </div>
               {hasJob && (
                 <div className="space-y-1.5">
-                  <ScoreBar label="CV quality" score={score.quality} hint="How complete and well written your CV is, for any job" />
-                  <ScoreBar label="Job match" score={score.job!} hint="How well your CV matches the job description" />
+                  <ScoreBar label="Resume quality" score={score.quality} hint="How complete and well written your resume is, for any job" />
+                  <ScoreBar label="Job match" score={score.job!} hint="How well your resume matches the job description" />
                   <p className="text-[11px] text-neutral-500">
-                    Overall for {score.jobMatch?.title || "this job"} = {Math.round(QUALITY_WEIGHT * 100)}% CV quality + {Math.round(JOB_WEIGHT * 100)}% job match.
+                    Overall for {score.jobMatch?.title || "this job"} = {Math.round(QUALITY_WEIGHT * 100)}% resume quality + {Math.round(JOB_WEIGHT * 100)}% job match.
                   </p>
                 </div>
               )}
@@ -390,7 +390,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
                 />
               )}
               {job.status === "none" && !editingJd && (
-                <p className="text-xs text-neutral-500 leading-relaxed">Paste a job posting to see how well your CV matches it, and which skills it asks for that you haven&apos;t listed.</p>
+                <p className="text-xs text-neutral-500 leading-relaxed">Paste a job posting to see how well your resume matches it, and which skills it asks for that you haven&apos;t listed.</p>
               )}
               {job.status === "pending" &&
                 (props.jobError ? (
@@ -426,7 +426,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                                 s.found ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-white border-neutral-300 text-neutral-500"
                               }`}
-                              title={s.found ? "Found in your CV" : "Not in your CV. Add it only if you have it"}
+                              title={s.found ? "Found in your resume" : "Not in your resume. Add it only if you have it"}
                             >
                               {s.found ? <Check className="w-3 h-3" /> : <span className="w-1.5 h-1.5 rounded-full bg-neutral-300" />}
                               {s.skill}
@@ -471,7 +471,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
                       {props.reviewing ? "Reviewing…" : props.tips ? "Check again" : "Get tips"}
                     </button>
                   </div>
-                  {!props.tips && <p className="text-xs text-neutral-500">A recruiter-style read of your CV. Tips don&apos;t change the score.</p>}
+                  {!props.tips && <p className="text-xs text-neutral-500">A recruiter-style read of your resume. Tips don&apos;t change the score.</p>}
                   {props.tips && props.tips.length === 0 && <p className="text-xs text-neutral-500">No further tips. It reads well.</p>}
                   {props.tips && props.tips.length > 0 && (
                     <ul className="space-y-1.5">
@@ -509,7 +509,7 @@ export function CvScorePanel(props: CvScorePanelProps) {
                           <span className="shrink-0 text-sm font-bold tabular-nums text-emerald-700">{fmtGain(improveGain)} pts</span>
                         </span>
                         <span className="mt-0.5 block text-[13px] text-neutral-600 leading-relaxed">
-                          See the full breakdown, get wording checks, and let AI polish your CV in one click.
+                          See the full breakdown, get wording checks, and let AI polish your resume in one click.
                         </span>
                       </span>
                     </span>

@@ -23,7 +23,8 @@ const sections: LegalSection[] = [
         </p>
         <p>
           When you cancel, you won&apos;t be charged again. You keep your plan until the end of the period you&apos;ve
-          already paid for, and then your account moves to the free plan. Your resumes stay in your account.
+          already paid for, and then your account moves to the free plan. Your resumes, cover letters and saved jobs stay
+          in your account, and you keep seeing your top matches on the free plan.
         </p>
         <p>
           Chapa payments in Ethiopia don&apos;t renew automatically: each one covers a single period, so there&apos;s
@@ -43,11 +44,11 @@ const sections: LegalSection[] = [
         <ul>
           <li>a Pro subscription;</li>
           <li>Pro Lifetime;</li>
-          <li>a Plus, Plus Lifetime or Pay per CV purchase made before December 2026.</li>
+          <li>a Plus, Plus Lifetime or Pay per resume purchase made before December 2026.</li>
         </ul>
         <p>
           When we refund a subscription, we also cancel it, so it won&apos;t renew. When we refund a lifetime plan or a
-          CV purchase, the access it unlocked ends.
+          resume purchase, the access it unlocked ends. Anything you made in the meantime stays yours.
         </p>
       </>
     ),
@@ -104,7 +105,7 @@ export default function RefundsPage() {
   return (
     <LegalPage
       title="Refund and Cancellation Policy"
-      updated="November 21, 2026"
+      updated="December 4, 2026"
       intro={
         <p>
           This policy explains how to cancel a gomoxie plan and when you can get your money back. It&apos;s part of our{" "}

@@ -115,14 +115,14 @@ export function ItemBadge({ meta }: { meta?: ProfileItemMeta }) {
   if (!meta) return <span className="text-[11px] font-medium text-neutral-400">Unsaved</span>;
   if (meta.locked) {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500" title="You edited this, so new CVs won't change it">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500" title="You edited this, so new resumes won't change it">
         <Lock className="w-3 h-3" /> Yours
       </span>
     );
   }
   return (
-    <span className="text-[11px] font-medium text-sky-700" title="Added from a CV. Edit it to make it yours">
-      From a CV
+    <span className="text-[11px] font-medium text-sky-700" title="Added from a resume. Edit it to make it yours">
+      From a resume
     </span>
   );
 }

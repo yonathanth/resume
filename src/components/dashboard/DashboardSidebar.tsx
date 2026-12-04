@@ -3,11 +3,11 @@
 import React, { useRef } from "react";
 import Link from "next/link";
 import {
+  House,
   Briefcase,
   SquareKanban,
-  LayoutDashboard,
+  FilePenLine,
   User,
-  FolderKanban,
   ChevronsLeft,
   ChevronsRight,
   Crown,
@@ -21,8 +21,10 @@ import { canUseCareerProfiles, isPaidPlan, planTier } from "@/lib/api";
 import { useMe } from "@/hooks/use-auth";
 import { getAvatarColor, getDisplayName, getInitials } from "@/lib/utils";
 import { Moxie, type MoxieHandle } from "@/components/moxie";
+import { BUILDER_PATH } from "@/lib/flow-url";
 
 export type DashboardTab =
+  | "home"
   | "jobs"
   | "tracker"
   | "builder"
@@ -49,11 +51,11 @@ type NavItem = {
 };
 
 const TOP_NAV_ITEMS: NavItem[] = [
+  { id: "home", label: "Home", href: "/dashboard", icon: House },
   { id: "jobs", label: "Jobs", href: "/dashboard/jobs", icon: Briefcase },
   { id: "tracker", label: "Tracker", href: "/dashboard/tracker", icon: SquareKanban },
-  { id: "builder", label: "The Builder", href: "/dashboard", icon: LayoutDashboard },
+  { id: "builder", label: "The Builder", href: BUILDER_PATH, icon: FilePenLine },
   { id: "career-profiles", label: "Career Profiles", href: "/dashboard/career-profiles", icon: User, proOnly: true },
-  { id: "past-projects", label: "Past Projects", href: "/dashboard/past-projects", icon: FolderKanban },
   { id: "templates", label: "Templates", href: "/dashboard/templates", icon: LayoutTemplate },
 ];
 
@@ -119,8 +121,8 @@ function SidebarMoxie({ crowned }: { crowned: boolean }) {
     <Link
       href="/dashboard"
       onClick={() => moxieRef.current?.play("wave")}
-      title="Builder"
-      aria-label="gomoxie, go to the Builder"
+      title="Home"
+      aria-label="gomoxie, go to Home"
       className="shrink-0 rounded-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
     >
       <Moxie ref={moxieRef} animation="welcome" decorative size={48} crowned={crowned} />

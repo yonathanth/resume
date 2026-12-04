@@ -7,7 +7,7 @@ import { useHasMounted } from "./use-has-mounted";
 export const ACTIVATION_QUERY_KEY = ["activation"] as const;
 
 /**
- * The getting-started checklist and the one-time prompts (tour offer, CV
+ * The getting-started checklist and the one-time prompts (tour offer, resume
  * rating). Refetched whenever a page using it mounts, so a step done
  * elsewhere (a download in the editor) shows up on return.
  */

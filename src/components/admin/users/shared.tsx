@@ -20,8 +20,8 @@ export const FLOW_LABELS: Record<FlowKey, string> = {
 export const FEATURE_LABELS: Record<GrantableFeature, string> = {
   careerProfiles: "Career profiles",
   polishSummary: "AI summary polish",
-  cvImport: "CV upload import",
-  aiPolish: "AI polish (CV score)",
+  cvImport: "Resume upload import",
+  aiPolish: "AI polish (Resume score)",
   beta: "Beta program",
 };
 
@@ -55,7 +55,7 @@ export function describeGrant(e: Pick<Entitlement, "kind" | "feature" | "flow" |
       return featureLabel(e.feature);
     case "LIMIT_ADJUSTMENT": {
       const amount = e.amount ?? 0;
-      return `${amount > 0 ? "+" : ""}${amount} free CVs`;
+      return `${amount > 0 ? "+" : ""}${amount} free resumes`;
     }
     case "EXEMPTION":
       return `Exemption: ${featureLabel(e.feature)}`;
@@ -69,7 +69,7 @@ export const KIND_LABELS: Record<Entitlement["kind"], string> = {
   PLUS_ACCESS: "Plus access",
   LIFETIME_PLUS: "Plus Lifetime",
   FEATURE: "Single feature",
-  LIMIT_ADJUSTMENT: "Free CVs",
+  LIMIT_ADJUSTMENT: "Free resumes",
   EXEMPTION: "Exemption",
 };
 

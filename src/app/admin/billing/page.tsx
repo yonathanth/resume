@@ -875,7 +875,7 @@ function DisputesTab({ links }: { links: DodoLinks | undefined }) {
     <div className="space-y-4">
       <Note>
         Refunds and disputes are handled in the Dodo dashboard — gomoxie can&apos;t issue refunds or answer disputes. A full refund takes back what it paid for
-        automatically (the webhook ends the subscription, revokes Plus Lifetime or locks the CV again); a partial refund leaves access as it is.
+        automatically (the webhook ends the subscription, revokes Plus Lifetime or locks the resume again); a partial refund leaves access as it is.
         {links && (
           <>
             {" "}

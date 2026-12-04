@@ -22,7 +22,7 @@ function profileFacts(profile: ApiCareerProfile): string {
     .join(" · ");
 }
 
-/** A profile needs at least some experience or skills to write a CV from. */
+/** A profile needs at least some experience or skills to write a resume from. */
 export function isProfileUsable(profile: ApiCareerProfile): boolean {
   return Boolean(profile.counts.experience || profile.counts.skills);
 }

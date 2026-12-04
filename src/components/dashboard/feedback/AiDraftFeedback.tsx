@@ -18,7 +18,7 @@ const REASONS: { value: AiDraftReason; label: string }[] = [
 const ASK_AFTER_MS = 6000;
 
 /**
- * "How's this first draft?" — thumbs up or down on a CV a flow just wrote,
+ * "How's this first draft?" — thumbs up or down on a resume a flow just wrote,
  * with an optional reason and comment on a thumbs down. Asked once, when the
  * editor opens straight from a flow (?fresh=<flow>); the param is dropped
  * from the address right away so a refresh doesn't ask again.
@@ -81,7 +81,7 @@ export function AiDraftFeedback({
           <p id="ai-draft-feedback-title" className="text-sm font-semibold text-neutral-950 pr-6">
             How&apos;s this first draft?
           </p>
-          <p className="mt-0.5 text-[13px] text-neutral-500">Your answer helps us write better CVs.</p>
+          <p className="mt-0.5 text-[13px] text-neutral-500">Your answer helps us write better resumes.</p>
           <div className="mt-3 flex gap-2">
             <button
               type="button"

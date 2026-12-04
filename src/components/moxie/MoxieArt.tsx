@@ -52,7 +52,7 @@ import {
 //   • eyelids — clipped inside each eye and parked above it until used
 //   • a soft ground shadow
 //   • sparkle and "z" particles (opacity 0 until an animation shows them)
-//   • scene props — a CV page, a job post, paper scraps (opacity 0 until a
+//   • scene props — a resume page, a job post, paper scraps (opacity 0 until a
 //     scene shows them)
 //
 // Static markup only: it renders on the server, and the animation layer
@@ -214,9 +214,9 @@ function HugFiles() {
 }
 
 /**
- * A single CV tucked under the hugging arm instead of the folders (the hero's
+ * A single resume tucked under the hugging arm instead of the folders (the hero's
  * invite): pressed to her side, its corner turned down, a name, a heading and
- * a few lines on it — facing us, so you can tell it's a CV.
+ * a few lines on it — facing us, so you can tell it's a resume.
  */
 function HugSheet() {
   const { x, y, width: w, height: h, tilt } = HUG_SHEET;
@@ -457,7 +457,7 @@ function GroundPost() {
 }
 
 /**
- * The CV she holds out in her small claw to read or write on, angled toward
+ * The resume she holds out in her small claw to read or write on, angled toward
  * her: foreshortened (narrow, its far edge a little shorter), gently bowed as
  * paper is when held by one corner, shaded darker toward the far edge, a
  * second page peeking out behind, and a staple through the top corner. Its
@@ -506,7 +506,7 @@ function ReadPaper({ idPrefix }: { idPrefix: string }) {
           strokeLinecap="round"
         />
         <path d={`M${x + w - 12} ${y + 7.5} l0 1.6 M${x + w - 5} ${y + 5.5} l0 1.6`} stroke="#8A8FA3" strokeWidth="1.6" strokeLinecap="round" />
-        {/* The printed CV, sloping with the sheet — shown when she reads it. */}
+        {/* The printed resume, sloping with the sheet — shown when she reads it. */}
         <g data-part="paperText">
           {PAPER_ROWS.filter((row) => row.kind !== "strike").map((row) => {
             const style = INK_STYLE[row.kind];

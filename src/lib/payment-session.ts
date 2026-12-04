@@ -25,7 +25,7 @@ export function readAndClearLastChapaPaymentId(): string | null {
 }
 
 // What a Dodo checkout was for, so the return page knows what to wait for
-// (the plan, the lifetime deal, or one CV's unlock) and where to go after.
+// (the plan, the lifetime deal, or one resume's unlock) and where to go after.
 export type PendingPurchase = (
   | { kind: "plan"; tier: "plus" | "pro" }
   | { kind: "lifetime" }
@@ -33,7 +33,7 @@ export type PendingPurchase = (
 ) & {
   /** The page the checkout was started from (filled in by savePendingPurchase). */
   returnTo?: string;
-  /** Started from a locked CV's download dialog: once paid, open that CV and download it. */
+  /** Started from a locked resume's download dialog: once paid, open that resume and download it. */
   downloadCvId?: string;
 };
 
@@ -52,7 +52,7 @@ function safeReturnPath(path: string | undefined, confirmed: boolean): string | 
 
 /**
  * Where the return page sends the browser once the payment is settled.
- * Confirmed: the CV that was being downloaded (downloading it), else the page
+ * Confirmed: the resume that was being downloaded (downloading it), else the page
  * the checkout started from. Still unconfirmed (it most likely went through,
  * the webhook is just late): the same places, but nothing downloads yet.
  * Failed: back where they were, to try again.

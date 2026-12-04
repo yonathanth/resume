@@ -6,6 +6,7 @@ import { AlertTriangle, CheckCircle2, Crown, FileText, Loader2, Lock, Target } f
 import { ApiError } from "@/lib/api";
 import type { JobFit } from "@/lib/jobs-api";
 import { useJobFit } from "@/hooks/use-jobs";
+import { authHref } from "@/lib/quick-links";
 import { scoreLabel, scoreTone } from "./job-format";
 
 /** The score as a ring, like a gauge. */
@@ -89,7 +90,7 @@ function FitBody({ fit, onUpgrade }: { fit: JobFit; onUpgrade: () => void }) {
         <ScoreRing score={fit.score} />
         <div className="min-w-0">
           <p className={`text-[15px] font-bold ${scoreTone(fit.score).text}`}>{scoreLabel(fit.score)}</p>
-          <p className="mt-0.5 text-[12.5px] text-neutral-500">Based on your CV and preferences</p>
+          <p className="mt-0.5 text-[12.5px] text-neutral-500">Based on your resume and preferences</p>
         </div>
       </div>
       <p className="mt-4 text-[13.5px] leading-relaxed text-neutral-700">{fit.summary}</p>
@@ -128,18 +129,18 @@ function FitBody({ fit, onUpgrade }: { fit: JobFit; onUpgrade: () => void }) {
         {fit.matchedKeywords.length > 0 && (
           <>
             <p className="mb-1.5 text-[12px] text-neutral-500">
-              On your CV{fit.locked && fit.matchedKeywordsCount > fit.matchedKeywords.length ? ` (${fit.matchedKeywordsCount})` : ""}
+              On your resume{fit.locked && fit.matchedKeywordsCount > fit.matchedKeywords.length ? ` (${fit.matchedKeywordsCount})` : ""}
             </p>
             <Chips items={fit.matchedKeywords} tone="match" />
           </>
         )}
-        <p className="mb-1.5 mt-3 text-[12px] text-neutral-500">Missing from your CV</p>
+        <p className="mb-1.5 mt-3 text-[12px] text-neutral-500">Missing from your resume</p>
         {fit.locked ? (
           <LockedRows count={fit.missingKeywordsCount} what={fit.missingKeywordsCount === 1 ? "keyword" : "keywords"} onUpgrade={onUpgrade} />
         ) : fit.missingKeywords.length ? (
           <Chips items={fit.missingKeywords} tone="missing" />
         ) : (
-          <p className="text-[13px] text-neutral-500">None. Your CV covers it.</p>
+          <p className="text-[13px] text-neutral-500">None. Your resume covers it.</p>
         )}
       </Section>
     </>
@@ -147,7 +148,7 @@ function FitBody({ fit, onUpgrade }: { fit: JobFit; onUpgrade: () => void }) {
 }
 
 /**
- * "Your match" on a job: how well the user fits it. Signed out, without a CV,
+ * "Your match" on a job: how well the user fits it. Signed out, without a resume,
  * or past Free's top matches, it says what to do instead.
  */
 export function FitPanel({
@@ -159,7 +160,7 @@ export function FitPanel({
 }: {
   jobId: string;
   signedIn: boolean;
-  /** They have a CV or target roles to match on. */
+  /** They have a resume or target roles to match on. */
   hasProfile: boolean;
   onSetup: () => void;
   onUpgrade: () => void;
@@ -175,8 +176,8 @@ export function FitPanel({
   if (!signedIn) {
     return shell(
       <div>
-        <p className="text-[13.5px] leading-relaxed text-neutral-600">See how well you fit this job, which skills it wants that your CV is missing, and get a CV tailored to it.</p>
-        <Link href="/signup" className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">
+        <p className="text-[13.5px] leading-relaxed text-neutral-600">See how well you fit this job, which skills it wants that your resume is missing, and get a resume tailored to it.</p>
+        <Link href={authHref({ kind: "job", jobId })} className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">
           Sign up free to see your match
         </Link>
       </div>,
@@ -185,7 +186,7 @@ export function FitPanel({
   if (!hasProfile || (fit.error instanceof ApiError && fit.error.code === "NEEDS_PROFILE")) {
     return shell(
       <div>
-        <p className="text-[13.5px] leading-relaxed text-neutral-600">Add your CV and the roles you want, and we&apos;ll show how well you fit every job.</p>
+        <p className="text-[13.5px] leading-relaxed text-neutral-600">Add your resume and the roles you want, and we&apos;ll show how well you fit every job.</p>
         <button type="button" onClick={onSetup} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800 cursor-pointer">
           <FileText className="h-4 w-4" /> Set up matching
         </button>
@@ -213,7 +214,7 @@ export function FitPanel({
   if (fit.isPending) {
     return shell(
       <div className="flex items-center gap-3 py-2 text-[13px] text-neutral-500">
-        <Loader2 className="h-4 w-4 animate-spin" /> Reading the job against your CV...
+        <Loader2 className="h-4 w-4 animate-spin" /> Reading the job against your resume...
       </div>,
     );
   }

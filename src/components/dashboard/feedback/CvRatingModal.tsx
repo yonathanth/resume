@@ -8,7 +8,7 @@ import { FEEDBACK_TEXTAREA } from "./FeedbackCard";
 const LABELS = ["Not good", "Could be better", "Okay", "Good", "Great"] as const;
 
 /**
- * "How did your CV turn out?" — 1 to 5 stars and an optional comment, in the
+ * "How did your resume turn out?" — 1 to 5 stars and an optional comment, in the
  * middle of the screen, with Skip for anyone who'd rather not. `onRated` /
  * `onSkipped` let the host record the answer (see CvRatingHost).
  */
@@ -94,7 +94,7 @@ export function CvRatingModal({
         ) : (
           <form onSubmit={submit}>
             <h2 id="cv-rating-title" className="text-lg font-bold tracking-tight text-neutral-950">
-              How did your CV turn out?
+              How did your resume turn out?
             </h2>
             <p className="mt-1 text-sm text-neutral-500">Your rating helps us make gomoxie better.</p>
 

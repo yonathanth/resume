@@ -29,6 +29,7 @@ const ATS_LABEL: Record<string, string> = {
   ashby: "Ashby",
   smartrecruiters: "SmartRecruiters",
   usajobs: "USAJOBS",
+  workday: "Workday",
 };
 
 /** Where a board's public page lives, to check it by hand. */
@@ -46,6 +47,11 @@ function boardUrl(s: AdminJobSource): string | null {
       return `https://jobs.smartrecruiters.com/${s.slug}`;
     case "usajobs":
       return "https://www.usajobs.gov/";
+    case "workday": {
+      // "tenant.wd5/Site" → https://tenant.wd5.myworkdayjobs.com/Site
+      const [host, site] = s.slug.split("/");
+      return host && site ? `https://${host}.myworkdayjobs.com/${site}` : null;
+    }
     default:
       return null;
   }
@@ -104,7 +110,7 @@ function Overview() {
             ))}
           </ul>
         </Card>
-        <Card title="Open jobs by language" description="Matching only offers non-English jobs to people whose CV shows the language.">
+        <Card title="Open jobs by language" description="Matching only offers non-English jobs to people whose resume shows the language.">
           <ul className="space-y-1.5 text-sm">
             {data.byLanguage.slice(0, 8).map((l) => (
               <li key={l.language ?? "unknown"} className="flex justify-between">

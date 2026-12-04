@@ -19,9 +19,9 @@ import { describeChangeCounts, isEmptyChange, sectionLabel } from "@/components/
 import { ProfileChangeList } from "@/components/dashboard/career-profiles/ProfileChangeList";
 import { RowsSkeleton, Shimmer, ShimmerStatus } from "@/components/Shimmer";
 
-// The last step of making a CV: offer to keep the matching career profile up
-// to date (or start one). Shown after the CV is ready, so it never stands
-// between the user and their CV. Behaviour follows the account's
+// The last step of making a resume: offer to keep the matching career profile up
+// to date (or start one). Shown after the resume is ready, so it never stands
+// between the user and their resume. Behaviour follows the account's
 // profileAutoSync setting: "ask" shows the card, "never" skips updates, and
 // "always" never reaches this step — the flows sync in the background instead
 // (see useBackgroundProfileSync). If the setting only turns out to be
@@ -29,13 +29,13 @@ import { RowsSkeleton, Shimmer, ShimmerStatus } from "@/components/Shimmer";
 
 interface ProfileSyncStepProps {
   cvDocumentId: string;
-  /** The CV's role, used as the default name for a new profile. */
+  /** The resume's role, used as the default name for a new profile. */
   roleTitle: string;
-  /** Set when the CV was written from a profile: only new facts go back, never its wording. */
+  /** Set when the resume was written from a profile: only new facts go back, never its wording. */
   sourceProfile: { id: string; title: string } | null;
   /** Whether the user typed anything new in this flow (extra details, answers). */
   hasNewDetails: boolean;
-  /** The CV was tailored to a job — only its facts can be saved. */
+  /** The resume was tailored to a job — only its facts can be saved. */
   tailored: boolean;
   /** Extra content shown above the actions (e.g. job gaps). */
   children?: React.ReactNode;
@@ -108,11 +108,11 @@ export function ProfileSyncStep({
 
   const background = useBackgroundProfileSync();
 
-  // What the CV would add to its profile, or to a new one.
+  // What the resume would add to its profile, or to a new one.
   const suggestion = useQuery({
     queryKey: ["profile-suggestion", cvDocumentId, factsOnly, sourceProfile?.id ?? null],
     queryFn: () => suggestProfileForCv({ cvDocumentId, factsOnly, profileId: sourceProfile?.id }),
-    // A CV from a profile with nothing new to add has nothing to ask about.
+    // A resume from a profile with nothing new to add has nothing to ask about.
     enabled: !(sourceProfile && !hasNewDetails),
     retry: false,
     staleTime: Infinity,
@@ -138,7 +138,7 @@ export function ProfileSyncStep({
     background.syncCv({ cvDocumentId, factsOnly, sourceProfileId: sourceProfile?.id, roleTitle });
     onFinish();
   }, [automatic, background, cvDocumentId, factsOnly, sourceProfile?.id, roleTitle, onFinish]);
-  // A CV written from a profile goes back to that profile, whatever its role matched.
+  // A resume written from a profile goes back to that profile, whatever its role matched.
   const target = sourceProfile
     ? {
         profileId: sourceProfile.id,
@@ -166,7 +166,7 @@ export function ProfileSyncStep({
         setConflict({ id: err.details.existingProfileId, title: String(err.details.existingProfileTitle ?? "that role") });
         return;
       }
-      setError(err instanceof ApiError ? err.message : "Could not update your profile. Your CV is saved either way.");
+      setError(err instanceof ApiError ? err.message : "Could not update your profile. Your resume is saved either way.");
     } finally {
       setBusy(false);
     }
@@ -201,11 +201,11 @@ export function ProfileSyncStep({
     return <MoxieMoment animation="saved" message={`Saved to your ${savedTo} profile`} crowned durationMs={2400} onDone={onFinish} />;
   }
 
-  // ---- a CV written from a profile, with nothing new to give back
+  // ---- a resume written from a profile, with nothing new to give back
   if (sourceProfile && !hasNewDetails) {
     return (
       <div>
-        {header("Your CV is ready")}
+        {header("Your resume is ready")}
         {children}
         <button type="button" onClick={onFinish} className={BUTTON_PRIMARY}>
           Continue
@@ -224,12 +224,12 @@ export function ProfileSyncStep({
       </ShimmerStatus>
     );
 
-  // ---- suggestion failed: never block the CV over it
+  // ---- suggestion failed: never block the resume over it
   if (suggestion.isError && !sourceProfile) {
     if (onProRequired(suggestion.error)) return null;
     return (
       <div>
-        {header("Your CV is ready")}
+        {header("Your resume is ready")}
         {children}
         <p className="text-xs text-neutral-500 text-center mb-3">We couldn&apos;t check your career profiles right now.</p>
         <button type="button" onClick={onFinish} className={BUTTON_PRIMARY}>
@@ -243,7 +243,7 @@ export function ProfileSyncStep({
   if (data?.autoSync === "never" && !sourceProfile && data.match) {
     return (
       <div>
-        {header("Your CV is ready")}
+        {header("Your resume is ready")}
         {children}
         <p className="text-xs text-neutral-500 text-center mb-3">
           Profile updates are off, so your {data.match.title} profile wasn&apos;t changed. You can turn them on in Account Settings.
@@ -263,13 +263,13 @@ export function ProfileSyncStep({
     return (
       <div>
         {header(
-          nothingNew ? "Your CV is ready" : `Update your ${target.title} profile?`,
+          nothingNew ? "Your resume is ready" : `Update your ${target.title} profile?`,
           nothingNew
-            ? `Your ${target.title} profile already has everything in this CV.`
+            ? `Your ${target.title} profile already has everything in this resume.`
             : counts
               ? sourceProfile
-                ? `What's new in this CV goes back to it: ${counts}.`
-                : `This CV adds ${counts}.`
+                ? `What's new in this resume goes back to it: ${counts}.`
+                : `This resume adds ${counts}.`
               : undefined
         )}
 
@@ -313,7 +313,7 @@ export function ProfileSyncStep({
   const related = data?.related ?? [];
   return (
     <div>
-      {header("Save this as a career profile?", "Your next CV for this role can start from it.")}
+      {header("Save this as a career profile?", "Your next resume for this role can start from it.")}
 
       <div className="rounded-xl border-2 border-dashed border-neutral-300 p-4 bg-neutral-50/70 mb-4 space-y-2">
         <label className="block text-xs font-bold text-neutral-700">Role</label>

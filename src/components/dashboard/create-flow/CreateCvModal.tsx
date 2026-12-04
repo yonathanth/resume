@@ -149,7 +149,7 @@ const createSteps = (first: Step): FlowStepConfig<Step, CreateDraft> => ({
         return Boolean(d?.selectedProfileId);
       case "job-ask":
       case "job-target":
-        // Asked before a profile's CV is generated, or after the AI wrote one.
+        // Asked before a profile's resume is generated, or after the AI wrote one.
         return Boolean(d?.cvDocumentId || d?.selectedProfileId);
       case "scratch-missing":
       case "save-profile-prompt":
@@ -212,7 +212,7 @@ export function CreateCvModal({
   const backgroundSync = useBackgroundProfileSync();
 
   const [selectedProfileId, setSelectedProfileId] = useState<string>(saved?.selectedProfileId ?? fromProfileStart ?? "");
-  // True when this CV is being generated from a profile — it's already
+  // True when this resume is being generated from a profile — it's already
   // linked to that profile, so there's no "save to a profile" step after.
   const [fromProfile, setFromProfile] = useState(saved?.fromProfile ?? Boolean(fromProfileStart));
 
@@ -235,11 +235,11 @@ export function CreateCvModal({
   const [showWritingGuide, setShowWritingGuide] = useState(false);
 
   // Facts the user adds in this flow that aren't in the profile yet
-  // ("Anything else / anything new?"). They go into the CV, and a profile
+  // ("Anything else / anything new?"). They go into the resume, and a profile
   // can be offered them afterwards.
   const [flowExtraDetails, setFlowExtraDetails] = useState(saved?.flowExtraDetails ?? "");
 
-  // The CV the AI writes, from the story or a career profile.
+  // The resume the AI writes, from the story or a career profile.
   const [cvDocumentId, setCvDocumentId] = useState<string | null>(saved?.cvDocumentId ?? null);
   const [latestContent, setLatestContent] = useState<CVContentDTO | undefined>(saved?.latestContent ?? undefined);
   const [analyzedSourceText, setAnalyzedSourceText] = useState(saved?.analyzedSourceText ?? "");
@@ -264,7 +264,7 @@ export function CreateCvModal({
   const { data: me } = useMe();
   const [jobGaps, setJobGaps] = useState<string[]>(saved?.jobGaps ?? []);
 
-  // A CV document created mid-flow should never outlive an abandoned
+  // A resume document created mid-flow should never outlive an abandoned
   // session — only a completed flow keeps it (see markCompleted() below).
   const { markCompleted } = useDraftCvLifecycle(isOpen, cvDocumentId);
 
@@ -274,7 +274,7 @@ export function CreateCvModal({
   const proGate = useProGate<CreateResume>();
   const { done: aiDone, celebrate } = useAiDone();
 
-  // Generates the CV from the chosen profile's own content (see
+  // Generates the resume from the chosen profile's own content (see
   // useAnalyzeExisting), linked to that profile. Runs once, after every
   // question is answered, so the new details and the job description go
   // into the same call. With neither, the profile is copied in without any
@@ -317,7 +317,7 @@ export function CreateCvModal({
       }
     } catch (err) {
       if (proGate.isProRequired(err, () => generateFromProfile(jobDescription), { action: "generateFromProfile", jobDescription })) return;
-      setFlowError(flowErrorMessage(err, "Could not build your CV from this profile. Please try again."));
+      setFlowError(flowErrorMessage(err, "Could not build your resume from this profile. Please try again."));
     }
   };
 
@@ -338,7 +338,7 @@ export function CreateCvModal({
     setFlowError(null);
     const text = freestyleText.trim();
     if (!text) {
-      // Never analyze placeholder text — it would build a CV about someone
+      // Never analyze placeholder text — it would build a resume about someone
       // else and spend one of the user's free generations doing it.
       setFlowError("Tell us about your experience first. A few sentences is enough.");
       return;
@@ -442,7 +442,7 @@ export function CreateCvModal({
           jobDescription,
         })
       ) {
-        setFlowError(flowErrorMessage(err, "Could not update your CV. Please try again."));
+        setFlowError(flowErrorMessage(err, "Could not update your resume. Please try again."));
       }
       return false;
     }
@@ -453,8 +453,8 @@ export function CreateCvModal({
     Boolean(flowExtraDetails.trim()) || Object.values(questionAnswers).some((answer) => answer.trim());
 
   // The last step: offer to keep a career profile up to date (see
-  // ProfileSyncStep). Skipped for free users and for a CV made from a profile
-  // with nothing new to add. What the job asks for that the CV doesn't show is
+  // ProfileSyncStep). Skipped for free users and for a resume made from a profile
+  // with nothing new to add. What the job asks for that the resume doesn't show is
   // said in a notice, not a step of its own.
   const goToProfileStep = (content: CVContentDTO | undefined, gaps: string[] = [], docId: string | null = cvDocumentId) => {
     const gapsText = gapsNotice(gaps);
@@ -502,7 +502,7 @@ export function CreateCvModal({
     setStep("job-ask");
   };
 
-  // A profile CV is generated at the job step (nothing exists before it).
+  // A profile resume is generated at the job step (nothing exists before it).
   const awaitingProfileGeneration = fromProfile && !cvDocumentId;
 
   const skipJobTailoring = () => {
@@ -562,7 +562,7 @@ export function CreateCvModal({
     return generatedCv;
   };
 
-  // Opens the finished CV in the editor. (Saving it to a career profile
+  // Opens the finished resume in the editor. (Saving it to a career profile
   // happens before this, in ProfileSyncStep.)
   const handleFinish = async (content: CVContentDTO | undefined = latestContent, docId: string | null = cvDocumentId) => {
     setFlowError(null);
@@ -641,7 +641,7 @@ export function CreateCvModal({
                 Create New Resume
               </h2>
               <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">
-                Choose how you would like to build your ATS-optimized CV.
+                Choose how you would like to build your ATS-optimized resume.
               </p>
             </div>
 
@@ -650,7 +650,7 @@ export function CreateCvModal({
                 icon={PenTool}
                 tone="accent"
                 title="Start from scratch"
-                description="Tell us about yourself and we'll write your CV. You can edit everything after."
+                description="Tell us about yourself and we'll write your resume. You can edit everything after."
                 onClick={() => {
                   setFromProfile(false);
                   setStep("scratch-freestyle");
@@ -691,7 +691,7 @@ export function CreateCvModal({
                 Choose a Career Profile
               </h2>
               <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">
-                Your CV is written from what the profile holds.
+                Your resume is written from what the profile holds.
               </p>
             </div>
 
@@ -730,7 +730,7 @@ export function CreateCvModal({
             <div className="text-center mb-5">
               <h2 className="text-xl font-bold tracking-tight text-neutral-950">Anything new since you last updated it?</h2>
               <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">
-                We&apos;ll put it in this CV, and you can save it to your profile at the end.
+                We&apos;ll put it in this resume, and you can save it to your profile at the end.
               </p>
             </div>
 
@@ -888,7 +888,7 @@ export function CreateCvModal({
               >
                 <span>
                   {refineMutation.isPending
-                    ? "Finishing your CV..."
+                    ? "Finishing your resume..."
                     : questionPages.isLastPage
                       ? fromProfile
                         ? "Finish"
@@ -924,9 +924,9 @@ export function CreateCvModal({
             <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${SOFT_TONES.peach}`}>
               <Target className="h-7 w-7" />
             </span>
-            <h2 className="mt-5 text-xl font-bold tracking-tight text-neutral-950">Tailor this CV to a job?</h2>
+            <h2 className="mt-5 text-xl font-bold tracking-tight text-neutral-950">Tailor this resume to a job?</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-neutral-500">
-              CVs tailored to the job description match far more of what recruiters and screening software look for.
+              Resumes tailored to the job description match far more of what recruiters and screening software look for.
             </p>
 
             <div className="mx-auto mt-8 flex max-w-xs flex-col gap-2">
@@ -948,7 +948,7 @@ export function CreateCvModal({
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-neutral-200 py-3 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed"
               >
                 {isFinishing && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isFinishing ? (awaitingProfileGeneration ? "Writing your CV..." : "Finishing your CV...") : "Skip"}
+                {isFinishing ? (awaitingProfileGeneration ? "Writing your resume..." : "Finishing your resume...") : "Skip"}
               </button>
               <button
                 type="button"
@@ -996,7 +996,7 @@ export function CreateCvModal({
                 onClick={submitJobDescription}
                 className="w-2/3 py-3.5 rounded-lg bg-neutral-950 text-white font-bold text-sm hover:bg-neutral-800 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span>{isFinishing ? "Tailoring..." : "Tailor my CV"}</span>
+                <span>{isFinishing ? "Tailoring..." : "Tailor my resume"}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1048,7 +1048,7 @@ export function CreateCvModal({
                   },
                 },
                 {
-                  label: "Make my CV without a job",
+                  label: "Make my resume without a job",
                   onClick: () => {
                     setMismatch(null);
                     skipJobTailoring();
@@ -1089,7 +1089,7 @@ export function CreateCvModal({
               What should I include?
             </h3>
             <p className="text-sm text-neutral-500 mt-1 mb-6 leading-relaxed">
-              The more you include, the better your CV. Try to cover:
+              The more you include, the better your resume. Try to cover:
             </p>
 
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

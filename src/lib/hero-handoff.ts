@@ -1,5 +1,5 @@
 /**
- * What a visitor gave the landing page's hero — a CV file and/or a job
+ * What a visitor gave the landing page's hero — a resume file and/or a job
  * description — handed to the /try flow it opens, so they don't give it
  * twice. Kept in memory only (a File can't go in a URL or storage): it
  * survives the in-app navigation to /try, and a full reload simply starts the

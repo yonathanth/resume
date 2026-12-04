@@ -151,7 +151,7 @@ export function UserActions({ detail }: { detail: UserDetail }) {
         danger
         description={
           <>
-            <strong>{account.email}</strong> will be signed out everywhere immediately and can&apos;t sign in or refresh a session until reactivated. Their CVs,
+            <strong>{account.email}</strong> will be signed out everywhere immediately and can&apos;t sign in or refresh a session until reactivated. Their resumes,
             profiles and billing are kept untouched. A Dodo subscription is <em>not</em> cancelled by suspending.
           </>
         }
@@ -227,7 +227,7 @@ export function UserActions({ detail }: { detail: UserDetail }) {
         danger
         description={
           <>
-            This permanently deletes <strong>{account.email}</strong> and everything the account owns ({detail.content.cvCount} CVs,{" "}
+            This permanently deletes <strong>{account.email}</strong> and everything the account owns ({detail.content.cvCount} resumes,{" "}
             {detail.content.profileCount} profiles, imports, Chapa payment records, grants, sessions, notifications and email logs). It can&apos;t be undone.
             It follows the same rules as a user deleting their own account, and it&apos;s refused while a Dodo subscription still renews.
           </>

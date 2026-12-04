@@ -5,7 +5,7 @@ import { AuthLayout } from "@/components/AuthLayout";
 export const metadata: Metadata = pageMetadata({
   title: "Create your free account",
   description:
-    "Sign up free and build an ATS-friendly resume in minutes: create one from scratch, tailor it to a job, or improve the one you have.",
+    "Sign up free to see open jobs ranked by how well you fit, and apply with a resume and cover letter tailored to each. No credit card.",
   path: "/signup",
 });
 

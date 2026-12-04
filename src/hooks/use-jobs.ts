@@ -8,6 +8,7 @@ import {
   getJob,
   getJobFit,
   getJobPreferences,
+  listAllCoverLetters,
   listCoverLetters,
   listJobMatches,
   listSavedJobs,
@@ -28,7 +29,9 @@ export const JOB_MATCHES_KEY = ["jobs", "matches"] as const;
 export const SAVED_JOBS_KEY = ["jobs", "saved"] as const;
 const jobKey = (id: string) => ["jobs", "job", id] as const;
 const fitKey = (id: string) => ["jobs", "fit", id] as const;
-const lettersKey = (id: string) => ["jobs", "cover-letters", id] as const;
+/** Every cover letter (the Builder's documents, All documents); the per-job lists sit under it. */
+export const ALL_LETTERS_KEY = ["jobs", "cover-letters"] as const;
+const lettersKey = (id: string) => [...ALL_LETTERS_KEY, id] as const;
 
 /** Signed in, on the client: the account-only queries can run. */
 function useSignedIn() {
@@ -126,6 +129,12 @@ export function useUnsaveJob() {
   });
 }
 
+/** Every cover letter of theirs, newest first, with the job each is for. */
+export function useAllCoverLetters() {
+  const signedIn = useSignedIn();
+  return useQuery({ queryKey: [...ALL_LETTERS_KEY, "all"], queryFn: listAllCoverLetters, enabled: signedIn });
+}
+
 export function useCoverLetters(jobId: string | null, enabled = true) {
   return useQuery({
     queryKey: lettersKey(jobId ?? ""),
@@ -138,7 +147,7 @@ export function useCreateCoverLetter(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: { cvDocumentId?: string | null; notes?: string }) => createCoverLetter(jobId, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: lettersKey(jobId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ALL_LETTERS_KEY }),
   });
 }
 
@@ -146,7 +155,7 @@ export function useUpdateCoverLetter(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, content }: { id: string; content: string }) => updateCoverLetter(id, content),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: lettersKey(jobId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ALL_LETTERS_KEY }),
   });
 }
 
@@ -154,6 +163,6 @@ export function useDeleteCoverLetter(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteCoverLetter(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: lettersKey(jobId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ALL_LETTERS_KEY }),
   });
 }

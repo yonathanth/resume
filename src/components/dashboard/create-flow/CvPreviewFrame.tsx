@@ -30,7 +30,7 @@ interface CvPreviewFrameProps {
 }
 
 /**
- * Shows backend-rendered CV HTML in an iframe, scaled to fit. The HTML comes
+ * Shows backend-rendered resume HTML in an iframe, scaled to fit. The HTML comes
  * from the same template the PDF is printed from, so this is what the
  * download will look like; editor previews are split into A4 pages where the
  * PDF breaks them (lib/preview-pagination.ts). The sandbox allows no scripts, forms or navigation;
@@ -42,7 +42,7 @@ export function CvPreviewFrame({
   firstPageOnly = false,
   bare = false,
   className = "",
-  title = "CV preview",
+  title = "Resume preview",
   onPick,
 }: CvPreviewFrameProps) {
   const NATURAL_WIDTH = bare ? A4_WIDTH : A4_WIDTH + GUTTER;

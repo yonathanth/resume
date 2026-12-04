@@ -9,14 +9,14 @@ import { useCan } from "@/components/admin/AdminShell";
 import { useToast } from "@/components/Toaster";
 import { formatDateTime } from "@/lib/admin-format";
 
-// The plans' numbers (the "plans" setting): free CVs, the pay-per-CV cap,
+// The plans' numbers (the "plans" setting): free resumes, the pay-per-resume cap,
 // Plus limits per billing period, Pro's hidden fair-use caps and the Plus
 // Lifetime offer. Prices aren't here — they live on the products in Dodo.
 
 const FLOWS: { key: FlowKey; label: string }[] = [
   { key: "tailor", label: "Tailorings" },
   { key: "improve", label: "Enhancements" },
-  { key: "create", label: "New CVs" },
+  { key: "create", label: "New resumes" },
 ];
 const PLUS_PERIODS = ["weekly", "monthly", "quarterly", "lifetime"] as const;
 const PRO_PERIODS = ["weekly", "monthly", "quarterly"] as const;
@@ -30,8 +30,8 @@ const PERIOD_LABEL: Record<(typeof PLUS_PERIODS)[number], string> = {
 const isWhole = (v: number, min: number, max: number) => Number.isInteger(v) && v >= min && v <= max;
 
 function validate(p: PlansSettings): string | null {
-  if (!isWhole(p.free.generations, 0, 1000)) return "Free CVs must be a whole number from 0 to 1,000.";
-  if (!isWhole(p.free.unpaidCvCap, 0, 100)) return "Unpaid CVs at a time must be a whole number from 0 to 100.";
+  if (!isWhole(p.free.generations, 0, 1000)) return "Free resumes must be a whole number from 0 to 1,000.";
+  if (!isWhole(p.free.unpaidCvCap, 0, 100)) return "Unpaid resumes at a time must be a whole number from 0 to 100.";
   for (const period of PLUS_PERIODS)
     for (const { key } of FLOWS) if (!isWhole(p.plus[period][key], 0, 100000)) return `Plus ${PERIOD_LABEL[period]} limits must be whole numbers.`;
   for (const period of PRO_PERIODS)
@@ -162,16 +162,16 @@ export function PlansSettingsCard({ settings }: { settings: SettingsResponse }) 
         <section>
           <h3 className="text-xs font-bold uppercase tracking-wide text-neutral-500 mb-1">Free</h3>
           <p className="text-xs text-neutral-500 mb-3">
-            Free AI CVs of any kind (new, tailored or improved). After that, CVs can still be made but are paid for at download — up to this many
-            unpaid ones at a time. Per-user limit grants add free CVs.
+            Free AI resumes of any kind (new, tailored or improved). After that, resumes can still be made but are paid for at download — up to this many
+            unpaid ones at a time. Per-user limit grants add free resumes.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md">
             <label className="block">
-              <span className={LABEL}>Free CVs</span>
+              <span className={LABEL}>Free resumes</span>
               <NumberCell value={form.free.generations} disabled={disabled} onChange={(n) => update((p) => void (p.free.generations = n))} />
             </label>
             <label className="block">
-              <span className={LABEL}>Unpaid CVs at a time</span>
+              <span className={LABEL}>Unpaid resumes at a time</span>
               <NumberCell value={form.free.unpaidCvCap} disabled={disabled} onChange={(n) => update((p) => void (p.free.unpaidCvCap = n))} />
             </label>
           </div>

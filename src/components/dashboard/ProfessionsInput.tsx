@@ -19,7 +19,7 @@ export function addProfession(list: string[], title: string): string[] {
  * Several professions, main one first: chips for the chosen ones, and the
  * catalog typeahead to add more (pick a suggestion, or type your own and
  * press Enter). The first is the main one — the default headline on new
- * CVs; the star on another makes it the main one.
+ * Resumes; the star on another makes it the main one.
  *
  * `draft` is what's typed but not added yet, kept by the parent so a form
  * can count it as added when it's submitted.
@@ -110,7 +110,7 @@ export function ProfessionsInput({
       <p className="mt-1.5 text-xs text-neutral-500">
         {notice ??
           (value.length > 1
-            ? "The starred one is your main profession, the headline on new CVs. Tap a star to change it."
+            ? "The starred one is your main profession, the headline on new resumes. Tap a star to change it."
             : `Pick from the list or type your own and press Enter. Add up to ${MAX_PROFESSIONS} if you work in more than one field.`)}
       </p>
     </div>

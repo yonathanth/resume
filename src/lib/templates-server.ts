@@ -23,7 +23,7 @@ export async function fetchPublicTemplate(id: string): Promise<ApiCvTemplate | n
   return (await fetchPublicTemplates()).find((t) => t.id === id) ?? null;
 }
 
-/** The template's sample CV as a PNG (first page), rendered by the backend — for <img> on the page. */
+/** The template's sample resume as a PNG (first page), rendered by the backend — for <img> on the page. */
 export function templatePreviewUrl(id: string): string {
   return `${PUBLIC_API_URL}/api/v1/templates/${encodeURIComponent(id)}/preview.png`;
 }

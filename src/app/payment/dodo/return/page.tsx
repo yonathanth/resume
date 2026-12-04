@@ -53,7 +53,7 @@ export default function DodoReturnPage() {
     // What the checkout was for (saved before leaving for Dodo).
     const pending: PendingPurchase | null = readPendingPurchase();
     // Back to where the checkout started (see pendingPurchaseDestination):
-    // a CV being downloaded opens in its editor and downloads once paid.
+    // a resume being downloaded opens in its editor and downloads once paid.
     const goToDashboard = (delayMs: number, confirmed: boolean) => {
       setTimeout(() => {
         if (!cancelled) {

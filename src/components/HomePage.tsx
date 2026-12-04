@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { hasSession } from "@/lib/api";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
-import { TemplatesSection } from "@/components/TemplatesSection";
 import { RealResultsSection } from "@/components/RealResultsSection";
 import { HowItWorks } from "@/components/HowItWorks";
 import { PricingSection } from "@/components/PricingSection";
@@ -33,13 +32,13 @@ const SHOW_REVIEWS = false;
 export function HomePage() {
   const router = useRouter();
 
-  // Signed-in visitors go straight to their job matches. The dashboard's own
+  // Signed-in visitors go straight to their dashboard Home. The dashboard's own
   // logo links to "/?home", so they can still open this page on purpose.
   // Only the local "signed in" hint is checked (no refresh call), so
   // logged-out visitors never wait on the network to see the page.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has("home")) return;
-    if (hasSession()) router.replace("/dashboard/jobs");
+    if (hasSession()) router.replace("/dashboard");
   }, [router]);
 
   return (
@@ -53,10 +52,10 @@ export function HomePage() {
 
       {/* Main Content Sections */}
       <main className="relative z-10 flex flex-col">
-        {/* Jobs that fit you, with a live count of open jobs */}
+        {/* Jobs that fit you, and a resume made for each */}
         <Hero />
 
-        {/* How matching works: add a CV, see jobs that fit, apply */}
+        {/* How matching works: add a resume, see jobs that fit, apply */}
         <div className={`${styles.sectionScene} ${styles.glowLeft}`}>
           <LandingDetail kind="keywords" />
           <JobsHowItWorks />
@@ -65,25 +64,19 @@ export function HomePage() {
         {/* Where users got hired */}
         {SHOW_HIRED_AT && <HiredAtStrip />}
 
-        {/* The CV tools that come with every application: create, improve, tailor */}
+        {/* The resume tools that come with every application, and one resume transformed */}
         <div className={`${styles.sectionScene} ${styles.glowRight}`}>
           <LandingDetail kind="resume" />
           <FeaturesSection />
         </div>
 
-        {/* Building the CV itself, step by step */}
+        {/* Building the resume itself, step by step */}
         <div className={`${styles.sectionScene} ${styles.glowLeft}`}>
           <LandingDetail kind="resume" />
           <HowItWorks />
         </div>
 
-        {/* Templates Showcase */}
-        <div className={`${styles.sectionScene} ${styles.glowRight}`}>
-          <LandingDetail kind="templates" />
-          <TemplatesSection />
-        </div>
-
-        {/* Real Results: Before & After CV Comparison */}
+        {/* Real Results: Before & After Resume Comparison */}
         {SHOW_SIX_SECONDS && <RealResultsSection />}
 
         {/* What users say */}

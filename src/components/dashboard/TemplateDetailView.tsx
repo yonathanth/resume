@@ -18,7 +18,7 @@ interface TemplateDetailViewProps {
 // How many other templates from the same category to suggest underneath.
 const RELATED_COUNT = 4;
 
-/** One template up close: a large real render with its example CV. */
+/** One template up close: a large real render with its example resume. */
 export function TemplateDetailView({ templateId, onUseTemplate }: TemplateDetailViewProps) {
   const { data: templates, isLoading } = useCvTemplates();
   const template = templates?.find((t) => t.id === templateId);
@@ -89,7 +89,7 @@ export function TemplateDetailView({ templateId, onUseTemplate }: TemplateDetail
       {backLink}
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-10 items-start">
-        {/* Large real render of the template's example CV */}
+        {/* Large real render of the template's example resume */}
         <div>
           <div className="relative max-w-[640px] mx-auto overflow-hidden border border-neutral-200 rounded-md shadow-lg bg-white">
             <CvPreviewFrame html={sample?.html ?? null} bare title={`${template.name} template`} />

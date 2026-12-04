@@ -71,7 +71,7 @@ function propLayers(p: MoxieParts) {
 
 const PAPER_INK_LENGTHS = PAPER_ROWS.map((row) => polylineLength(paperRowPoints(row)));
 
-/** What's on the sheet she holds out: nothing yet (to write on), a CV, or the job post. */
+/** What's on the sheet she holds out: nothing yet (to write on), a resume, or the job post. */
 type SheetContent = "blank" | "cv" | "job";
 
 /**
@@ -779,9 +779,9 @@ const PAPER_WRITING_ORDER = PAPER_ROWS.map((_, i) => i)
   .flatMap((i) => (i === STRUCK_ROW ? [i, STRIKE_ROW] : [i]));
 
 /**
- * Writing a CV, the way she reads one: reading glasses on, the sheet held
+ * Writing a resume, the way she reads one: reading glasses on, the sheet held
  * out in her small claw and angled toward her, and the pencil in her big
- * claw reaching across to it — the CV appears on the sheet row by row,
+ * claw reaching across to it — the resume appears on the sheet row by row,
  * right under the point. Tongue out the whole time. Midway she squints at a
  * line, scribbles it out, peers at you over her glasses with a sheepish
  * smile, finishes, admires it, and a fresh sheet takes its place.
@@ -924,7 +924,7 @@ function readPose(tl: TL, p: MoxieParts, at: number, duration: number) {
 }
 
 /**
- * Reading an uploaded CV, to herself: half-moon glasses low on her eyes and
+ * Reading an uploaded resume, to herself: half-moon glasses low on her eyes and
  * the paper held out at arm's length to her right (we only see its back),
  * leaning away from it like a farsighted reader, eyes sweeping each line.
  * She turns the page, sometimes pushes it even further out and squints, and
@@ -1092,7 +1092,7 @@ const POLISH_TAPS = [
 ] as const;
 
 /**
- * Improving a CV, the way she reads one: glasses on, the printed CV held out
+ * Improving a resume, the way she reads one: glasses on, the printed resume held out
  * in her small claw, a red pencil in the big one. A squint at a weak line —
  * "hmm" — a firm scribble through it, tongue out; then, whistling, she taps
  * the sheet here, here and here with the pencil, and it sparkles where she
@@ -1157,7 +1157,7 @@ const polish: MoxiePreset = {
 };
 
 /**
- * Making the PDF: glasses on, the finished CV held out in her small claw, a
+ * Making the PDF: glasses on, the finished resume held out in her small claw, a
  * rubber stamp in the big one. She lines it up, tongue out, winds back —
  * and ka-CHUNK: the stamp slams onto the sheet, the paper jolts in her other
  * claw, "oh!", and the seal is on it. A proud grin, and the next one.
@@ -1222,11 +1222,11 @@ const stamp: MoxiePreset = {
 };
 
 /**
- * The recruiter (the landing page's hero): glasses on, your CV held out and a
+ * The recruiter (the landing page's hero): glasses on, your resume held out and a
  * rubber stamp ready in the other claw. She reads a few lines, mouthing them;
  * lowers the sheet and looks right at you over her glasses — "hm?" — then
  * smiles and gives two approving nods; back to the sheet, and ka-CHUNK:
- * approved. A proud grin, and the next CV.
+ * approved. A proud grin, and the next resume.
  */
 const review: MoxiePreset = {
   mode: "loop",
@@ -1294,7 +1294,7 @@ const review: MoxiePreset = {
     stretchStalks(tl, p, 0.95, hit + 0.08, 0.6, "elastic.out(1, 0.4)");
     clawTo(tl, p, hoverOver(spot, 1.5), hit + 0.45, 0.3, "power2.out");
 
-    // Approved. A proud grin, and the next CV.
+    // Approved. A proud grin, and the next resume.
     t = admireSheet(tl, p, hit + 0.8);
     swapSheet(tl, p, t, "cv");
     t += 0.8;
@@ -1365,12 +1365,12 @@ function putDownPost(tl: TL, p: MoxieParts, at: number): number {
 }
 
 /**
- * Tailoring a CV to a job, as one loop: she picks the job post up off the
+ * Tailoring a resume to a job, as one loop: she picks the job post up off the
  * ground and reads it to herself through her glasses, puts it down in front
- * of her, writes the CV — glancing down at the post for reference — then
+ * of her, writes the resume — glancing down at the post for reference — then
  * squints at a line that doesn't fit, swaps her pencil for scissors and cuts
  * that line out: the writing itself drops off the page and tumbles away. A
- * grin, the CV is put away, and she picks the job post up again.
+ * grin, the resume is put away, and she picks the job post up again.
  */
 const tailor: MoxiePreset = {
   mode: "loop",
@@ -1406,7 +1406,7 @@ const tailor: MoxiePreset = {
     // 2. Down it goes, in front of her.
     t = putDownPost(tl, p, t);
 
-    // 3. A blank CV comes up into her claw, pencil out.
+    // 3. A blank resume comes up into her claw, pencil out.
     resetPaper(tl, p, "blank", t);
     tl.set(p.paperBack, { rotation: 0, x: 0 }, t)
       .set(p.paperSheet, { y: 18, scaleY: 1, opacity: 0 }, t)
@@ -1458,7 +1458,7 @@ const tailor: MoxiePreset = {
     clawTo(tl, p, hoverOver(right, 2), t, 0.25, "power2.out");
     t += 0.8;
 
-    // 6. Better. A grin, then the CV is put away — and round again to the job post.
+    // 6. Better. A grin, then the resume is put away — and round again to the job post.
     t = admireSheet(tl, p, t);
     tl.to(p.paperSheet, { y: 26, opacity: 0, duration: 0.25, ease: "power2.in" }, t)
       .to(p.scissors, { opacity: 0, duration: 0.15 }, t)
@@ -1800,7 +1800,7 @@ const onboarded: MoxiePreset = {
 };
 
 /**
- * Saved to a career profile: she holds up the CV in a folder, tucks it in
+ * Saved to a career profile: she holds up the resume in a folder, tucks it in
  * — the sheet slides down behind the folder's front — gives the folder a
  * tidy little shake, and pumps her other claw: filed!
  */
@@ -1934,7 +1934,7 @@ const searching: MoxiePreset = {
 };
 
 /**
- * Nothing in here yet (no resumes, no career profiles, no CVs linked): she peers into
+ * Nothing in here yet (no resumes, no career profiles, no resumes linked): she peers into
  * an empty folder — stalks craned right over it — gives it a shake (nothing
  * falls out), then looks at you with a hopeful shrug.
  */
@@ -2659,7 +2659,7 @@ const INVITE_POINT = { claw: -48, pincer: -40 } as const;
 /** …and jabbed a little further at it: "right there". */
 const INVITE_JAB = { claw: -55, pincer: -50 } as const;
 
-/** Tucks the CV under her small claw: its copy takes over, lifts to let the sheet in, and presses it to her side. */
+/** Tucks the resume under her small claw: its copy takes over, lifts to let the sheet in, and presses it to her side. */
 function tuckSheet(tl: TL, p: MoxieParts, at: number) {
   tl.set(p.hugFiles, { opacity: 1 }, at)
     .set(p.smallClaw, { opacity: 0 }, at)
@@ -2675,11 +2675,11 @@ function tuckSheet(tl: TL, p: MoxieParts, at: number) {
 }
 
 /**
- * The hero's greeter. A CV tucked under her small claw, reading glasses on,
+ * The hero's greeter. A resume tucked under her small claw, reading glasses on,
  * she spots you, hops, and waves hello. Then, round after round: a pat of the
- * CV under her arm and a look at you — got one? — and she points down at the
+ * Resume under her arm and a look at you — got one? — and she points down at the
  * upload box under her, jabbing at it, nodding you on. Then a curious head
- * tilt — no CV? — that lights up into a ^‿^ squint and a happy hop, claw up
+ * tilt — no resume? — that lights up into a ^‿^ squint and a happy hop, claw up
  * and clacking: we'll build one from scratch! The words are the page's (a speech bubble beside her that
  * follows her rounds — see HeroStart), so they stay crisp at any size.
  */
@@ -2716,7 +2716,7 @@ const invite: MoxiePreset = {
   cycle: (p) => {
     const tl = withBridge(timeline(), p);
 
-    // Got a CV? She glances down at the one under her arm and pats it twice…
+    // Got a resume? She glances down at the one under her arm and pats it twice…
     look(tl, p, 10, 8, 0, 0.3);
     tl.to(p.stalkL, { rotation: 5, duration: 0.4 }, 0).to(p.stalkR, { rotation: 4, duration: 0.45 }, 0.05);
     tapFolders(tl, p, 0.3);
@@ -2759,7 +2759,7 @@ const invite: MoxiePreset = {
     parallax(tl, p, 0, lower, 0.5);
     stretchStalks(tl, p, 1, lower, 0.45, "sine.inOut");
 
-    // No CV? A curious head tilt, claw open, "oh?" — no problem…
+    // No resume? A curious head tilt, claw open, "oh?" — no problem…
     const ask = INVITE_SCRATCH_AT;
     tl.to(p.stalkL, { rotation: 9, duration: 0.35, ease: "back.out(2)" }, ask)
       .to(p.stalkR, { rotation: 7, duration: 0.38, ease: "back.out(2)" }, ask + 0.04)
@@ -2799,7 +2799,7 @@ const invite: MoxiePreset = {
       .to([p.eyeL, p.eyeR], { scale: 1, duration: 0.4, ease: "power2.inOut" }, settle + 0.2);
     stretchStalks(tl, p, 1, settle, 0.5, "power2.inOut");
     blink(tl, p, settle + 0.75);
-    // A breath, a re-grip of the CV, and round again.
+    // A breath, a re-grip of the resume, and round again.
     tl.to(p.root, { y: -2, scaleY: 1.015, duration: 0.6 }, settle + 0.5).to(p.root, { y: 0, scaleY: 1, duration: 0.6 }, settle + 1.1);
     tapFolders(tl, p, settle + 1.0);
     tl.to({}, { duration: 0 }, INVITE_SECONDS);
@@ -2825,13 +2825,13 @@ export const PEEK_BUBBLE_AT = 3.4;
 /**
  * Peeking in from the right edge of the screen (the page slides her in and
  * out; this is what she does meanwhile), dressed as the recruiter: reading
- * glasses on, a CV tucked under her small claw. Craning round the edge, leaning in,
+ * glasses on, a resume tucked under her small claw. Craning round the edge, leaning in,
  * she looks left, up — then at you. Out she comes the rest of the way,
  * straightens up with a little hop and waves hello. Then she waits with you:
  * breathing, blinking, and now and then pointing up at her speech bubble —
  * "go on, pick one".
  */
-/** The recruiter's look, put on at once (she's still out of sight): glasses on, a CV tucked under her small claw. */
+/** The recruiter's look, put on at once (she's still out of sight): glasses on, a resume tucked under her small claw. */
 function recruiterProps(tl: TL, p: MoxieParts, at: number) {
   tl.set(p.hugFiles, { opacity: 1, rotation: 0 }, at)
     .set(p.smallClaw, { opacity: 0 }, at)
@@ -2919,7 +2919,7 @@ const peekSide: MoxiePreset = {
       const t = i * breath;
       tl.to(p.root, { y: -2, scaleY: 1.015, duration: breath / 2 }, t).to(p.root, { y: 0, scaleY: 1, duration: breath / 2 }, t + breath / 2);
     }
-    // A re-grip of the CV under her arm, now and then.
+    // A re-grip of the resume under her arm, now and then.
     if (chance(0.5)) tapFolders(tl, p, random(2.8, breath * 2 - 0.6));
     // Now and then: "go on, pick one" — the claw points up at her bubble, eyes on it, then back to you.
     if (chance(0.6)) {

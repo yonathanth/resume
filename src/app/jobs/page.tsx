@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = pageMetadata({
   title: "Jobs in the US, Canada, the UK and Europe",
   description:
-    "Search thousands of open jobs straight from employers' career pages. Sign up free to see which ones fit your CV, and get a tailored CV and cover letter for each.",
+    "Search thousands of open jobs straight from employers' career pages. Sign up free to see which ones fit your resume, and get a tailored resume and cover letter for each.",
   path: "/jobs",
 });
 

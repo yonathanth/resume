@@ -161,7 +161,7 @@ export function createBlankCv(overrides: Partial<CvData> = {}): CvData {
   };
 }
 
-// Maps a backend CV document (attached to a career profile or standalone)
+// Maps a backend resume document (attached to a career profile or standalone)
 // into the local ResumeDraft shape the Past Projects page already renders.
 export function toResumeDraft(doc: ApiCvDocument): ResumeDraft {
   const personal = doc.content?.personal ?? {};
@@ -175,7 +175,7 @@ export function toResumeDraft(doc: ApiCvDocument): ResumeDraft {
     fullName: personal.full_name || "",
     targetRole,
     targetCompany: "General Application",
-    // Stored by the backend on every save (lib/cv-score); 0 until the CV is first scored.
+    // Stored by the backend on every save (lib/cv-score); 0 until the resume is first scored.
     atsScore: doc.score ?? 0,
     lastEdited: new Date(doc.updatedAt).toLocaleString(undefined, {
       month: "short",
@@ -189,7 +189,7 @@ export function toResumeDraft(doc: ApiCvDocument): ResumeDraft {
   };
 }
 
-// Turns a structured CV document back into a plain-text resume dump so it
+// Turns a structured resume document back into a plain-text resume dump so it
 // can be re-fed as "sourceText" to the AI generation endpoint — used when
 // tailoring/enhancing an *existing* profile or past project, where we start
 // a fresh document (so the backend's fill-only-empty-fields merge doesn't
@@ -428,7 +428,7 @@ export function toCVContentPatch(cv: CvData): CVContentDTO {
   };
 }
 
-/** Skill groups from stored content; a CV with only a flat list gets one unlabeled group. */
+/** Skill groups from stored content; a resume with only a flat list gets one unlabeled group. */
 function toSkillGroups(content: CVContentDTO): SkillGroup[] {
   const groups = (content.skillGroups ?? [])
     .map((g) => ({ id: newLocalId("sg"), category: g.category ?? "", items: (g.items ?? []).filter(Boolean) }))

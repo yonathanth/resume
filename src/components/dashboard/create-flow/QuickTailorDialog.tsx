@@ -19,30 +19,30 @@ const TAILOR_ENHANCEMENT_LEVEL = 0.7;
 type Mode = "copy" | "in-place";
 
 export interface QuickTailorDialogProps {
-  /** Saves the editor's pending changes and returns the CV's id (the editor's saveNow). */
+  /** Saves the editor's pending changes and returns the resume's id (the editor's saveNow). */
   saveCv: () => Promise<string>;
   templateId: string;
-  /** The job this CV was last tailored to, if any — prefilled. */
+  /** The job this resume was last tailored to, if any — prefilled. */
   initialJobDescription?: string;
   onClose: () => void;
   /** A tailored copy was made: open it. */
   onCopyReady: (cvId: string) => void;
-  /** This CV itself was tailored: reload it. */
+  /** This resume itself was tailored: reload it. */
   onTailoredInPlace: (cvId: string) => void;
 }
 
 /**
  * "Tailor to a job" from the editor: its own short flow, not the full Tailor
  * flow (which starts by picking a source and would flash its first screens
- * while it reads this CV). Two questions — a copy or this CV, then the job —
+ * while it reads this resume). Two questions — a copy or this resume, then the job —
  * then Moxie tailors and the result opens.
  *
- *  - A copy: the CV is copied (no AI, not charged) and the copy tailored,
+ *  - A copy: the resume is copied (no AI, not charged) and the copy tailored,
  *    charged as a tailoring like any copy (pay at download allowed). The
  *    original stays as it is.
- *  - This CV: a fresh tailoring is charged (POST /cv/analyze with sourceCvId)
- *    and the result replaces this CV's content. "Pay at download" isn't
- *    offered: this CV is already paid for, so there'd be nothing to collect.
+ *  - This resume: a fresh tailoring is charged (POST /cv/analyze with sourceCvId)
+ *    and the result replaces this resume's content. "Pay at download" isn't
+ *    offered: this resume is already paid for, so there'd be nothing to collect.
  */
 export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = "", onClose, onCopyReady, onTailoredInPlace }: QuickTailorDialogProps) {
   const [mode, setMode] = useState<Mode | null>(null);
@@ -60,7 +60,7 @@ export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = 
     const payLater = proGate.payLater();
     const copy = await analyzeExisting.mutateAsync({ sourceCvId: cvId, templateId, flowType: "tailor", payLater });
     const copyId = copy.cvDocumentId;
-    if (!copyId) throw new Error("Couldn't make a copy of this CV. Please try again.");
+    if (!copyId) throw new Error("Couldn't make a copy of this resume. Please try again.");
     try {
       const result = await refine.mutateAsync({
         cvDocumentId: copyId,
@@ -125,7 +125,7 @@ export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = 
       else onTailoredInPlace(outcome.cvId!);
     } catch (err) {
       if (proGate.isProRequired(err, mode === "copy" ? () => void run() : undefined)) return;
-      setError(flowErrorMessage(err, "Couldn't tailor your CV. Please try again."));
+      setError(flowErrorMessage(err, "Couldn't tailor your resume. Please try again."));
     } finally {
       setRunning(false);
     }
@@ -155,7 +155,7 @@ export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = 
                   setJobDescription("");
                 },
               },
-              { label: "Keep my CV as it is", onClick: onClose },
+              { label: "Keep my resume as it is", onClick: onClose },
             ]}
           />
         </>
@@ -165,21 +165,21 @@ export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = 
         <div>
           <div className="text-center mb-6">
             <StepEyebrow>Tailor to a job</StepEyebrow>
-            <h2 className="text-xl font-bold tracking-tight text-neutral-950">Where should the tailored CV go?</h2>
+            <h2 className="text-xl font-bold tracking-tight text-neutral-950">Where should the tailored resume go?</h2>
           </div>
           <div className="space-y-3">
             <OptionCard
               icon={Copy}
               tone="sky"
               title="Save as a new copy"
-              description="This CV stays as it is. The tailored version is saved next to it."
+              description="This resume stays as it is. The tailored version is saved next to it."
               onClick={() => setMode("copy")}
             />
             <OptionCard
               icon={FilePen}
               tone="accent"
-              title="Tailor this CV"
-              description="Rewrite this CV for the job. Its current wording is replaced."
+              title="Tailor this resume"
+              description="Rewrite this resume for the job. Its current wording is replaced."
               onClick={() => setMode("in-place")}
             />
           </div>
@@ -187,7 +187,7 @@ export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = 
       ) : (
         <div>
           <div className="text-center mb-5">
-            <StepEyebrow>{mode === "copy" ? "Tailor a new copy" : "Tailor this CV"}</StepEyebrow>
+            <StepEyebrow>{mode === "copy" ? "Tailor a new copy" : "Tailor this resume"}</StepEyebrow>
             <h2 className="text-xl font-bold tracking-tight text-neutral-950">Paste the job description</h2>
           </div>
           <textarea
@@ -216,7 +216,7 @@ export function QuickTailorDialog({ saveCv, templateId, initialJobDescription = 
               onClick={() => void run()}
               className="flex-1 py-3 rounded-xl bg-neutral-950 text-sm font-bold text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
             >
-              Tailor my CV
+              Tailor my resume
             </button>
           </div>
         </div>

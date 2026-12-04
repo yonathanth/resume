@@ -1,4 +1,4 @@
-import type { EmploymentType, JobSummary, Seniority, TrackerStatus, WorkplaceType } from "@/lib/jobs-api";
+import type { EmploymentType, JobCategory, JobSummary, Seniority, TrackerStatus, WorkplaceType } from "@/lib/jobs-api";
 
 export const WORKPLACE_LABEL: Record<WorkplaceType, string> = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site", unknown: "" };
 export const EMPLOYMENT_LABEL: Record<EmploymentType, string> = {
@@ -46,6 +46,33 @@ const rank = (code: string) => (TOP_MARKETS.includes(code) ? TOP_MARKETS.indexOf
 export const MARKET_COUNTRIES: { code: string; name: string }[] = [
   { code: "EU", name: "Anywhere in Europe" },
   ...MARKET.map((code) => ({ code, name: countryName(code) })).sort((a, b) => rank(a.code) - rank(b.code) || a.name.localeCompare(b.name)),
+];
+
+/**
+ * The visitor's country from their browser's languages ("en-US" → US), when
+ * it's one we list jobs for; else null (they see every country).
+ */
+export function browserMarketCountry(): string | null {
+  if (typeof navigator === "undefined") return null;
+  for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+    const region = tag?.split("-")[1]?.toUpperCase();
+    if (region && MARKET.includes(region)) return region;
+  }
+  return null;
+}
+
+/** The quick filters above the job list, in the order shown. */
+export const CATEGORY_CHIPS: { key: JobCategory; label: string }[] = [
+  { key: "healthcare", label: "Healthcare" },
+  { key: "sales", label: "Sales" },
+  { key: "admin", label: "Admin & office" },
+  { key: "customer_service", label: "Customer service" },
+  { key: "engineering", label: "Engineering & IT" },
+  { key: "finance", label: "Finance" },
+  { key: "marketing", label: "Marketing" },
+  { key: "retail_hospitality", label: "Retail & hospitality" },
+  { key: "trades_logistics", label: "Trades & logistics" },
+  { key: "education", label: "Education" },
 ];
 
 let languageNames: Intl.DisplayNames | null = null;

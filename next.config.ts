@@ -32,6 +32,16 @@ const nextConfig: NextConfig = {
         destination: "/signup",
         permanent: false,
       },
+      // The Builder moved from /dashboard to /dashboard/builder (Home took
+      // /dashboard): an old flow link (/dashboard?flow=...) still opens its
+      // flow there; the query string comes along.
+      {
+        source: "/dashboard",
+        has: [{ type: "query", key: "flow" }],
+        destination: "/dashboard/builder",
+        permanent: false,
+      },
+      { source: "/dashboard/home", destination: "/dashboard", permanent: false },
     ];
   },
 };

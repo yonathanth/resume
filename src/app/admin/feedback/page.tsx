@@ -25,8 +25,8 @@ import {
 } from "@/components/admin/ui";
 import { dateInputToIso, errorText, formatDateTime, formatNumber, formatRelative } from "@/lib/admin-format";
 
-// Every rating, thumbs answer and comment people left, newest first: the CV
-// rating (after a first CV / a download), thumbs on AI drafts, and why people
+// Every rating, thumbs answer and comment people left, newest first: the resume
+// rating (after a first resume / a download), thumbs on AI drafts, and why people
 // deleted their account. Filter, open one for the details, or export the
 // filtered list as CSV. ?user=<id> shows one person's (linked from their page).
 
@@ -34,7 +34,7 @@ const PAGE_SIZE = 50;
 const EXPORT_MAX = 5000;
 
 const KIND_LABELS: Record<FeedbackKind, string> = {
-  cv_rating: "CV rating",
+  cv_rating: "Resume rating",
   ai_draft: "AI draft",
   account_deletion: "Account deleted",
 };
@@ -49,7 +49,7 @@ const REASON_LABELS: Record<string, string> = {
   got_the_job: "Got the job",
   not_useful: "Wasn't useful",
   too_expensive: "Too expensive",
-  poor_results: "CVs weren't good enough",
+  poor_results: "Resumes weren't good enough",
   privacy: "Privacy concerns",
   other_service: "Using something else",
 };
@@ -115,7 +115,7 @@ function contextLine(entry: FeedbackEntry): string | null {
   if (entry.kind === "account_deletion") {
     const parts = [
       typeof ctx.accountAgeDays === "number" && `${ctx.accountAgeDays} day${ctx.accountAgeDays === 1 ? "" : "s"} old`,
-      typeof ctx.cvCount === "number" && `${ctx.cvCount} CV${ctx.cvCount === 1 ? "" : "s"}`,
+      typeof ctx.cvCount === "number" && `${ctx.cvCount} resume${ctx.cvCount === 1 ? "" : "s"}`,
       ctx.wasPaying === true && "was paying",
     ].filter(Boolean);
     return parts.length ? parts.join(" · ") : null;
@@ -169,7 +169,7 @@ function EntryDetail({ entry }: { entry: FeedbackEntry }) {
           ["Reason", entry.reason ? REASON_LABELS[entry.reason] ?? entry.reason : <span className="text-neutral-400">—</span>],
           ["Context", contextLine(entry) ?? <span className="text-neutral-400">—</span>],
           ["From", <From key="f" entry={entry} />],
-          ["CV", entry.cvDocumentId ? <Mono>{entry.cvDocumentId}</Mono> : <span className="text-neutral-400">—</span>],
+          ["Resume", entry.cvDocumentId ? <Mono>{entry.cvDocumentId}</Mono> : <span className="text-neutral-400">—</span>],
         ]}
       />
       <div>
@@ -325,7 +325,7 @@ function FeedbackPage() {
       {summary && (
         <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatCard
-            label="CV ratings"
+            label="Resume ratings"
             value={summary.averageRating !== null ? `${summary.averageRating.toFixed(2)} / 5` : "—"}
             hint={`${formatNumber(summary.cvRatings)} rating${summary.cvRatings === 1 ? "" : "s"}`}
             source="database"
@@ -372,7 +372,7 @@ function FeedbackPage() {
                 className={INPUT}
               >
                 <option value="">All feedback</option>
-                <option value="cv_rating">CV ratings</option>
+                <option value="cv_rating">Resume ratings</option>
                 <option value="ai_draft">AI draft thumbs</option>
                 <option value="account_deletion">Account deletions</option>
               </select>

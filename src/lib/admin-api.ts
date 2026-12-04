@@ -344,7 +344,7 @@ export interface AccessSnapshot {
   exemptions: Record<ExemptionKey, boolean>;
   limits: Record<FlowKey, FlowLimit>;
   activeGrantIds: string[];
-  /** The plans setting (free CVs, Plus limits, Pro fair-use caps). */
+  /** The plans setting (free resumes, Plus limits, Pro fair-use caps). */
   planDefaults: PlansSettings;
 }
 

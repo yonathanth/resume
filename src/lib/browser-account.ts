@@ -1,9 +1,9 @@
-// What this browser keeps between visits — unfinished flows (with the CV the
-// AI already wrote), the "fill my details from my CV" flag, a pending upload,
+// What this browser keeps between visits — unfinished flows (with the resume the
+// AI already wrote), the "fill my details from my resume" flag, a pending upload,
 // a /try handoff — belongs to one account. Without an owner check it would
 // outlive that account: after a deletion (or someone else signing in on the
 // same browser) the next account would be shown the previous one's
-// unfinished CV. So the browser remembers whose it is, and clears it when
+// unfinished resume. So the browser remembers whose it is, and clears it when
 // that changes.
 //
 // Not cleared: things that aren't anyone's data — the anonymous analytics id,

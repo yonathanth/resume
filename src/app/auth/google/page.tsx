@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { clearAccessToken, refreshAccessToken } from "@/lib/api";
 import { isOwnPopup, reportToOpener } from "@/lib/google-popup";
 import { peekTryHandoff } from "@/lib/try-handoff";
+import { postAuthPath } from "@/lib/quick-links";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { useMoxieWait } from "@/components/moxie/MoxieWait";
 import { CenteredSpinner } from "@/components/CenteredSpinner";
@@ -46,7 +47,7 @@ export default function GoogleAuthCompletePage() {
         return;
       }
       // A failure goes straight to the error; success waits for Moxie's round, if she's up.
-      if (token) setNext("/dashboard");
+      if (token) setNext(postAuthPath());
       else router.replace("/login?error=GOOGLE_SIGN_IN_FAILED");
     })();
 

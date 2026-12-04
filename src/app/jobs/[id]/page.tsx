@@ -32,13 +32,18 @@ const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const job = await fetchJob(id);
-  if (!job) return { title: "Job not found" };
-  return pageMetadata({
+  if (!job) return { title: "Job not found", robots: { index: false, follow: true } };
+  const meta = pageMetadata({
     title: `${job.title} at ${job.companyName}`,
     description: `${job.title} at ${job.companyName}${job.locationText ? ` in ${job.locationText}` : ""}. ${plain(job.descriptionHtml).slice(0, 140)}...`,
     path: `/jobs/${job.id}`,
   });
+  // A job the employer took down stays viewable (alert emails link to it) but leaves search.
+  return job.closedAt ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
+
+/** Real countries among the job's codes (not "EU" or "WW", which aren't ISO countries). */
+const countriesOf = (codes: string[] | undefined) => (codes ?? []).filter((c) => /^[A-Z]{2}$/.test(c) && c !== "EU" && c !== "WW");
 
 const EMPLOYMENT_SCHEMA: Record<string, string> = { full_time: "FULL_TIME", part_time: "PART_TIME", contract: "CONTRACTOR", internship: "INTERN", temporary: "TEMPORARY" };
 
@@ -47,7 +52,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const job = await fetchJob(id);
   if (!job) notFound();
 
-  // Google's JobPosting: only while the job is open.
+  // Google's JobPosting: only while the job is open. Google wants a country
+  // on the location, and for remote jobs the countries applicants may live in.
+  const countries = countriesOf(job.countryCodes);
   const posting = job.closedAt
     ? null
     : {
@@ -57,9 +64,26 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         description: job.descriptionHtml,
         datePosted: (job.postedAt ?? job.firstSeenAt).slice(0, 10),
         hiringOrganization: { "@type": "Organization", name: job.companyName },
+        identifier: { "@type": "PropertyValue", name: job.companyName, value: job.id },
         ...(job.employmentType ? { employmentType: EMPLOYMENT_SCHEMA[job.employmentType] } : {}),
-        ...(job.workplaceType === "remote" ? { jobLocationType: "TELECOMMUTE" } : {}),
-        ...(job.locationText ? { jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.locationText.split(" · ")[0] } } } : {}),
+        ...(job.workplaceType === "remote"
+          ? {
+              jobLocationType: "TELECOMMUTE",
+              ...(countries.length ? { applicantLocationRequirements: countries.map((name) => ({ "@type": "Country", name })) } : {}),
+            }
+          : {}),
+        ...(job.locationText || countries.length
+          ? {
+              jobLocation: {
+                "@type": "Place",
+                address: {
+                  "@type": "PostalAddress",
+                  ...(job.locationText ? { addressLocality: job.locationText.split(" · ")[0] } : {}),
+                  ...(countries[0] ? { addressCountry: countries[0] } : {}),
+                },
+              },
+            }
+          : {}),
         ...(job.salaryMin || job.salaryMax
           ? {
               baseSalary: {

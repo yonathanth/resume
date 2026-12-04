@@ -16,7 +16,7 @@ interface TemplateThumbnailProps {
 
 /**
  * The first page of a template, rendered by the backend with a fictional
- * sample CV (the same template the PDF is printed from) as a small cached
+ * sample resume (the same template the PDF is printed from) as a small cached
  * image: a plain <img>, lazy-loaded, so a gallery of them stays fast.
  */
 export function TemplateThumbnail({ templateId, className = "", title, story, eager = false }: TemplateThumbnailProps) {

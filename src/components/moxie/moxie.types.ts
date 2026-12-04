@@ -18,9 +18,9 @@ export const MOXIE_ANIMATIONS = [
   "read",
   "polish",
   "stamp",
-  // The recruiter (the landing page's hero): reads your CV, looks at you over her glasses, nods, stamps it.
+  // The recruiter (the landing page's hero): reads your resume, looks at you over her glasses, nods, stamps it.
   "review",
-  // The hero's greeter: a CV tucked under her arm, glasses on, she says hi, then points you to uploading yours — or starting from scratch.
+  // The hero's greeter: a resume tucked under her arm, glasses on, she says hi, then points you to uploading yours — or starting from scratch.
   "invite",
   // Peeking in from the screen's edge, then waving: the landing page's quick start (MoxiePeek).
   "peekSide",
@@ -121,7 +121,7 @@ export interface MoxieParts {
   paperBack: SVGGElement;
   /** The sheet inside it (swapped for a fresh one when she's done with it). */
   paperSheet: SVGGElement;
-  /** Its printed CV — shown when she reads it, hidden for a blank sheet. */
+  /** Its printed resume — shown when she reads it, hidden for a blank sheet. */
   paperText: SVGGElement;
   /** Handwritten rows (PAPER_ROWS order), drawn on by animating their dash offset. */
   paperInks: SVGPathElement[];
@@ -134,7 +134,7 @@ export interface MoxieParts {
   /** The two blades, which open and close about the screw. */
   bladeA: SVGGElement;
   bladeB: SVGGElement;
-  /** The held sheet's job-post face — shown while she reads the job post (instead of a CV). */
+  /** The held sheet's job-post face — shown while she reads the job post (instead of a resume). */
   paperJob: SVGGElement;
   /** The job post lying on the ground in front of her (tailor scene), between readings. */
   groundPost: SVGGElement;
@@ -173,7 +173,7 @@ export interface MoxieParts {
   hugFiles: SVGGElement;
   /** Just the folders — they slip, and get hitched back up. */
   hugStack: SVGGElement;
-  /** A single CV tucked under that same arm instead of the folders (the hero's invite). */
+  /** A single resume tucked under that same arm instead of the folders (the hero's invite). */
   hugSheet: SVGGElement;
   /** That copy's pincer — taps the folders while she waits. */
   hugPincer: SVGGElement;

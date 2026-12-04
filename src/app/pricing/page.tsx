@@ -8,7 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { useHasMounted } from "@/hooks/use-has-mounted";
 import { hasSession } from "@/lib/api";
 import { usePricing, useSubscriptionStatus } from "@/hooks/use-subscription";
-import { LifetimeDeal, PlanCards } from "@/components/pricing/PlanCards";
+import { PlanCards } from "@/components/pricing/PlanCards";
 import { FALLBACK_PRICING } from "@/lib/plans";
 import { pricingFaqs } from "@/lib/help-content";
 
@@ -45,11 +45,7 @@ export default function PricingPage() {
         </Reveal>
 
         <Reveal delay={100} className="mt-12">
-          <PlanCards theme="dark" signedIn={isSignedIn} status={status} periodOnCards />
-        </Reveal>
-
-        <Reveal delay={200}>
-          <LifetimeDeal theme="dark" signedIn={isSignedIn} status={status} />
+          <PlanCards theme="dark" signedIn={isSignedIn} status={status} periodOnCards withLifetime />
         </Reveal>
 
         {/* FAQ */}

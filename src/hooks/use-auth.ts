@@ -22,10 +22,12 @@ import {
 } from "@/lib/api";
 import { useHasMounted } from "./use-has-mounted";
 import { claimBrowserFor, releaseBrowser } from "@/lib/browser-account";
+import { postAuthPath } from "@/lib/quick-links";
 
 function onAuthSuccess(data: AuthResponse, router: ReturnType<typeof useRouter>) {
   setAccessToken(data.accessToken);
-  router.push("/dashboard");
+  // Wherever they were headed (a job, their matches, checkout...), else Home.
+  router.push(postAuthPath());
 }
 
 // Creates the account and sends the confirmation email; no session until the
@@ -151,7 +153,7 @@ export function useDeleteAccount() {
     mutationFn: (input: Parameters<typeof deleteAccount>[0]) => deleteAccount(input),
     onSuccess: () => {
       clearAccessToken();
-      // Nothing saved in this browser belongs to anyone now (unfinished flows hold CV content).
+      // Nothing saved in this browser belongs to anyone now (unfinished flows hold resume content).
       releaseBrowser();
       queryClient.clear();
       router.push("/");

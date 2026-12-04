@@ -15,7 +15,7 @@ const KIND_OPTIONS: { value: Kind; label: string; hint: string }[] = [
   { value: "PLUS_ACCESS", label: "Plus access", hint: "Plus with its monthly limits, without a payment." },
   { value: "LIFETIME_PLUS", label: "Plus Lifetime", hint: "Plus for life, limits reset monthly. Counts toward the deal's seats." },
   { value: "FEATURE", label: "Single feature", hint: "Opens one paid or beta feature without a plan." },
-  { value: "LIMIT_ADJUSTMENT", label: "Adjust free CVs", hint: "Adds to (or takes from) the free CVs a Free user gets." },
+  { value: "LIMIT_ADJUSTMENT", label: "Adjust free resumes", hint: "Adds to (or takes from) the free resumes a Free user gets." },
   { value: "EXEMPTION", label: "Exemption", hint: "Lifts a specific limit for this user." },
 ];
 

@@ -8,7 +8,7 @@ import { useToast } from "@/components/Toaster";
 // everything still filled in. Not in the URL: a flow holds personal details
 // (the job post, their story, their answers) that don't belong in history,
 // logs or a link someone might share. What the AI already wrote lives on the
-// server, in the flow's CV document; this only remembers which one it is.
+// server, in the flow's resume document; this only remembers which one it is.
 
 export type FlowKind = "create" | "tailor" | "improve";
 
@@ -49,7 +49,7 @@ export function clearFlowDraft(kind: FlowKind) {
   }
 }
 
-/** On log out: an unfinished CV mustn't be waiting for whoever uses this browser next. */
+/** On log out: an unfinished resume mustn't be waiting for whoever uses this browser next. */
 export function clearAllFlowDrafts() {
   KINDS.forEach(clearFlowDraft);
 }

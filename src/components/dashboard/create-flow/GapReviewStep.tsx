@@ -11,7 +11,7 @@ export interface ConfirmedGap {
   detail: string;
 }
 
-// Words that say what kind of requirement it is, not what it's about — a CV
+// Words that say what kind of requirement it is, not what it's about — a resume
 // can show "AWS" without the words "AWS experience".
 const GENERIC_WORDS = new Set([
   "a", "an", "and", "or", "of", "in", "on", "with", "for", "the", "to", "plus",
@@ -23,11 +23,11 @@ const GENERIC_WORDS = new Set([
 function keyWords(text: string): string[] {
   return (text.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [])
     .map((word) => word.replace(/\.+$/, ""))
-    // Numbers ("5+ years") are part of the ask, not something the CV names.
+    // Numbers ("5+ years") are part of the ask, not something the resume names.
     .filter((word) => word && !GENERIC_WORDS.has(word) && !/^[0-9+.]+$/.test(word));
 }
 
-/** The confirmed gaps the CV still doesn't mention (every key word must appear somewhere). */
+/** The confirmed gaps the resume still doesn't mention (every key word must appear somewhere). */
 export function gapsNotInContent(content: CVContentDTO, confirmed: ConfirmedGap[]): string[] {
   const words = new Set(keyWords(JSON.stringify(content)));
   return confirmed
@@ -38,12 +38,12 @@ export function gapsNotInContent(content: CVContentDTO, confirmed: ConfirmedGap[
     });
 }
 
-/** After the gap review: which of the job's requirements the user's picks put into the CV. */
+/** After the gap review: which of the job's requirements the user's picks put into the resume. */
 export function GapOutcome({ added }: { added: string[] }) {
   if (added.length === 0) return null;
   return (
     <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-left">
-      <p className="text-sm font-semibold text-emerald-900">Added to your CV</p>
+      <p className="text-sm font-semibold text-emerald-900">Added to your resume</p>
       <p className="mt-0.5 text-xs leading-relaxed text-emerald-800/80">From what you picked. Check how they read in the editor.</p>
       <ul className="mt-2.5 space-y-1.5">
         {added.map((gap) => (
@@ -70,9 +70,9 @@ export function withAddedSkills(content: CVContentDTO, items: string[]): CVConte
 }
 
 /**
- * Shown right after tailoring when the job asks for things the CV doesn't
+ * Shown right after tailoring when the job asks for things the resume doesn't
  * show. The user may simply have left them out: whatever they select is added
- * to the CV (optionally with where/when), or they continue with it as it is.
+ * to the resume (optionally with where/when), or they continue with it as it is.
  */
 export function GapReviewStep({
   gaps,
@@ -119,7 +119,7 @@ export function GapReviewStep({
       <div className="text-center mb-5">
         <h2 className="text-xl font-bold tracking-tight text-neutral-950">Do you have any of these?</h2>
         <p className="text-sm text-neutral-500 mt-1 leading-relaxed">
-          The job asks for them, but your CV doesn&apos;t show them. Pick the ones you have and we&apos;ll add them. Nothing
+          The job asks for them, but your resume doesn&apos;t show them. Pick the ones you have and we&apos;ll add them. Nothing
           you leave unpicked goes in.
         </p>
       </div>
@@ -198,9 +198,9 @@ export function GapReviewStep({
         {busy && <Loader2 className="w-4 h-4 animate-spin" />}
         <span>
           {busy
-            ? "Adding to your CV..."
+            ? "Adding to your resume..."
             : selected.length > 0
-              ? `Add ${selected.length} to my CV`
+              ? `Add ${selected.length} to my resume`
               : "Continue without adding"}
         </span>
         {!busy && <ArrowRight className="w-4 h-4" />}

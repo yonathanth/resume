@@ -116,6 +116,6 @@ export function prepareParts(parts: MoxieParts): void {
   // The blades turn about the screw at their own inner end (they ride in a turned, moving claw,
   // so a fixed point in the drawing won't do — the pivot is set on their own box instead).
   gsap.set([parts.bladeA, parts.bladeB], { transformOrigin: "0% 50%" });
-  // A line of handwriting cut out of the CV tumbles about its own middle as it falls.
+  // A line of handwriting cut out of the resume tumbles about its own middle as it falls.
   gsap.set(parts.paperInks, { transformOrigin: "50% 50%" });
 }

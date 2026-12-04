@@ -22,7 +22,7 @@ type Tab = "profile" | "resumes" | "history";
 const CHANGE_LABELS: Record<ApiProfileChange["kind"], string> = {
   create: "Profile created",
   manual_edit: "You edited the profile",
-  merge_cv: "Details added from a CV",
+  merge_cv: "Details added from a resume",
   wording: "Improved wording saved",
   revert: "Restored an earlier version",
 };
@@ -172,7 +172,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
           <div className="min-w-0">
             <h1 className="text-xl font-bold leading-tight tracking-tight text-neutral-950 break-words sm:truncate">{profile.title}</h1>
             <p className="text-xs text-neutral-500">
-              {[profile.occupationCategory, profile.seniority && `${profile.seniority} level`, `${profile.documentCount} linked CV${profile.documentCount === 1 ? "" : "s"}`]
+              {[profile.occupationCategory, profile.seniority && `${profile.seniority} level`, `${profile.documentCount} linked resume${profile.documentCount === 1 ? "" : "s"}`]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -200,13 +200,13 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
           onClick={() => (isPro ? handleCreateCvFromProfile(profile.id) : setPaywallOpen(true))}
           className="max-sm:hidden shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-neutral-950 text-white text-sm font-semibold whitespace-nowrap hover:bg-neutral-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          <FilePlus className="w-4 h-4 text-accent-light" /> Create a CV
+          <FilePlus className="w-4 h-4 text-accent-light" /> Create a resume
         </button>
       </div>
 
       {readOnly && (
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-          <p className="text-sm text-amber-900">Career profiles are read-only on the free plan. Your data is safe. Upgrade to edit it and build CVs from it.</p>
+          <p className="text-sm text-amber-900">Career profiles are read-only on the free plan. Your data is safe. Upgrade to edit it and build resumes from it.</p>
           <button type="button" onClick={() => setPaywallOpen(true)} className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-950 text-white text-xs font-semibold cursor-pointer">
             <Crown className="w-3.5 h-3.5" /> Upgrade
           </button>
@@ -215,7 +215,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
 
       {conflict && (
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-          <p className="text-sm text-red-800">This profile changed somewhere else (another tab, or a CV was added to it). Load the latest version to continue. Unsaved edits here will be lost.</p>
+          <p className="text-sm text-red-800">This profile changed somewhere else (another tab, or a resume was added to it). Load the latest version to continue. Unsaved edits here will be lost.</p>
           <button type="button" onClick={reloadLatest} className="shrink-0 px-3 py-2 rounded-lg bg-red-600 text-white text-xs font-semibold cursor-pointer">
             Load latest
           </button>
@@ -226,7 +226,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
       <div className="flex gap-1 border-b border-neutral-200 mb-6" role="tablist">
         {([
           ["profile", "Profile", User],
-          ["resumes", `CVs (${profile.documents.length})`, FileText],
+          ["resumes", `Resumes (${profile.documents.length})`, FileText],
           ["history", "History", History],
         ] as const).map(([key, label, Icon]) => (
           <button
@@ -260,7 +260,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
                 )}
               </div>
               <div>
-                <label className={LABEL_CLASS}>CV headline</label>
+                <label className={LABEL_CLASS}>Resume headline</label>
                 <input
                   className={INPUT_CLASS}
                   disabled={readOnly}
@@ -287,7 +287,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
                   disabled={readOnly}
                   value={draft.content.summary ?? ""}
                   onChange={(e) => setContent({ summary: e.target.value })}
-                  placeholder="Two or three sentences about you in this role. Each CV adapts it."
+                  placeholder="Two or three sentences about you in this role. Each resume adapts it."
                 />
               </div>
             </div>
@@ -300,7 +300,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
             <h3 className="text-sm font-bold text-neutral-950">
               Skills {skillNames.length > 0 && <span className="ml-1 text-xs font-semibold text-neutral-400">{skillNames.length}</span>}
             </h3>
-            <p className="mt-0.5 mb-3 text-xs text-neutral-500">Every skill you have for this role. Each CV picks the ones that fit.</p>
+            <p className="mt-0.5 mb-3 text-xs text-neutral-500">Every skill you have for this role. Each resume picks the ones that fit.</p>
             <ChipListEditor
               values={skillNames}
               readOnly={readOnly}
@@ -350,7 +350,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
           {profile.documents.length === 0 ? (
             <div className="py-10 text-center">
               <DashboardMoxie animation="emptyFolder" size={100} className="mx-auto mb-1" />
-              <p className="text-sm font-semibold text-neutral-800">No CVs linked yet</p>
+              <p className="text-sm font-semibold text-neutral-800">No resumes linked yet</p>
             </div>
           ) : (
             <ul className="divide-y divide-neutral-200">
@@ -359,14 +359,14 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
                   <Link href={`/dashboard/editor/${doc.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-neutral-50">
                     <FileText className="w-4 h-4 shrink-0 text-neutral-400" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-neutral-900">{doc.title || "Untitled CV"}</span>
+                      <span className="block truncate text-sm font-semibold text-neutral-900">{doc.title || "Untitled resume"}</span>
                       <span className="block text-xs text-neutral-500">Edited {formatDate(doc.updatedAt)}</span>
                     </span>
                     {doc.tailored && (
                       <span className="px-2 py-0.5 rounded-full border border-sky-200 bg-sky-50 text-[11px] font-semibold text-sky-700">Tailored to a job</span>
                     )}
                     {doc.profileVersion !== null && doc.profileVersion < profile.version && (
-                      <span className="px-2 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-[11px] font-semibold text-amber-800" title="The profile changed after this CV was made">
+                      <span className="px-2 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-[11px] font-semibold text-amber-800" title="The profile changed after this resume was made">
                         Profile updated since
                       </span>
                     )}
@@ -443,7 +443,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
       <ConfirmDialog
         isOpen={confirmDelete}
         title="Delete this profile?"
-        description={`"${profile.title}" and its history will be deleted. The ${profile.documentCount} CV${profile.documentCount === 1 ? "" : "s"} made from it are kept.`}
+        description={`"${profile.title}" and its history will be deleted. The ${profile.documentCount} resume${profile.documentCount === 1 ? "" : "s"} made from it are kept.`}
         confirmLabel="Delete"
         processingLabel="Deleting..."
         isProcessing={remove.isPending}
@@ -465,7 +465,7 @@ export function ProfileEditorView({ profileId }: { profileId: string }) {
   );
 }
 
-/** Phones only: "Create a CV" and "Delete profile" behind a ⋯ button. */
+/** Phones only: "Create a resume" and "Delete profile" behind a ⋯ button. */
 function ProfileActionsMenu({
   createDisabled,
   onCreateCv,
@@ -524,7 +524,7 @@ function ProfileActionsMenu({
             className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-neutral-800 hover:bg-neutral-50 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <FilePlus className="w-4 h-4 text-accent" />
-            <span className="flex-1">Create a CV</span>
+            <span className="flex-1">Create a resume</span>
           </button>
           {createDisabled && <p className="px-3 pb-1.5 -mt-1 text-[11px] text-neutral-400">Save your changes first</p>}
           <div className="my-1.5 h-px bg-neutral-100" aria-hidden />

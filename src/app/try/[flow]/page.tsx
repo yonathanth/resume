@@ -16,12 +16,12 @@ const FLOW_META: Record<TryFlowKind, { title: string; description: string }> = {
   tailor: {
     title: "Tailor your resume to a job with AI",
     description:
-      "Paste a job posting and get your CV matched to it: the right keywords, your most relevant experience first. Start right away, no account needed.",
+      "Paste a job posting and get your resume matched to it: the right keywords, your most relevant experience first. Start right away, no account needed.",
   },
   improve: {
     title: "Improve your resume with AI",
     description:
-      "Upload the CV you have and get clearer bullet points and stronger wording, in the template of your choice. Start right away, no account needed.",
+      "Upload the resume you have and get clearer bullet points and stronger wording, in the template of your choice. Start right away, no account needed.",
   },
 };
 
@@ -49,7 +49,9 @@ export default async function TryPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { flow } = await params;
-  const { template } = await searchParams;
+  const { template, job } = await searchParams;
   if (!FLOWS.includes(flow as TryFlowKind)) notFound();
-  return <TryFlow flow={flow as TryFlowKind} templateId={typeof template === "string" ? template : undefined} />;
+  // /try/tailor?job=<id>: started from a job's page, which fills the job step.
+  const jobId = flow === "tailor" && typeof job === "string" && /^[0-9a-f-]{36}$/i.test(job) ? job : undefined;
+  return <TryFlow flow={flow as TryFlowKind} templateId={typeof template === "string" ? template : undefined} jobId={jobId} />;
 }

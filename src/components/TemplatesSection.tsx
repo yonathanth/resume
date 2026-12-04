@@ -21,9 +21,9 @@ const COLUMNS = [
 /**
  * The templates on the wall, dark and colorful next to light, in this order.
  * Each is a static picture of its first page in public/landing-templates/
- * (rendered from the backend's sample CV), so the wall shows at once without
+ * (rendered from the backend's sample resume), so the wall shows at once without
  * waiting on the backend. Changed a template's look, or adding one here? Re-render
- * its picture too (476×674 WebP, the template's sample CV in thumbnail mode).
+ * its picture too (476×674 WebP, the template's sample resume in thumbnail mode).
  */
 const WALL_TEMPLATES = ["midnight", "classic", "spark", "linen", "minimal", "clarity", "formal", "banner", "focus", "stack", "prose", "research"];
 /** Templates per column, before it repeats for the seamless loop. */

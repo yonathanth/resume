@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return pageMetadata({
     title: "Pricing",
-    description: `Find jobs that fit you for free. Pro adds every match, a tailored CV and cover letter for each job, and daily alerts: ${formatPrice(pricing.plans.pro.weekly.price)} a week, ${formatPrice(pricing.plans.pro.monthly.price)} a month, ${formatPrice(pricing.plans.pro.quarterly.price)} for 3 months, or ${formatPrice(pricing.lifetime.price)} once for life. Cancel anytime.`,
+    description: `Find jobs that fit you for free. Pro adds every match, a tailored resume and cover letter for each job, and daily alerts: ${formatPrice(pricing.plans.pro.weekly.price)} a week, ${formatPrice(pricing.plans.pro.monthly.price)} a month, ${formatPrice(pricing.plans.pro.quarterly.price)} for 3 months, or ${formatPrice(pricing.lifetime.price)} once for life. Cancel anytime.`,
     path: "/pricing",
   });
 }

@@ -5,6 +5,7 @@ import { Check, Copy, Download, Loader2, PenLine, RotateCcw, Trash2, X } from "l
 import { ApiError } from "@/lib/api";
 import { downloadCoverLetterPdf, type CoverLetter } from "@/lib/jobs-api";
 import { useCoverLetters, useCreateCoverLetter, useDeleteCoverLetter, useJobPreferences, useUpdateCoverLetter } from "@/hooks/use-jobs";
+import { AiWaitLoader, useAiDone } from "@/components/dashboard/create-flow/FlowUI";
 
 function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -34,6 +35,8 @@ export function CoverLetterModal({
   const create = useCreateCoverLetter(jobId);
   const update = useUpdateCoverLetter(jobId);
   const remove = useDeleteCoverLetter(jobId);
+  // Moxie writes it over the whole screen, as in the resume flows, and cheers when it's in.
+  const { done: aiDone, celebrate } = useAiDone();
 
   // null until the user picks: the form shows when there's no letter yet.
   const [writingChoice, setWriting] = useState<boolean | null>(null);
@@ -77,6 +80,7 @@ export function CoverLetterModal({
           setCurrentId(letter.id);
           setWriting(false);
           setNotes("");
+          void celebrate("cover-letter");
         },
         onError,
       },
@@ -115,10 +119,11 @@ export function CoverLetterModal({
     });
   };
 
-  const busy = create.isPending || update.isPending || remove.isPending || downloading;
+  const busy = create.isPending || update.isPending || remove.isPending || downloading || aiDone !== null;
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
+      {(create.isPending || aiDone !== null) && <AiWaitLoader wait="cover-letter" done={aiDone !== null} />}
       <div role="dialog" aria-modal="true" aria-labelledby="cover-letter-title" className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl">
         <div className="flex items-start justify-between gap-4 border-b border-neutral-100 px-6 py-4">
           <div className="min-w-0">
@@ -144,12 +149,12 @@ export function CoverLetterModal({
               <div className="flex flex-col items-center py-12 text-center">
                 <Loader2 className="h-6 w-6 animate-spin text-accent" />
                 <p className="mt-3 text-sm font-semibold text-neutral-900">Writing your letter...</p>
-                <p className="mt-1 text-[13px] text-neutral-500">From your CV and this job. It takes about 10 seconds.</p>
+                <p className="mt-1 text-[13px] text-neutral-500">From your resume and this job. It takes about 10 seconds.</p>
               </div>
             ) : (
               <div className="space-y-4">
                 <p className="text-[13.5px] leading-relaxed text-neutral-600">
-                  We&apos;ll write it from your CV, matched to what this job asks for, in plain words. Everything in it comes from your CV, and you can edit it after.
+                  We&apos;ll write it from your resume, matched to what this job asks for, in plain words. Everything in it comes from your resume, and you can edit it after.
                 </p>
                 {cvs.length > 1 && (
                   <label className="block">
@@ -157,7 +162,7 @@ export function CoverLetterModal({
                     <select value={cvId} onChange={(e) => setCvId(e.target.value)} className="mt-1.5 w-full rounded-lg border border-neutral-200 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none">
                       {cvs.map((cv) => (
                         <option key={cv.id} value={cv.id}>
-                          {cv.title || cv.headline || "Untitled CV"}
+                          {cv.title || cv.headline || "Untitled resume"}
                         </option>
                       ))}
                     </select>
