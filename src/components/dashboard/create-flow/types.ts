@@ -1,6 +1,6 @@
 import type { ScoreJobRequirements } from "@/lib/cv-score/engine";
-// The editor's working model of a CV. It maps 1:1 onto the backend's
-// CVContent (see lib/cv-mapper.ts) so nothing is lost when a CV is loaded
+// The editor's working model of a resume. It maps 1:1 onto the backend's
+// CVContent (see lib/cv-mapper.ts) so nothing is lost when a resume is loaded
 // into the editor and saved back. List items carry a local `id` only so React
 // can track them; ids are never sent to the backend.
 
@@ -42,7 +42,7 @@ export interface CvLink {
   id: string;
   label: string;
   url: string;
-  /** How the CV shows it: the address itself, or the label as clickable text. Unset: the template's default. */
+  /** How the resume shows it: the address itself, or the label as clickable text. Unset: the template's default. */
   display?: "url" | "label";
 }
 
@@ -211,7 +211,7 @@ export interface CvData {
   research: CvPosition[];
   teaching: CvPosition[];
   activities: CvPosition[];
-  /** Data-processing consent clause (common on EU CVs). */
+  /** Data-processing consent clause (common on EU RESUMES). */
   consent: string;
   jobDescription?: string;
   enhancementFocus?: string;
@@ -250,7 +250,7 @@ export interface JobDescriptionPreset {
 // throughout the create/tailor/enhance flows whenever a real field hasn't
 // been filled in yet (e.g. buildLocalCv's local-only fallback path). A
 // realistic-looking fake person here would silently leak into a real user's
-// generated CV wherever a field was actually missing, indistinguishable from
+// generated resume wherever a field was actually missing, indistinguishable from
 // their own data — exactly the fabrication risk the AI pipeline itself is
 // built to avoid.
 export const defaultSampleCv: CvData = {
@@ -393,12 +393,12 @@ Requirements:
 
 export interface ResumeDraft {
   id: string;
-  /** Template the CV is saved with (drives its thumbnail). */
+  /** Template the resume is saved with (drives its thumbnail). */
   templateId?: string;
   /** ISO timestamp of the last save — busts the cached thumbnail after edits. */
   updatedAt?: string;
   title: string;
-  /** Name on the CV itself — used for the downloaded file's name. */
+  /** Name on the resume itself — used for the downloaded file's name. */
   fullName?: string;
   targetRole: string;
   targetCompany: string;

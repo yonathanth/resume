@@ -143,7 +143,7 @@ export function EnhanceCvModal({
   // Progress kept across a refresh (or a trip to checkout): see useSaveFlowDraft below.
   const saved = useRestoredFlowDraft<EnhanceDraft>("improve");
   const firstStep: EnhanceStep = isGuest ? "upload-file" : "select-source";
-  // A CV they picked during onboarding: the flow starts with it, at the template step (no second pick).
+  // A resume they picked during onboarding: the flow starts with it, at the template step (no second pick).
   const [handedOver] = useState<File | null>(() => (saved ? null : peekPendingUpload()));
   // The step lives in the URL, so Back / Forward move between steps (see flow-steps).
   const [step, setStep, trackStepData] = useFlowStep<EnhanceStep, EnhanceDraft>(
@@ -199,7 +199,7 @@ export function EnhanceCvModal({
   const questionPages = useQuestionPages(clarifyingQuestions, questionAnswers);
   const [jobGaps, setJobGaps] = useState<string[]>(saved?.jobGaps ?? []);
 
-  // A CV document created mid-flow should never outlive an abandoned
+  // A resume document created mid-flow should never outlive an abandoned
   // session — only a completed flow keeps it (see markCompleted() below).
   const { markCompleted } = useDraftCvLifecycle(isOpen, cvDocumentId);
 
@@ -226,7 +226,7 @@ export function EnhanceCvModal({
   useEffect(() => trackStepData(draft));
   useSaveFlowDraft<EnhanceDraft>("improve", draft, step !== firstStep);
 
-  // The handed-over CV is this flow's now; move on to choosing its template.
+  // The handed-over resume is this flow's now; move on to choosing its template.
   useEffect(() => {
     if (!handedOver) return;
     takePendingUpload();
@@ -280,7 +280,7 @@ export function EnhanceCvModal({
 
   // Pulls the REAL content behind the selected career profile or past
   // project (never the fabricated skeleton) before moving to the goals step.
-  // Enhancing "from a career profile" keeps the new CV attached to that same
+  // Enhancing "from a career profile" keeps the new resume attached to that same
   // profile — it's a new document for the same trajectory, not a detached one.
   const handlePrepareExistingSource = async (sourceId: string, templateId: TemplateId = selectedTemplate) => {
     setFlowError(null);
@@ -434,7 +434,7 @@ export function EnhanceCvModal({
         })
       )
         return;
-      setFlowError(flowErrorMessage(err, "Could not enhance your CV. Please try again."));
+      setFlowError(flowErrorMessage(err, "Could not enhance your resume. Please try again."));
     }
   };
 
@@ -453,7 +453,7 @@ export function EnhanceCvModal({
     }
   };
 
-  // Opens the finished CV in the editor.
+  // Opens the finished resume in the editor.
   const handleFinish = (content: CVContentDTO | undefined = latestContent) => {
     setFlowError(null);
     const finalCv = cvDocumentId ? { ...buildEnhancedCv(content), id: cvDocumentId } : buildEnhancedCv();
@@ -512,7 +512,7 @@ export function EnhanceCvModal({
         </>
       }
     >
-        {/* A CV dropped on the landing page's hero: on to the template step with it. */}
+        {/* A resume dropped on the landing page's hero: on to the template step with it. */}
         {step === firstStep && (
           <RunOnMount
             run={() => {
@@ -542,7 +542,7 @@ export function EnhanceCvModal({
           <div>
             <div className="text-center mb-6">
               <h2 className="text-xl font-bold tracking-tight text-neutral-950">
-                Choose CV to Enhance
+                Choose resume to Enhance
               </h2>
               <p className="text-sm text-neutral-500 mt-1 leading-relaxed">
                 Select where your baseline resume content is located.
@@ -553,7 +553,7 @@ export function EnhanceCvModal({
               <OptionCard
                 icon={Upload}
                 tone="sky"
-                title="Upload a CV file"
+                title="Upload a resume file"
                 description="Upload a PDF or Word resume from your device to improve."
                 onClick={() => {
                   setSourceType("upload");
@@ -761,9 +761,9 @@ export function EnhanceCvModal({
             <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${SOFT_TONES.peach}`}>
               <Target className="h-7 w-7" />
             </span>
-            <h2 className="mt-5 text-xl font-bold tracking-tight text-neutral-950">Tailor this CV to a job?</h2>
+            <h2 className="mt-5 text-xl font-bold tracking-tight text-neutral-950">Tailor this resume to a job?</h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-neutral-500">
-              CVs tailored to the job description match far more of what recruiters and screening software look for.
+              Resumes tailored to the job description match far more of what recruiters and screening software look for.
             </p>
 
             <div className="mx-auto mt-8 flex max-w-xs flex-col gap-2">
@@ -788,7 +788,7 @@ export function EnhanceCvModal({
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-neutral-200 py-3 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed"
               >
                 {isImproving && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isImproving ? "Improving your CV..." : "Skip"}
+                {isImproving ? "Improving your resume..." : "Skip"}
               </button>
               <button
                 type="button"
@@ -834,7 +834,7 @@ export function EnhanceCvModal({
                 onClick={() => handleContinueToTemplate()}
                 className="w-2/3 py-3.5 rounded-lg bg-neutral-950 text-white font-bold text-sm hover:bg-neutral-800 transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span>{isImproving ? "Improving..." : "Improve my CV"}</span>
+                <span>{isImproving ? "Improving..." : "Improve my resume"}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>

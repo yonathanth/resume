@@ -102,7 +102,7 @@ export interface ApiUser {
   acquisitionDetail: string | null;
   /** "try" when they signed up in the middle of a /try flow. */
   signupSurface: "dashboard" | "try" | null;
-  /** What happens to a matching career profile when a new CV is made. */
+  /** What happens to a matching career profile when a new resume is made. */
   profileAutoSync: ProfileAutoSync;
   /** False for a Google-only account (it can set a first password). */
   hasPassword: boolean;
@@ -111,9 +111,11 @@ export interface ApiUser {
 }
 
 export type ProfileAutoSync = "ask" | "always" | "never";
-export type SignupIntent = "create" | "tailor" | "improve";
+/** What they came to do: find jobs that fit them, or one of the resume flows. */
+export type SignupIntent = "jobs" | "create" | "tailor" | "improve";
 export type CareerStage = "student" | "entry" | "mid" | "senior" | "career_change";
-export type AcquisitionSource = "search" | "social" | "telegram" | "friend" | "school" | "ad" | "other";
+/** "telegram" is no longer offered, but answers already saved keep it. */
+export type AcquisitionSource = "search" | "social" | "linkedin" | "reddit" | "telegram" | "friend" | "school" | "ad" | "other";
 
 export interface AuthResponse {
   user: ApiUser;
@@ -221,7 +223,7 @@ function goToSignIn(error?: string) {
 }
 
 /** fetch with the access token, refreshing and retrying once on a 401. For non-JSON responses (PDFs). */
-async function authedFetch(path: string, init: RequestInit = {}, isRetry = false): Promise<Response> {
+export async function authedFetch(path: string, init: RequestInit = {}, isRetry = false): Promise<Response> {
   const token = await currentToken(path);
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -395,10 +397,11 @@ export function removePushSubscription(endpoint: string) {
 }
 
 /** The one-click link from announcement emails (works signed out). */
-export function unsubscribeFromAnnouncements(u: string, t: string) {
+/** `list`: which emails — announcements, or job alerts (the link in job alert emails). */
+export function unsubscribeFromAnnouncements(u: string, t: string, list: "announcements" | "jobs" = "announcements") {
   return apiFetch<{ unsubscribed: boolean }>("/api/v1/notifications/unsubscribe", {
     method: "POST",
-    body: JSON.stringify({ u, t }),
+    body: JSON.stringify({ u, t, list }),
   });
 }
 
@@ -506,7 +509,7 @@ export function updateMe(input: UpdateMeInput) {
 }
 
 /**
- * A first CV from someone who hasn't finished onboarding (a /try sign-up, or
+ * A first resume from someone who hasn't finished onboarding (a /try sign-up, or
  * an upload during onboarding): the server fills their empty account details
  * from it and finishes onboarding once name and profession are there.
  */
@@ -535,7 +538,7 @@ export interface PromptState {
 
 export interface Activation {
   steps: { firstCv: boolean; pdfDownloaded: boolean; careerProfile: boolean; tailoredCv: boolean };
-  /** Career profiles are Pro: without them the checklist's last step is a tailored CV. */
+  /** Career profiles are Pro: without them the checklist's last step is a tailored resume. */
   canUseCareerProfiles: boolean;
   prompts: Record<PromptKey, PromptState | null>;
 }
@@ -878,20 +881,20 @@ export interface CVPositionDTO {
 
 export interface ApiCvDocument {
   id: string;
-  /** Pay-per-CV: what unlocking this CV's download costs, and when it was paid for. */
+  /** Pay-per-resume: what unlocking this resume's download costs, and when it was paid for. */
   unlockProduct?: CvUnlockProduct | null;
   lockedTier?: PlanTier | null;
   unlockedAt?: string | null;
   profileId: string | null;
   profileVersion?: number | null;
   // The document's own display name, distinct from content.personal.title
-  // (the candidate's job title/headline inside the CV itself).
+  // (the candidate's job title/headline inside the resume itself).
   title: string | null;
   templateId: string;
   content: CVContentDTO;
   /** The job it was tailored to, if any — kept so later saves don't drop it. */
   jobDescription?: string | null;
-  /** The CV score (lib/cv-score), stored on every save. Null until first scored. */
+  /** The resume score (lib/cv-score), stored on every save. Null until first scored. */
   score?: number | null;
   scoreVersion?: string | null;
   /** The job description's AI-extracted requirements, for the score's job match (see POST /cv/:id/job-analysis). */
@@ -911,7 +914,7 @@ export interface AnalyzeResult {
   jobAnalysis: JobAnalysis | null;
   /** A brand-new flow's charge — generateCv must pass it to save this content. */
   chargeToken?: string;
-  /** How this CV was paid for; `lock` set when it must be paid for at download. */
+  /** How this resume was paid for; `lock` set when it must be paid for at download. */
   billing?: { kind: "free" | "plan" | "pay_later" | "unmetered"; lock: { product: CvUnlockProduct; tier: PlanTier; price: number } | null } | null;
 }
 
@@ -987,7 +990,7 @@ export function revertProfileChange(id: string, changeId: string, version: numbe
   });
 }
 
-/** The profile in CV shape (account contact details filled in) — the source for a new CV. */
+/** The profile in resume shape (account contact details filled in) — the source for a new resume. */
 export function getProfileCvContent(id: string) {
   return apiFetch<{ content: CVContentDTO; profileVersion: number }>(`${profilePath(id)}/cv-content`);
 }
@@ -1014,7 +1017,7 @@ export function previewCvWording(input: { cvDocumentId: string; sourceCvId?: str
   return apiFetch<WordingPreview>("/api/v1/profiles/wording/preview", { method: "POST", body: JSON.stringify(input) });
 }
 
-/** Saves the approved proposals (by key) to the profile and links the CV. */
+/** Saves the approved proposals (by key) to the profile and links the resume. */
 export function applyCvWording(profileId: string, input: { cvDocumentId: string; version: number; keys: string[] }) {
   return apiFetch<{ profile: ApiCareerProfileDetail; applied: number; changeId: string | null }>(
     `${profilePath(profileId)}/wording`,
@@ -1024,7 +1027,7 @@ export function applyCvWording(profileId: string, input: { cvDocumentId: string;
 
 export interface ProfileSuggestion {
   roleTitle: string | null;
-  /** The profile this CV is the same role as, and what merging would change. */
+  /** The profile this resume is the same role as, and what merging would change. */
   match: {
     profileId: string;
     title: string;
@@ -1044,7 +1047,7 @@ export interface ProfileSuggestion {
   autoSync: ProfileAutoSync;
 }
 
-/** Which profile a new CV belongs to, and what saving it would change. Read-only. Pro only. */
+/** Which profile a new resume belongs to, and what saving it would change. Read-only. Pro only. */
 export function suggestProfileForCv(input: { cvDocumentId: string; factsOnly?: boolean; profileId?: string }) {
   return apiFetch<ProfileSuggestion>("/api/v1/profiles/suggest-for-cv", {
     method: "POST",
@@ -1053,8 +1056,8 @@ export function suggestProfileForCv(input: { cvDocumentId: string; factsOnly?: b
 }
 
 /**
- * Creates a profile from a CV (omit profileId) or merges the CV into one, and
- * links the CV. Pro only. `changeId` (when something changed) can be passed
+ * Creates a profile from a resume (omit profileId) or merges the resume into one, and
+ * links the resume. Pro only. `changeId` (when something changed) can be passed
  * to revertProfileChange to undo.
  */
 export function syncCvIntoProfile(input: {
@@ -1076,8 +1079,8 @@ export function syncCvIntoProfile(input: {
   );
 }
 
-// Omit profileId to create a standalone CV not attached to any career profile.
-// sourceCvId: the CV this one copies — a CV still to be paid for stays locked in the copy.
+// Omit profileId to create a standalone resume not attached to any career profile.
+// sourceCvId: the resume this one copies — a resume still to be paid for stays locked in the copy.
 export function createCvDocument(profileId?: string, templateId = "default", sourceCvId?: string) {
   return apiFetch<ApiCvDocument>("/api/v1/cv", {
     method: "POST",
@@ -1085,7 +1088,7 @@ export function createCvDocument(profileId?: string, templateId = "default", sou
   });
 }
 
-// Omit profileId to list every CV document the user owns — across all of
+// Omit profileId to list every resume document the user owns — across all of
 // their career profiles and standalone (unattached) documents alike.
 export function listCvDocuments(profileId?: string) {
   const query = profileId ? `?profileId=${encodeURIComponent(profileId)}` : "";
@@ -1102,7 +1105,7 @@ export function deleteCvDocument(cvId: string) {
   });
 }
 
-// Which dashboard tab a CV flow started from (see entitlement.service.ts on the backend).
+// Which dashboard tab a resume flow started from (see entitlement.service.ts on the backend).
 export type CvFlowType = "create" | "tailor" | "improve";
 
 // Runs the same combined AI analysis /cv/analyze does, without persisting
@@ -1120,12 +1123,12 @@ export function analyzeCv(input: {
   // Enhance flow's improvement-goal field) — kept out of sourceText so the
   // AI treats it as a directive, not more candidate narrative.
   focusInstructions?: string;
-  // Which flow this is — charges the CV when it isn't charged yet.
+  // Which flow this is — charges the resume when it isn't charged yet.
   flowType?: CvFlowType;
   // A flow's own refine/re-analysis call, once the document exists. Free when
-  // the CV is already charged; charged here when it isn't (a copied resume).
+  // the resume is already charged; charged here when it isn't (a copied resume).
   cvDocumentId?: string;
-  // Past the free CV / a Plus limit: go on, and pay for this CV at download.
+  // Past the free resume / a Plus limit: go on, and pay for this resume at download.
   payLater?: boolean;
   // The saved resume / career profile this flow reworks (prices it as tailored / improved).
   sourceCvId?: string;
@@ -1138,7 +1141,7 @@ export function analyzeCv(input: {
 }
 
 // Stateless AI rewrite of just the summary field — grounded by (but never
-// adding facts from) the rest of the CV. Powers the editor's "AI Polish"
+// adding facts from) the rest of the resume. Powers the editor's "AI Polish"
 // action on the Summary section.
 export function polishSummary(input: {
   summary: string;
@@ -1152,7 +1155,7 @@ export function polishSummary(input: {
   });
 }
 
-// ---- CV score (lib/cv-score) ----
+// ---- resume score (lib/cv-score) ----
 
 /** What CVDocument.jobRequirements holds; `data: null` means the text wasn't a job description. */
 export interface StoredJobRequirements {
@@ -1181,7 +1184,7 @@ export function reviewCv(cvId: string, content?: CVContentDTO) {
   });
 }
 
-/** The rewritten parts of a polished CV — only the ones that changed. */
+/** The rewritten parts of a polished resume — only the ones that changed. */
 export interface CvPolishPatch {
   summary?: string;
   headline?: string;
@@ -1197,7 +1200,7 @@ export function polishCv(cvId: string, input: { content?: CVContentDTO; targets:
   });
 }
 
-// Persists a CV document. Either pass sourceText (runs the AI here, same as
+// Persists a resume document. Either pass sourceText (runs the AI here, same as
 // analyzeCv) or analyzedContent (the candidateData from a prior analyzeCv()
 // call — skips the AI call and just validates + saves it).
 export function generateCv(
@@ -1212,7 +1215,7 @@ export function generateCv(
     /** Replace the document's content instead of only filling empty fields
      * — for a deliberate re-generation (refine), not a first fill. */
     replaceContent?: boolean;
-    /** From analyzeCv — needed to save AI content into a CV not charged yet. */
+    /** From analyzeCv — needed to save AI content into a resume not charged yet. */
     chargeToken?: string;
   }
 ) {
@@ -1336,8 +1339,8 @@ export interface SubscriptionStatusResult {
   freeUses?: Record<CvFlowType, FlowUsage>;
   free?: FlowUsage;
   /**
-   * count: locked CVs they have now (what's "waiting to be paid for").
-   * inUse: slots of the pay-later cap taken — also counts pay-later CVs deleted in the last 30 days.
+   * count: locked resumes they have now (what's "waiting to be paid for").
+   * inUse: slots of the pay-later cap taken — also counts pay-later resumes deleted in the last 30 days.
    */
   unpaidCvs?: { count: number; inUse?: number; cap: number };
 }
@@ -1405,7 +1408,7 @@ export function createSubscriptionCheckout(tier: PaidTier, period: BillingPeriod
 
 export type OneTimePurchase = { product: "plus_lifetime" } | { product: "cv_unlock"; cvDocumentId: string };
 
-// A one-time Dodo checkout: Plus Lifetime, or unlocking one CV's download.
+// A one-time Dodo checkout: Plus Lifetime, or unlocking one resume's download.
 // Fulfillment happens off Dodo's webhook once payment is confirmed.
 export function createPurchaseCheckout(purchase: OneTimePurchase) {
   return apiFetch<CheckoutResult>("/api/v1/purchases/checkout", {
@@ -1438,7 +1441,7 @@ export function resumeSubscription() {
   return apiFetch<SubscriptionStatusResult>("/api/v1/subscriptions/resume", { method: "POST" });
 }
 
-/** A download refused because the CV must be paid for first: what unlocking it costs. */
+/** A download refused because the resume must be paid for first: what unlocking it costs. */
 export function cvUnlockFromError(err: unknown): { cvDocumentId: string; product: CvUnlockProduct; price: number } | null {
   if (!(err instanceof ApiError) || err.code !== "CV_PAYMENT_REQUIRED") return null;
   const { cvDocumentId, product, price } = err.details;
@@ -1489,12 +1492,12 @@ export function previewCvHtml(templateId: string, content: CVContentDTO, showMis
   });
 }
 
-// One of the user's saved CVs rendered with its own template — for resume cards.
+// One of the user's saved resumes rendered with its own template — for resume cards.
 export function getCvThumbnail(cvId: string) {
   return apiFetch<{ html: string }>(`/api/v1/cv/${encodeURIComponent(cvId)}/thumbnail`);
 }
 
-// A template rendered with its fictional sample CV — for gallery thumbnails.
+// A template rendered with its fictional sample resume — for gallery thumbnails.
 // Every template has exactly one sample person.
 export interface CvTemplateSample {
   html: string;

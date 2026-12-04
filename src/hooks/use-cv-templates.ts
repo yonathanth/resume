@@ -8,7 +8,7 @@ export const TEMPLATE_CATEGORY_ORDER = ["Simple", "Professional", "Academic", "T
 
 /**
  * Photo templates are hidden from the app for now (not removed): nothing
- * lists or offers them, but a CV already using one still opens and renders.
+ * lists or offers them, but a resume already using one still opens and renders.
  * Flip this to bring them back.
  */
 export const SHOW_PHOTO_TEMPLATES = false;
@@ -19,7 +19,7 @@ const listedOnly = (templates: ApiCvTemplate[]) => templates.filter(isListed);
 // The backend's template registry — the only templates that exist are the
 // ones it can render. Rarely changes, so it's fetched once per session.
 // `includeHidden` also returns the hidden ones — for looking up the template
-// a CV already uses, never for offering templates to pick from.
+// a resume already uses, never for offering templates to pick from.
 export function useCvTemplates({ includeHidden = false }: { includeHidden?: boolean } = {}) {
   return useQuery({
     queryKey: ["cv-templates"],

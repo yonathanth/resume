@@ -1,5 +1,5 @@
-// When to ask "How did your CV turn out?" (see CvRatingHost): right after a
-// PDF download, and when they leave the editor having made their first CV.
+// When to ask "How did your resume turn out?" (see CvRatingHost): right after a
+// PDF download, and when they leave the editor having made their first resume.
 // The editor and the resume cards only announce those moments here; the host
 // in the dashboard layout decides whether to ask.
 
@@ -35,7 +35,7 @@ export function peekLeftEditor(): boolean {
   }
 }
 
-/** The CV they just left the editor on, once ("" when it had no saved id). Null if they didn't. */
+/** The resume they just left the editor on, once ("" when it had no saved id). Null if they didn't. */
 export function takeLeftEditor(): string | null {
   try {
     const value = sessionStorage.getItem(LEFT_EDITOR_KEY);

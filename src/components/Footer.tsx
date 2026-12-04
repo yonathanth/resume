@@ -9,21 +9,32 @@ import { SUPPORT_EMAIL } from "@/lib/help-content";
 // Only pages and sections that exist.
 const LINK_COLUMNS = [
   {
-    // Straight into a flow, no account needed until the AI runs (see /try).
-    title: "Quick start",
+    // The jobs side: public search, then the signed-in matches and tracker.
+    title: "Find jobs",
     links: [
-      { label: "Build a resume", href: "/try/create" },
-      { label: "Tailor to a job", href: "/try/tailor" },
-      { label: "Improve my resume", href: "/try/improve" },
+      { label: "Browse jobs", href: "/jobs" },
+      { label: "My job matches", href: "/dashboard/jobs" },
+      { label: "Application tracker", href: "/dashboard/tracker" },
+      { label: "How matching works", href: "/how-it-works#jobs" },
     ],
   },
   {
-    title: "Product",
+    // Straight into a flow, no account needed until the AI runs (see /try).
+    title: "Resume tools",
+    links: [
+      { label: "Build a resume with AI", href: "/try/create" },
+      { label: "Tailor to a job", href: "/try/tailor" },
+      { label: "Improve my resume", href: "/try/improve" },
+      { label: "Templates", href: "/templates" },
+    ],
+  },
+  {
+    title: "gomoxie",
     links: [
       { label: "How it works", href: "/how-it-works" },
-      { label: "Before & after", href: "/#results" },
-      { label: "Templates", href: "/templates" },
       { label: "Pricing", href: "/pricing" },
+      { label: "Help center", href: "/help" },
+      { label: "Contact us", href: `mailto:${SUPPORT_EMAIL}` },
     ],
   },
   {
@@ -32,8 +43,6 @@ const LINK_COLUMNS = [
       { label: "Get started", href: "/signup" },
       { label: "Log in", href: "/login" },
       { label: "Dashboard", href: "/dashboard" },
-      { label: "Help center", href: "/help" },
-      { label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
     ],
   },
 ];
@@ -63,7 +72,7 @@ export function Footer() {
 
       <div className="max-w-page mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top: brand on the left, link columns on the right */}
-        <div className="flex flex-col md:flex-row justify-between gap-12 lg:gap-16">
+        <div className="flex flex-col lg:flex-row justify-between gap-12 lg:gap-16">
           <div className="max-w-sm">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
               <BrandMark size={36} className="transition-transform duration-200 group-hover:scale-105" />
@@ -71,11 +80,11 @@ export function Footer() {
             </Link>
             <p className="mt-5 flex items-start gap-2.5 text-sm sm:text-base text-neutral-400 leading-relaxed">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              Build a new CV, improve the one you have, or tailor it to any job. Ready in minutes.
+              Find the jobs that fit you, then apply with a resume and cover letter tailored to each one.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-12 gap-y-10 sm:grid-cols-3 sm:gap-x-14 lg:gap-x-20">
+          <div className="grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-4 sm:gap-x-10 lg:gap-x-14">
             {LINK_COLUMNS.map((column) => (
               <div key={column.title}>
                 <div className="mb-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-neutral-500">{column.title}</div>

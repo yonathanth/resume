@@ -268,7 +268,7 @@ function FreeTierCard({ data }: { data: Overview }) {
           <thead>
             <tr className="border-b border-neutral-200 bg-neutral-50/60 text-left text-xs text-neutral-500">
               <th className="px-5 py-2 font-semibold">Flow</th>
-              <th className="px-5 py-2 font-semibold text-right">Free CVs used</th>
+              <th className="px-5 py-2 font-semibold text-right">Free resumes used</th>
               <th className="px-5 py-2 font-semibold text-right">Users who used it</th>
             </tr>
           </thead>
@@ -518,7 +518,7 @@ function OverviewBody({ data }: { data: Overview }) {
         />
         <StatCard label="Lapsed" value={formatNumber(plans.lapsed)} hint="Had a plan, no paid access now" source="database" />
         <StatCard
-          label={`CVs created (${periodLabel(data.days)})`}
+          label={`Resumes created (${periodLabel(data.days)})`}
           value={formatNumber(content.cvsInPeriod)}
           hint={`${formatNumber(content.aiCvsInPeriod)} AI-generated · ${formatNumber(content.totalCvs)} all time`}
           source="database"

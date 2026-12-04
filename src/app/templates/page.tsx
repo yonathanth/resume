@@ -38,7 +38,7 @@ export default function TemplatesPage() {
           <h2 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-5xl sm:leading-[1.08]">Found one you like?</h2>
           <p className="mt-4 text-base text-neutral-500 sm:text-lg">Switch templates anytime. Your content stays.</p>
           <div className="mt-8 flex justify-center">
-            <CtaButton href="/signup">Build my resume</CtaButton>
+            <CtaButton href="/try/create">Build my resume</CtaButton>
           </div>
         </Reveal>
       </main>

@@ -22,7 +22,7 @@ interface CareerProfilesViewProps {
   onCreateCvFromProfile?: (profileId: string) => void;
 }
 
-// Same field style as the other dashboard pages (Past Projects, Templates).
+// Same field style as the other dashboard pages (All documents, Templates).
 const FIELD_CLASS =
   "rounded-lg border border-neutral-300 bg-white text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/10 transition";
 
@@ -48,7 +48,7 @@ function profileFacts(profile: ApiCareerProfile): string[] {
 }
 
 // What a free user sees instead of an empty page: what profiles are and what they do.
-// (Only claims the product keeps: one profile per role, CVs start from it, new CVs
+// (Only claims the product keeps: one profile per role, resumes start from it, new resumes
 // add to it without overwriting edits, approved wording is saved back.)
 const PROFILE_BENEFITS: GateBenefit[] = [
   {
@@ -59,25 +59,25 @@ const PROFILE_BENEFITS: GateBenefit[] = [
   },
   {
     icon: FilePlus,
-    title: "New CVs in a click",
-    text: "Start any CV from a profile and Moxie writes it from what's there. No retyping your history.",
+    title: "New resumes in a click",
+    text: "Start any resume from a profile and Moxie writes it from what's there. No retyping your history.",
     tone: "accent",
   },
   {
     icon: RefreshCw,
-    title: "Grows with every CV",
-    text: "New CVs add what's new to the matching profile. Anything you edited yourself is never overwritten.",
+    title: "Grows with every resume",
+    text: "New resumes add what's new to the matching profile. Anything you edited yourself is never overwritten.",
     tone: "sky",
   },
   {
     icon: WandSparkles,
     title: "Keeps your best wording",
-    text: "Improved bullets you approve are saved back, so your next CV starts from the stronger version.",
+    text: "Improved bullets you approve are saved back, so your next resume starts from the stronger version.",
     tone: "emerald",
   },
 ];
 
-/** Two example profiles in the real card style, and the CV they turn into. */
+/** Two example profiles in the real card style, and the resume they turn into. */
 function ProfilesPreview() {
   const examples = [
     { title: "Product Designer", sub: "Design", facts: "4 roles · 18 skills · 3 projects", tone: "violet" as const },
@@ -104,15 +104,15 @@ function ProfilesPreview() {
           <p className="mt-3 text-[11px] text-neutral-600">{ex.facts}</p>
           {i === 0 && (
             <div className="mt-3 flex items-center justify-between border-t border-neutral-200 pt-3">
-              <span className="text-[10px] font-medium text-neutral-500">5 CVs · updated today</span>
+              <span className="text-[10px] font-medium text-neutral-500">5 resumes · updated today</span>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-strong">
-                <FilePlus className="h-3 w-3" /> Create CV <ArrowRight className="h-3 w-3" />
+                <FilePlus className="h-3 w-3" /> Create resume <ArrowRight className="h-3 w-3" />
               </span>
             </div>
           )}
         </div>
       ))}
-      {/* …and the CV it turns into */}
+      {/* …and the resume it turns into */}
       <div className="absolute -bottom-2 -right-2 z-20 w-28 rotate-[-4deg] rounded-md border border-neutral-200 bg-white p-2.5 shadow-lg">
         <div className="h-1.5 w-14 rounded-full bg-neutral-800" />
         <div className="mt-1 h-1 w-10 rounded-full bg-accent" />
@@ -195,7 +195,7 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
         <UpgradeGate
           icon={Layers}
           title="Career profiles"
-          tagline="Save everything about a role you're going for in one place, then build a tailored CV from it whenever a job comes up."
+          tagline="Save everything about a role you're going for in one place, then build a tailored resume from it whenever a job comes up."
           benefits={PROFILE_BENEFITS}
           preview={<ProfilesPreview />}
           onUpgrade={() => setPaywallOpen(true)}
@@ -207,7 +207,7 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
 
   return (
     <div className="px-8 pt-6 pb-10 sm:px-14 sm:pt-8 sm:pb-14 lg:px-20 lg:pt-8 lg:pb-16 max-w-7xl mx-auto w-full">
-      {/* Toolbar, same as Past projects: search, then "New profile" at the
+      {/* Toolbar, same as All documents: search, then "New profile" at the
           right end (icon-only on phones). Sorting sits on the list's header. */}
       <div className="flex items-center gap-2.5 mb-8">
         <div className="relative min-w-0 flex-1 lg:max-w-md">
@@ -241,14 +241,14 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
 
       {!isPro && profiles.length > 0 && (
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-          <p className="text-sm text-amber-900">Your profiles are read-only on the free plan. Upgrade to edit them and build CVs from them.</p>
+          <p className="text-sm text-amber-900">Your profiles are read-only on the free plan. Upgrade to edit them and build resumes from them.</p>
           <button type="button" onClick={() => setPaywallOpen(true)} className="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-neutral-950 text-white text-xs font-semibold cursor-pointer">
             <Crown className="w-3.5 h-3.5" /> Upgrade
           </button>
         </div>
       )}
 
-      {/* Section header, like Past Projects' "All resumes". */}
+      {/* Section header, like All documents' "All resumes". */}
       {!isLoading && hasProfiles && (
         <div className="flex items-center gap-2 mb-5">
           <h2 className="text-sm font-semibold text-neutral-600">{query ? "Search results" : "All profiles"}</h2>
@@ -280,7 +280,7 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
           <p className="mt-1 text-sm text-neutral-500 max-w-md mx-auto leading-relaxed">
             {isPro
               ? "One profile per role you go for."
-              : "Career profiles come with Plus and Pro. Keep everything for a role in one place and build tailored CVs from it."}
+              : "Career profiles come with Pro. Keep everything for a role in one place and build tailored resumes from it."}
           </p>
           <button
             type="button"
@@ -324,7 +324,7 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
 
                 <div className="mt-5 pt-4 border-t border-neutral-200 flex items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-neutral-500">
-                    {plural(profile.documentCount, "CV")} · updated {new Date(profile.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                    {plural(profile.documentCount, "Resume")} · updated {new Date(profile.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                   </span>
                   <button
                     type="button"
@@ -332,7 +332,7 @@ export function CareerProfilesView({ onCreateCvFromProfile }: CareerProfilesView
                     className="relative z-10 inline-flex items-center gap-1.5 text-xs font-semibold text-accent-strong hover:text-accent cursor-pointer"
                   >
                     <FilePlus className="w-3.5 h-3.5" />
-                    Create CV
+                    Create resume
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 </div>

@@ -28,9 +28,10 @@ const emailColumns: Column<EmailLogRow>[] = [
 
 // Onboarding answers as the user saw them.
 const ONBOARDING_LABELS: Record<string, string> = {
+  jobs: "Find jobs that fit",
   create: "Start from scratch",
   tailor: "Tailor to a job",
-  improve: "Improve a CV",
+  improve: "Improve a resume",
   student: "Student or graduate",
   entry: "Early career",
   mid: "Mid-level",
@@ -38,6 +39,8 @@ const ONBOARDING_LABELS: Record<string, string> = {
   career_change: "Changing careers",
   search: "Search",
   social: "Social media",
+  linkedin: "LinkedIn",
+  reddit: "Reddit",
   telegram: "Telegram",
   friend: "Friend or colleague",
   school: "School or university",
@@ -149,13 +152,13 @@ export function OverviewTab({ detail }: { detail: UserDetail }) {
       <div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <StatCard
-            label="CVs"
+            label="Resumes"
             value={formatNumber(content.cvCount)}
             source="database"
             hint={sources.length ? sources.map(([s, n]) => `${s.replace(/[_-]/g, " ")}: ${n}`).join(" · ") : "None yet"}
           />
           <StatCard label="Career profiles" value={formatNumber(content.profileCount)} source="database" />
-          <StatCard label="CV imports" value={formatNumber(content.importCount)} source="database" hint="Uploaded CVs parsed into gomoxie" />
+          <StatCard label="Resume imports" value={formatNumber(content.importCount)} source="database" hint="Uploaded resumes parsed into gomoxie" />
         </div>
       </div>
 

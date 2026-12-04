@@ -7,7 +7,7 @@ import { useToast } from "@/components/Toaster";
 import { isEmptyChange } from "@/components/dashboard/career-profiles/profile-sections";
 
 // With profile updates set to automatic (Account Settings → profileAutoSync
-// "always"), a finished CV goes into the matching career profile — or a new
+// "always"), a finished resume goes into the matching career profile — or a new
 // one — without a step in the flow. It runs after the editor opens, and a
 // short toast says what changed. Nothing is shown when nothing changed.
 
@@ -26,11 +26,11 @@ export function useBackgroundProfileSync() {
   const failed = () =>
     toast.error("Couldn't update your career profile", {
       id: "profile-sync-failed",
-      description: "Your CV is saved. You can update the profile from its page.",
+      description: "Your resume is saved. You can update the profile from its page.",
       duration: 6000,
     });
 
-  /** A new CV's facts → its profile (the source profile, the matching one, or a new one). */
+  /** A new resume's facts → its profile (the source profile, the matching one, or a new one). */
   const syncCv = (input: { cvDocumentId: string; factsOnly: boolean; sourceProfileId?: string | null; roleTitle: string }) => {
     void (async () => {
       try {

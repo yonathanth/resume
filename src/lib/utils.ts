@@ -28,8 +28,8 @@ export function getDisplayName(fullName?: string | null, email?: string | null):
   return fullName?.trim() || email?.trim() || "Account";
 }
 
-// Name a downloaded CV for the recruiter who receives it: "Jane-Doe-Resume.pdf"
-// (first + last name; middle names dropped). Falls back to the CV's title,
+// Name a downloaded resume for the recruiter who receives it: "Jane-Doe-Resume.pdf"
+// (first + last name; middle names dropped). Falls back to the resume's title,
 // then plain "Resume". Keep in sync with cvFileName in resume-back's cv.routes.ts.
 export function getCvFileName(fullName?: string | null, fallbackTitle?: string | null): string {
   const toSlug = (s: string) =>

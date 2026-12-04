@@ -20,7 +20,7 @@ const PEEK_EVERY_MS = [3000, 4000] as const;
 const PEEK_FOR_MS = 2800;
 /** The controller eases her to neutral before an animation starts; her beats are counted from after it. */
 const SETTLE_MS = 350;
-/** Her celebration when a CV is picked, before the flow opens. */
+/** Her celebration when a resume is picked, before the flow opens. */
 const CELEBRATE_MS = 900;
 /** Past this much of the first screen, she shrinks back to a peek (a tap brings the quick start back). */
 const MINI_AFTER = 0.6;
@@ -46,7 +46,7 @@ const EDGE_GAP = "0.75rem";
 /**
  * Moxie at the landing page's bottom-right corner: a moment after the page
  * loads she peeks round the screen's edge, comes all the way out and waves,
- * and offers a quick start in her bubble — upload a CV, or start from scratch
+ * and offers a quick start in her bubble — upload a resume, or start from scratch
  * (free; sign-in comes later, before the AI runs). Sent away (✕), she ducks out but keeps peeking back
  * round the edge every few seconds; tap her and the quick start opens again. Once you scroll past the first screen she shrinks back to a peek;
  * tap her and the quick start opens again.
@@ -146,17 +146,17 @@ export function MoxiePeek() {
   const start = (file: File | undefined) => {
     if (!file) return;
     if (!ACCEPTED.test(file.name)) {
-      setFileError("Use a PDF, Word (.docx) or a photo of your CV.");
+      setFileError("Use a PDF, Word (.docx) or a photo of your resume.");
       return;
     }
     setFileError(null);
     setHeroHandoff({ file });
     if (reducedMotion) {
-      router.push("/try/improve");
+      router.push("/try/match");
       return;
     }
     moxieRef.current?.play("celebrate");
-    window.setTimeout(() => router.push("/try/improve"), CELEBRATE_MS);
+    window.setTimeout(() => router.push("/try/match"), CELEBRATE_MS);
   };
 
   const mini = scrolled && !opened;
@@ -207,7 +207,7 @@ export function MoxiePeek() {
                 ))}
               </span>
               <p className="text-[14.5px] font-semibold leading-[22px] tracking-[-0.01em] text-neutral-950 [grid-area:1/1] sm:text-[15.5px]">
-                <WordByWord text="Hi, I'm Moxie! 👋" delayMs={TYPING_MS} />
+                <WordByWord text="Hi, I'm Moxie!" delayMs={TYPING_MS} />
               </p>
             </div>
             <button
@@ -220,10 +220,11 @@ export function MoxiePeek() {
             </button>
           </div>
           <p className="moxie-continue-in mt-0.5 pl-0.5 text-[12.5px] leading-snug text-neutral-500 [animation-delay:1s] sm:text-[13px]">
-            Want a quick start? It's free.
+            Want to see jobs that fit you? It&apos;s free.
           </p>
 
-          {/* The quick start: no account needed until the AI runs (see /try) */}
+          {/* The quick start: upload a resume and see matches (/try/match), or build one
+              first (/try/create). No account needed until the AI runs. */}
           <div className="moxie-continue-in mt-3 grid gap-1.5 [animation-delay:1.3s]">
             <button
               type="button"
@@ -231,14 +232,14 @@ export function MoxiePeek() {
               className="flex h-9 cursor-pointer items-center justify-center gap-2 rounded-xl bg-neutral-950 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-neutral-800 sm:h-10 sm:text-[13.5px]"
             >
               <Upload className="h-4 w-4" aria-hidden="true" />
-              Upload my CV
+              Upload my resume
             </button>
             <Link
               href="/try/create"
               className="flex h-9 items-center justify-center gap-2 rounded-xl bg-neutral-100 px-4 text-[13px] font-semibold text-neutral-900 transition-colors hover:bg-neutral-200/80 sm:h-10 sm:text-[13.5px]"
             >
               <PenLine className="h-4 w-4" aria-hidden="true" />
-              Start from scratch
+              No resume? Build one with AI
             </Link>
           </div>
           {fileError && <p className="mt-1.5 text-center text-[11.5px] font-medium text-red-600 sm:text-[12px]">{fileError}</p>}

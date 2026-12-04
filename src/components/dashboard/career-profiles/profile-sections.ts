@@ -1,7 +1,7 @@
 import type { ProfileChangeSummary, ProfileContentDTO, ProfileSection } from "@/lib/api";
 
 // Describes every career-profile section once — the editor renders forms,
-// validation and item summaries from this, so adding a CV section means
+// validation and item summaries from this, so adding a resume section means
 // adding an entry here rather than a new form.
 
 export type FieldType = "text" | "textarea" | "list";
@@ -54,7 +54,7 @@ export const PROFILE_SECTIONS: SectionDef[] = [
     key: "experience",
     label: "Experience",
     noun: "role",
-    hint: "Every job you'd want on a CV for this role. Add all of it here; each CV picks what fits.",
+    hint: "Every job you'd want on a resume for this role. Add all of it here; each resume picks what fits.",
     bullets: true,
     fields: [
       { key: "role", label: "Job title", required: true, placeholder: "e.g. Backend Developer" },
@@ -247,7 +247,7 @@ export const PROFILE_SECTIONS: SectionDef[] = [
     label: "Personal details",
     noun: "detail",
     extra: true,
-    hint: "Only if CVs for this role usually include them (e.g. nationality, driving licence).",
+    hint: "Only if resumes for this role usually include them (e.g. nationality, driving licence).",
     fields: [
       { key: "label", label: "Label", required: true, placeholder: "e.g. Nationality" },
       { key: "value", label: "Value", required: true },

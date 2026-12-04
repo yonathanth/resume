@@ -36,7 +36,7 @@ const SCENES: ReadonlySet<MoxieAnimation> = new Set(["tailor", "write", "read", 
 export interface MoxieLoaderProps {
   /**
    * What she's doing, one line at a time, changing every few seconds. The
-   * first is what's announced to screen readers ("Writing your CV…").
+   * first is what's announced to screen readers ("Writing your resume…").
    */
   messages: string[];
   /** What she does while working — a generic pose, or a scene with props (e.g. tailor). */
@@ -53,13 +53,13 @@ export interface MoxieLoaderProps {
 }
 
 /**
- * Moxie working on something that takes a while — the AI writing a CV, a file
+ * Moxie working on something that takes a while — the AI writing a resume, a file
  * being read, a PDF being built — on her own over the whole screen, on a
  * frosted blur of the page. One quiet line of text under her says what she's
  * doing; it changes every few seconds, each new line arriving word by word
  * as the last one drifts away. Past ~15s the lines own up to the wait.
  *
- *   <MoxieLoader animation="write" messages={["Writing your CV…", "Choosing strong action verbs…"]} />
+ *   <MoxieLoader animation="write" messages={["Writing your resume…", "Choosing strong action verbs…"]} />
  */
 export function MoxieLoader({
   messages,

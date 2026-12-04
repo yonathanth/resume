@@ -134,7 +134,7 @@ export default function AdminUsersPage() {
           <span className="text-neutral-400">—</span>
         ),
     },
-    { key: "cvs", header: "CVs", className: "text-right tabular-nums", cell: (u) => formatNumber(u.cvCount) },
+    { key: "cvs", header: "Resumes", className: "text-right tabular-nums", cell: (u) => formatNumber(u.cvCount) },
     { key: "profiles", header: "Profiles", className: "text-right tabular-nums", cell: (u) => formatNumber(u.profileCount) },
     {
       key: "created",

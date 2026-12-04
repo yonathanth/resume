@@ -5,11 +5,11 @@ import { ChevronDown, Lock, Wand } from "lucide-react";
 import { ApiError, WordingPreview, applyCvWording } from "@/lib/api";
 import { useInvalidateProfiles } from "@/hooks/use-profiles";
 
-// Enhance's last step: the improved CV rewrote entries the user's career
+// Enhance's last step: the improved resume rewrote entries the user's career
 // profile already has. Show each one's current wording next to the improved
 // wording and let the user choose which to keep in the profile — the AI wrote
 // it, so nothing is saved without a yes. Approved entries become the user's
-// own (locked), so later CVs won't change them.
+// own (locked), so later resumes won't change them.
 
 interface WordingReviewStepProps {
   cvDocumentId: string;
@@ -53,7 +53,7 @@ export function WordingReviewStep({ cvDocumentId, preview, children, onFinish, o
           ? "The profile changed while you were reviewing. Open the editor and update it from the profile page."
           : err instanceof ApiError
             ? err.message
-            : "Could not save the wording. Your CV is saved either way."
+            : "Could not save the wording. Your resume is saved either way."
       );
       setBusy(false);
     }
@@ -67,7 +67,7 @@ export function WordingReviewStep({ cvDocumentId, preview, children, onFinish, o
         </span>
         <h2 className="text-xl font-bold tracking-tight text-neutral-950">Use the improved wording in your {profile.title} profile?</h2>
         <p className="text-sm text-neutral-500 mt-1.5 leading-relaxed">
-          Keep only wording you know is accurate. Ticked entries replace what the profile has now, so your next CVs start
+          Keep only wording you know is accurate. Ticked entries replace what the profile has now, so your next resumes start
           from them.
         </p>
       </div>

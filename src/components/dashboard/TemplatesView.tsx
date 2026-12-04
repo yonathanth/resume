@@ -28,7 +28,7 @@ export function templateFacts(template: ApiCvTemplate): string {
 
 interface TemplateCardProps {
   template: ApiCvTemplate;
-  /** Starts a CV with this template — a click handler, or a link (the public gallery). */
+  /** Starts a resume with this template — a click handler, or a link (the public gallery). */
   onUse?: () => void;
   useHref?: string;
   /** Where the preview opens (defaults to the dashboard's template page). */

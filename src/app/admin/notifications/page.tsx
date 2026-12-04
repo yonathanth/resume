@@ -601,7 +601,7 @@ function ComposeTab({ onSent }: { onSent: () => void }) {
                 </label>
                 <CharCount value={title} max={TITLE_MAX} />
               </div>
-              <input id="n-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} className={INPUT} placeholder="e.g. New: tailor your CV to any job post" />
+              <input id="n-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={TITLE_MAX} className={INPUT} placeholder="e.g. New: tailor your resume to any job post" />
               {touched && titleErr && <FieldError>{titleErr}</FieldError>}
             </div>
             <div>

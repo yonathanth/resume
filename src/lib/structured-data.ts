@@ -1,4 +1,5 @@
 import { SITE, siteUrl } from "@/lib/site";
+import { FALLBACK_PRICING } from "@/lib/plans";
 
 // schema.org descriptions of the product, for search results.
 
@@ -24,7 +25,11 @@ export const WEBSITE = {
   publisher: { "@id": siteUrl("/#organization") },
 };
 
-// Prices as on the pricing page (Dodo plans in USD).
+// The plans on sale, from the same price list the pricing page falls back
+// to (it matches the backend's; Dodo charges in USD).
+const pro = FALLBACK_PRICING.plans.pro;
+const usd = (n: number) => n.toFixed(2);
+
 export const SOFTWARE_APPLICATION = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -35,12 +40,10 @@ export const SOFTWARE_APPLICATION = {
   description: SITE.description,
   offers: [
     { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Plus, weekly", price: "4.00", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Plus, monthly", price: "8.00", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Plus, 3 months", price: "12.00", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Pro, weekly", price: "7.00", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Pro, monthly", price: "16.00", priceCurrency: "USD" },
-    { "@type": "Offer", name: "Pro, 3 months", price: "36.00", priceCurrency: "USD" },
+    { "@type": "Offer", name: "Pro, weekly", price: usd(pro.weekly.price), priceCurrency: "USD" },
+    { "@type": "Offer", name: "Pro, monthly", price: usd(pro.monthly.price), priceCurrency: "USD" },
+    { "@type": "Offer", name: "Pro, 3 months", price: usd(pro.quarterly.price), priceCurrency: "USD" },
+    { "@type": "Offer", name: "Pro Lifetime", price: usd(FALLBACK_PRICING.lifetime.price), priceCurrency: "USD" },
   ],
   publisher: { "@id": siteUrl("/#organization") },
 };

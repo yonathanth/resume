@@ -1,7 +1,7 @@
 import type { CvData } from "@/components/dashboard/create-flow/types";
 
 /**
- * What a CV is missing for its template — the same rules the backend uses to
+ * What a resume is missing for its template — the same rules the backend uses to
  * draw placeholders in the editor preview (resume-back
  * src/services/render/missing-details.ts); keep the two in step.
  */

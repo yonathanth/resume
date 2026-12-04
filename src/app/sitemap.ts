@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/site";
 import { fetchPublicTemplates } from "@/lib/templates-server";
 
-// Every page worth finding in search: the marketing pages, the /try flows
-// (start without an account) and one page per template.
+// Every page worth finding in search: the marketing pages, the job search,
+// the /try flows (start without an account) and one page per template. Each
+// open job's own page is in the job sitemaps (app/jobs/sitemap.ts).
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -17,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const templates = await fetchPublicTemplates();
   return [
     page("/", 1, "weekly"),
+    page("/jobs", 0.95, "weekly"),
+    page("/try/match", 0.8),
     page("/try/create", 0.9),
     page("/try/tailor", 0.9),
     page("/try/improve", 0.9),

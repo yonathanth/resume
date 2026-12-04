@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/lib/query-client";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { ScrollbarReveal } from "@/components/ScrollbarReveal";
 import { FirstTouchCapture } from "@/components/FirstTouchCapture";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
@@ -23,7 +24,19 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name} – ${SITE.tagline}`, template: `%s – ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
-  keywords: ["resume builder", "AI resume", "CV maker", "improve my resume", "tailor resume to job", "resume checker", "ATS resume", "resume templates"],
+  keywords: [
+    "jobs that fit my resume",
+    "job matching",
+    "job search",
+    "remote jobs",
+    "jobs in Europe",
+    "tailor resume to job",
+    "AI cover letter",
+    "AI resume builder",
+    "ATS resume",
+    "resume templates",
+    "job application tracker",
+  ],
   // Shared defaults only — no canonical URL here, or every page would claim
   // to be the home page. Public pages set their own canonical and share text
   // through pageMetadata() (lib/metadata.ts).
@@ -57,6 +70,8 @@ export default function RootLayout({
         <Providers>{children}</Providers>
         {/* Eased wheel scrolling — public pages only (see SmoothScroll). */}
         <SmoothScroll />
+        {/* Scrollbars show only while scrolling (see globals.css). */}
+        <ScrollbarReveal />
         <FirstTouchCapture />
         <JsonLd data={[ORGANIZATION, WEBSITE, SOFTWARE_APPLICATION]} />
       </body>

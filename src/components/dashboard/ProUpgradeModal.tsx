@@ -10,15 +10,14 @@ import {
   type CvUnlockProduct,
   type PaidTier,
 } from "@/lib/api";
-import { FALLBACK_PRICING, PERIODS, PERIOD_LABEL, PERIOD_WEEKS, describeLimits, formatPrice, planFeatures, weeklyPrice } from "@/lib/plans";
+import { FALLBACK_PRICING, PERIODS, PERIOD_LABEL, PERIOD_WEEKS, billedAs, formatPrice, weeklyPrice } from "@/lib/plans";
 import { useChangePlan, usePricing, useStartProCheckout, useStartPurchase, useSubscriptionStatus } from "@/hooks/use-subscription";
-import { LifetimeScarcity } from "@/components/pricing/PlanCards";
 import type { PaywallDetails } from "@/hooks/use-pro-gate";
 
-// The paywall: Moxie jumping for the crown, then the options as rows — Plus,
-// Pro (most popular), the Plus Lifetime deal in its own ticket, and, when the
-// backend allows it, carrying on for free and paying for this CV at download.
-// One Continue button acts on the selected row. Used by the CV flows (402
+// The paywall: Moxie jumping for the crown, then the options as rows — Pro,
+// Pro Lifetime in its own ticket, and (for resumes locked before pay-per-resume was
+// retired) unlocking just one resume.
+// One Continue button acts on the selected row. Used by the resume flows (402
 // PRO_REQUIRED), paid-only features (career profiles, AI polish) and locked
 // downloads (UnlockCvModal).
 
@@ -32,9 +31,9 @@ interface PlanPaywallProps {
   reason?: string;
   /** From the backend's 402 (see useProGate). */
   paywall?: PaywallDetails | null;
-  /** Shown as the "skip" option: carry on, pay for this CV at download. */
+  /** Shown as the "skip" option: carry on, pay for this resume at download. */
   onPayLater?: () => void;
-  /** A locked CV: "just this CV" is the first option. */
+  /** A locked resume: "just this resume" is the first option. */
   unlock?: { cvDocumentId: string; product: CvUnlockProduct; price: number } | null;
   /** The dismiss button — "Back" when it returns to a flow step. */
   dismissLabel?: string;
@@ -44,19 +43,19 @@ interface PlanPaywallProps {
 
 const REASON_COPY: Record<PaywallDetails["reason"], { title: string; body: string }> = {
   free_used: {
-    title: "You've used your free CV.",
-    body: "",
+    title: "You've used your free one",
+    body: "Pro gives you a tailored resume for every job, every match and cover letters.",
   },
   plan_limit: {
     title: "You've reached this period's limit.",
     body: "",
   },
   unpaid_cap: {
-    title: "You have CVs waiting to be paid for",
+    title: "You have resumes waiting to be paid for",
     body: "Pay for one of them to make another, or get a plan and download them all.",
   },
   fair_use: { title: "You've reached the fair-use limit", body: "It resets with your next billing period." },
-  feature: { title: "This comes with Plus and Pro", body: "Upgrade to use it." },
+  feature: { title: "This comes with Pro", body: "Upgrade to use it." },
 };
 
 export function ProUpgradeModal({
@@ -73,7 +72,7 @@ export function ProUpgradeModal({
   const pricing = data ?? FALLBACK_PRICING;
   const { data: status } = useSubscriptionStatus();
   const tier = planTier(status);
-  // From a locked CV's download: whatever is bought, that CV downloads once it's paid.
+  // From a locked resume's download: whatever is bought, that resume downloads once it's paid.
   const checkout = useStartProCheckout(unlock?.cvDocumentId);
   const changePlan = useChangePlan();
   const purchase = useStartPurchase(unlock?.cvDocumentId);
@@ -87,12 +86,12 @@ export function ProUpgradeModal({
   if (!isOpen) return null;
 
   const copy = paywall ? REASON_COPY[paywall.reason] : null;
-  const heading = title ?? (unlock ? "Download this CV" : copy?.title ?? (status?.isExpired ? "Your plan has ended" : "Upgrade your plan"));
+  const heading = title ?? (unlock ? "Download this resume" : copy?.title ?? (status?.isExpired ? "Your plan has ended" : "Upgrade your plan"));
   const body = unlock
-    ? "Unlock just this one, or get a plan and download every CV."
+    ? "Unlock just this one, or get a plan and download every resume."
     : paywall && paywall.reason !== "feature"
       ? copy?.body
-      : reason ?? "Get more AI CVs and career profiles.";
+      : reason ?? "Every match, a tailored resume and cover letter for each job.";
   const fairUse = paywall?.reason === "fair_use";
   const subscribed = status?.planSource === "subscription" && status.subscriptionProvider === "DODO";
   // Plans worth offering: never the one they're on (or a lower one).
@@ -104,7 +103,7 @@ export function ProUpgradeModal({
     .filter((t) => periodsFor(t).length > 0);
   const canUnlock = Boolean(unlock && pricing.payPerCv[unlock.product].available);
   const nothingToBuy = tiers.length === 0 && !canUnlock;
-  // "Just this CV" starts picked in the download dialog, but only while it's on sale.
+  // "Just this resume" starts picked in the download dialog, but only while it's on sale.
   const picked: Choice = choice?.kind === "unlock" && !canUnlock ? null : choice;
   const busy = checkout.isPending || changePlan.isPending || purchase.isPending;
   const lifetime = pricing.lifetime;
@@ -182,7 +181,7 @@ export function ProUpgradeModal({
                 <button type="button" disabled={busy} onClick={() => setChoice({ kind: "unlock" })} className={row(choice?.kind === "unlock", "unlock")}>
                   <span className="flex items-center justify-between gap-3">
                     <span>
-                      <span className="block text-[15px] font-semibold text-neutral-950">Just this CV</span>
+                      <span className="block text-[15px] font-semibold text-neutral-950">Just this resume</span>
                       <span className="block text-[12.5px] text-neutral-500">One-time, download it as often as you like</span>
                     </span>
                     <span className="text-[15px] font-bold text-neutral-950">{formatPrice(unlock.price)}</span>
@@ -205,16 +204,11 @@ export function ProUpgradeModal({
                     }}
                     className={row(false, t)}
                   >
-                    {t === "pro" && (
-                      <span className="absolute -top-2.5 right-4 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                        Most popular
-                      </span>
-                    )}
                     <span className="flex items-center justify-between gap-3">
                       <span>
                         <span className="block text-[15px] font-semibold text-neutral-950">{t === "pro" ? "Pro" : "Plus"}</span>
                         <span className="block text-[12.5px] font-medium text-neutral-900">
-                          {t === "pro" ? "Unlimited CVs + career profiles" : "Higher limits + career profiles"}
+                          {t === "pro" ? "Every match, tailored resumes, cover letters" : "Higher limits + career profiles"}
                         </span>
                       </span>
                       <span className="flex items-center gap-2 text-right">
@@ -232,7 +226,7 @@ export function ProUpgradeModal({
                 );
               })}
 
-              {/* Plus Lifetime — its own ticket, outside the radio rows */}
+              {/* Pro Lifetime — its own ticket, outside the radio rows */}
               {showLifetime && (
                 <button
                   type="button"
@@ -247,12 +241,9 @@ export function ProUpgradeModal({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[13.5px] font-semibold text-neutral-950">
-                      Plus Lifetime · {formatPrice(lifetime.price)} once
+                      Pro Lifetime · {formatPrice(lifetime.price)} once
                     </span>
-                    <span className="block truncate text-[12px] text-amber-800">
-                      <LifetimeScarcity offer={lifetime.offer} theme="light" compact />
-                      <span className="text-neutral-500"> · {describeLimits(lifetime.limits)} a month</span>
-                    </span>
+                    <span className="block truncate text-[12px] text-amber-800">Pro forever, no subscription</span>
                   </span>
                   {!lifetimeOnSale ? (
                     <span className="shrink-0 rounded-full border border-amber-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-amber-700">
@@ -272,7 +263,7 @@ export function ProUpgradeModal({
             {nothingToBuy && (
               <p className="mt-2 text-center text-[13px] text-neutral-500">Plans aren&apos;t on sale just yet. Check back soon.</p>
             )}
-            {/* Plans continue in their own dialog; this button is only for "just this CV". */}
+            {/* Plans continue in their own dialog; this button is only for "just this resume". */}
             {canUnlock && unlock && (
               <button
                 type="button"
@@ -287,7 +278,7 @@ export function ProUpgradeModal({
           </>
         )}
 
-        {/* The "skip": carry on for free, pay for this CV only if it's downloaded */}
+        {/* The "skip": carry on for free, pay for this resume only if it's downloaded */}
         {onPayLater && !unlock ? (
           <button
             type="button"
@@ -311,7 +302,7 @@ export function ProUpgradeModal({
         )}
       </div>
 
-      {/* Second dialog: the picked plan's billing periods, what each gets you, and Continue. */}
+      {/* Second dialog: what the plan gets you in a line, its billing periods (each by the week), and Continue. */}
       {periodFor && (
         <div
           className="fixed inset-0 z-[90] flex items-center justify-center bg-neutral-950/40 p-4 sm:p-6 animate-in fade-in duration-150"
@@ -337,7 +328,9 @@ export function ProUpgradeModal({
             <h2 id="plan-period-title" className="mt-3 text-xl font-bold tracking-tight text-neutral-950">
               {periodFor === "pro" ? "Pro" : "Plus"}
             </h2>
-            <p className="mt-1 text-sm text-neutral-500">How often do you want to pay?</p>
+            <p className="mt-1 text-sm leading-relaxed text-neutral-500">
+              Every job match scored and explained, a tailored resume and cover letter for each job, and daily alerts.
+            </p>
 
             <div className="mt-5 flex flex-col gap-2.5" role="radiogroup" aria-label="Billing period">
               {periodsFor(periodFor).map((p) => {
@@ -371,28 +364,15 @@ export function ProUpgradeModal({
                           <span className="rounded-full bg-accent-soft px-1.5 py-px text-[11px] font-bold text-accent-strong">Save {save}%</span>
                         )}
                       </span>
-                      {p !== "weekly" && (
-                        <span className="mt-0.5 block text-[12.5px] text-neutral-500">{weeklyPrice(prices[p].price, p)} a week</span>
-                      )}
+                      <span className="mt-0.5 block text-[12.5px] text-neutral-500">{billedAs(prices[p].price, p)}</span>
                     </span>
-                    <span className="shrink-0 text-[16px] font-bold tracking-tight text-neutral-950">{formatPrice(prices[p].price)}</span>
+                    <span className="shrink-0 text-right">
+                      <span className="text-[16px] font-bold tracking-tight text-neutral-950">{weeklyPrice(prices[p].price, p)}</span>
+                      <span className="text-[11.5px] font-medium text-neutral-500"> / week</span>
+                    </span>
                   </button>
                 );
               })}
-            </div>
-
-            <div className="mt-5 rounded-2xl bg-neutral-50 px-4 py-3.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">What you get</p>
-              <ul className="mt-2.5 space-y-2">
-                {planFeatures(pricing, periodFor, period).map((feature) => (
-                  <li key={feature} className="flex items-center gap-2.5 text-[13px] text-neutral-700">
-                    <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-strong">
-                      <Check className="h-2.5 w-2.5" strokeWidth={3.5} />
-                    </span>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
             </div>
 
             {error && <p className="mt-3 text-center text-xs font-medium text-red-600">{error}</p>}
@@ -420,14 +400,14 @@ export function CareerProfilesPaywall({ isOpen, onClose }: { isOpen: boolean; on
     <ProUpgradeModal
       isOpen={isOpen}
       onClose={onClose}
-      title="Career profiles come with Plus and Pro"
-      reason="Save your experience once per role and start every new CV from it. New CVs keep it up to date."
+      title="Career profiles come with Pro"
+      reason="Save your experience once per role and start every new resume from it. New resumes keep it up to date."
       dismissLabel="Back"
     />
   );
 }
 
-/** A locked CV's download: unlock just this one, or a plan that unlocks them all. */
+/** A locked resume's download: unlock just this one, or a plan that unlocks them all. */
 export function UnlockCvModal({
   unlock,
   onClose,

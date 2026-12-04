@@ -29,6 +29,10 @@ async function shareTarget(intent: QuickIntent): Promise<{ path: string; title: 
     case "checkout":
     case "lifetime":
       return { path: "/pricing", title: PAGE_CARDS.pricing.title, description: PAGE_CARDS.pricing.description };
+    case "job":
+    case "open":
+      // Not made by /go links (parseQuickIntent); the jobs page stands in.
+      return { path: "/jobs", title: "Jobs that fit you", description: "Open jobs ranked by how well your resume fits them." };
   }
 }
 

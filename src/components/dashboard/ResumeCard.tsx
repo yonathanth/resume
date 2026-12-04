@@ -11,10 +11,10 @@ import { useToast } from "@/components/Toaster";
 import { getCvFileName } from "@/lib/utils";
 import { ResumeDraft, templateLabel } from "./create-flow/types";
 
-/** A saved CV's first page, rendered by the backend with the CV's own template. */
+/** A saved resume's first page, rendered by the backend with the resume's own template. */
 export function CvThumbnail({ draft, className = "" }: { draft: Pick<ResumeDraft, "id" | "title" | "updatedAt">; className?: string }) {
   const { data, isError } = useQuery({
-    // updatedAt busts the cached render after the CV is edited.
+    // updatedAt busts the cached render after the resume is edited.
     queryKey: ["cv-thumbnail", draft.id, draft.updatedAt],
     queryFn: () => getCvThumbnail(draft.id),
     staleTime: Infinity,
@@ -34,7 +34,7 @@ export function CvThumbnail({ draft, className = "" }: { draft: Pick<ResumeDraft
   );
 }
 
-/** Finalizes (validates) the CV and saves its PDF. Throws with a readable message. */
+/** Finalizes (validates) the resume and saves its PDF. Throws with a readable message. */
 export async function downloadDraftPdf(draft: ResumeDraft): Promise<void> {
   await finalizeCvDocument(draft.id);
   const blob = await downloadCvPdf(draft.id);
@@ -60,7 +60,7 @@ interface ResumeCardProps {
   onOpen: () => void;
   onDuplicate: () => void;
   onDelete?: () => void;
-  /** Start the Tailor flow from this CV. */
+  /** Start the Tailor flow from this resume. */
   onTailor?: () => void;
   /** Show a Download PDF action. */
   allowDownload?: boolean;

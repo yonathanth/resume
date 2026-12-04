@@ -355,7 +355,7 @@ export function AccessTab({ detail }: { detail: UserDetail }) {
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <h3 className="text-xs font-semibold text-neutral-700">
-                {tier === "free" ? "Free CVs (shared by every flow)" : `Usage this period${access.plan?.periodEndsAt ? `, resets ${formatDateTime(access.plan.periodEndsAt)}` : ""}`}
+                {tier === "free" ? "Free resumes (shared by every flow)" : `Usage this period${access.plan?.periodEndsAt ? `, resets ${formatDateTime(access.plan.periodEndsAt)}` : ""}`}
               </h3>
               {canGrant && (
                 <Button size="sm" onClick={openReset} disabled={!anyUsed} title={anyUsed ? undefined : "Nothing has been used yet"}>
@@ -409,9 +409,9 @@ export function AccessTab({ detail }: { detail: UserDetail }) {
             </div>
             <p className="mt-2 text-xs text-neutral-500">
               {tier === "free"
-                ? "Free users share one pool of free CVs across every flow: plan default + active free-CV grants (never below 0). After that they pay per CV at download."
+                ? "Free users share one pool of free resumes across every flow: plan default + active free-resume grants (never below 0). After that they pay per resume at download."
                 : tier === "plus"
-                  ? "Plus limits per billing period (Lifetime: per month), from the Plans settings. Past them the user can pay per CV or upgrade."
+                  ? "Plus limits per billing period (Lifetime: per month), from the Plans settings. Past them the user can pay per resume or upgrade."
                   : "Pro is shown to the user as unlimited; these fair-use caps are enforced but never shown."}{" "}
               The “Unlimited generations” exemption makes every flow unmetered.
             </p>
@@ -471,7 +471,7 @@ export function AccessTab({ detail }: { detail: UserDetail }) {
         title="Reset usage counters"
         description={
           <>
-            Sets the free-use counters for the selected flows back to 0, so {account.email} gets the full free allowance again. CVs they already made are not
+            Sets the free-use counters for the selected flows back to 0, so {account.email} gets the full free allowance again. Resumes they already made are not
             touched.
           </>
         }

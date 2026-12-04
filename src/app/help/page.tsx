@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CreditCard, LayoutTemplate, LogIn, Mail, Search, UserPlus } from "lucide-react";
+import { ArrowRight, Briefcase, CreditCard, LayoutTemplate, Mail, Search, UserPlus } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FaqItem } from "@/components/FaqItem";
@@ -18,8 +18,8 @@ import { SOFT_TONES, type SoftTone } from "@/components/dashboard/create-flow/Op
 const QUICK_LINKS: { title: string; description: string; icon: React.ComponentType<{ className?: string }>; tone: SoftTone; href: string }[] = [
   { title: "Get started", description: "Create a free account.", icon: UserPlus, tone: "peach", href: "/signup" },
   { title: "Browse templates", description: "See every layout.", icon: LayoutTemplate, tone: "sage", href: "/templates" },
-  { title: "Pricing", description: "Free, Plus and Pro plans.", icon: CreditCard, tone: "blue", href: "/pricing" },
-  { title: "Log in", description: "Back to your CVs.", icon: LogIn, tone: "lavender", href: "/login" },
+  { title: "Pricing", description: "Free and Pro plans.", icon: CreditCard, tone: "blue", href: "/pricing" },
+  { title: "Browse jobs", description: "Search open jobs.", icon: Briefcase, tone: "lavender", href: "/jobs" },
 ];
 
 export default function PublicHelpPage() {
@@ -46,7 +46,7 @@ export default function PublicHelpPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search questions, e.g. download, cancel, template"
+              placeholder="Search questions, e.g. matches, alerts, cancel"
               className="w-full rounded-full border border-neutral-200 bg-white py-3.5 pl-11 pr-5 text-[15px] text-neutral-900 shadow-[0_1px_2px_rgba(15,17,21,0.05),0_6px_16px_-10px_rgba(15,17,21,0.15)] placeholder:text-neutral-400 transition focus:border-accent/60 focus:outline-none focus:ring-4 focus:ring-accent/10"
             />
           </div>

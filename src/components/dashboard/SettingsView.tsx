@@ -32,6 +32,7 @@ import {
   resendEmailChange,
   startEmailChange,
   planTier,
+  isPaidPlan,
   type CareerStage,
   canUseCareerProfiles,
   getNotificationPreferences,
@@ -52,6 +53,8 @@ import { FALLBACK_PRICING, PERIOD_LABEL, PERIOD_SUFFIX, TIER_LABEL, formatPrice 
 import { ICON_TONES, OptionTone } from "@/components/dashboard/create-flow/OptionCard";
 import { ProfessionsInput, addProfession } from "@/components/dashboard/ProfessionsInput";
 import { useToast } from "@/components/Toaster";
+import { useJobPreferences, useSaveJobPreferences } from "@/hooks/use-jobs";
+import type { AlertFrequency } from "@/lib/jobs-api";
 import { EmailCodeEntry } from "@/components/EmailCodeEntry";
 
 const INPUT_CLASS =
@@ -167,7 +170,7 @@ function ProfileForm({ me }: { me: ApiUser }) {
   const [professionDraft, setProfessionDraft] = useState("");
   const allProfessions = addProfession(professions, professionDraft);
   const professionsChanged = allProfessions.join("|") !== savedProfessions.join("|");
-  // Asked during onboarding; shapes how new CVs are written.
+  // Asked during onboarding; shapes how new resumes are written.
   const [careerStage, setCareerStage] = useState<CareerStage | null>(me.careerStage ?? null);
   const careerStageChanged = careerStage !== (me.careerStage ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -671,7 +674,7 @@ function SecuritySection({ me }: { me: ApiUser }) {
 const FLOW_USAGE: { flow: "create" | "tailor" | "improve"; label: string }[] = [
   { flow: "tailor", label: "Tailorings" },
   { flow: "improve", label: "Enhancements" },
-  { flow: "create", label: "New CVs" },
+  { flow: "create", label: "New resumes" },
 ];
 
 function PlanSection() {
@@ -735,12 +738,12 @@ function PlanSection() {
 
   const description = !paid
     ? subscription.isExpired
-      ? "Your plan has ended. Your CVs and profiles are still here."
-      : `Your first AI CV is free. After that, pay per CV when you download (${formatPrice(pricing.payPerCv.cv_new.price)} new, ${formatPrice(pricing.payPerCv.cv_edit.price)} tailored or improved), or pick a plan.`
+      ? "Your plan has ended. Your resumes and profiles are still here."
+      : `You get your top job matches and one free AI resume of each kind (new, tailored, improved). Pro adds every match, a tailored resume and cover letter for each job, and daily alerts.`
     : source === "grant"
       ? `${planName} from the gomoxie team${subscription.proGrantExpiresAt ? ` until ${formatDate(subscription.proGrantExpiresAt)}` : ""}. You aren't being charged for it.`
       : source === "lifetime"
-        ? `Plus for life. Your limits reset every month${subscription.periodEndsAt ? `, next on ${formatDate(subscription.periodEndsAt)}` : ""}.`
+        ? "Pro for life. No subscription, nothing to renew."
         : !manageable
           ? `Active until ${formatDate(subscription.currentPeriodEnd)}. This plan doesn't renew on its own.`
           : `${price ? `${formatPrice(price)} ${period ? PERIOD_SUFFIX[period] : ""}. ` : ""}${
@@ -768,7 +771,7 @@ function PlanSection() {
 
           <p className="mt-1 text-sm text-neutral-500 max-w-xl">{description}</p>
 
-          {/* What's left this period (Plus), or of the free CV. Pro shows nothing: it's unlimited. */}
+          {/* What's left this period (Plus), or of the free resume. Pro shows nothing: it's unlimited. */}
           {tier === "plus" && subscription.freeUses && (
             <div className="mt-5 max-w-md">
               <div className="text-xs text-neutral-600 mb-1.5">
@@ -790,20 +793,20 @@ function PlanSection() {
           )}
           {!paid && subscription.free && (
             <p className="mt-4 text-xs text-neutral-600">
-              Free CVs left: <span className="font-semibold">{subscription.free.remaining ?? 0}</span>
+              Free resumes left: <span className="font-semibold">{subscription.free.remaining ?? 0}</span>
               {subscription.unpaidCvs && subscription.unpaidCvs.count > 0 && (
-                <> · CVs waiting to be paid for: <span className="font-semibold">{subscription.unpaidCvs.count}</span></>
+                <> · resumes waiting to be paid for: <span className="font-semibold">{subscription.unpaidCvs.count}</span></>
               )}
             </p>
           )}
-          {/* The Plus Lifetime deal, while it's listed (see the backend's price list). */}
+          {/* Pro Lifetime, while it's listed (see the backend's price list). */}
           {!paid && (pricing.lifetime.offer.listed ?? pricing.lifetime.offer.available) && (
             <Link
               href="/dashboard/upgrade"
               className="mt-4 inline-flex items-center gap-2 rounded-full border border-dashed border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition-colors hover:border-amber-400"
             >
               <InfinityIcon className="h-3.5 w-3.5" />
-              Plus Lifetime: {formatPrice(pricing.lifetime.price)} once, limited offer
+              Pro Lifetime: {formatPrice(pricing.lifetime.price)} once, no subscription
             </Link>
           )}
         </div>
@@ -876,7 +879,7 @@ function PlanSection() {
 const DELETION_REASONS: { value: DeletionReason; label: string }[] = [
   { value: "got_the_job", label: "I got the job" },
   { value: "not_useful", label: "It wasn't useful" },
-  { value: "poor_results", label: "The CVs weren't good enough" },
+  { value: "poor_results", label: "The resumes weren't good enough" },
   { value: "too_expensive", label: "Too expensive" },
   { value: "other_service", label: "I'm using something else" },
   { value: "privacy", label: "Privacy concerns" },
@@ -1036,9 +1039,9 @@ function DeleteAccountModal({ me, onClose }: { me: ApiUser; onClose: () => void 
 /* ---------------- Career profiles ---------------- */
 
 const AUTO_SYNC_OPTIONS: { value: ProfileAutoSync; label: string; hint: string }[] = [
-  { value: "ask", label: "Ask me each time", hint: "After a new CV is ready, we show what it would add and you decide." },
-  { value: "always", label: "Update automatically", hint: "No questions: new CVs update the matching profile (or start one for a new role) in the background, and a short notice tells you what changed. Undo any time from the profile's History." },
-  { value: "never", label: "Don't update my profiles", hint: "New CVs never change your profiles. You can still update a profile by hand." },
+  { value: "ask", label: "Ask me each time", hint: "After a new resume is ready, we show what it would add and you decide." },
+  { value: "always", label: "Update automatically", hint: "No questions: new resumes update the matching profile (or start one for a new role) in the background, and a short notice tells you what changed. Undo any time from the profile's History." },
+  { value: "never", label: "Don't update my profiles", hint: "New resumes never change your profiles. You can still update a profile by hand." },
 ];
 
 function CareerProfilesSection({ me }: { me: ApiUser }) {
@@ -1061,7 +1064,7 @@ function CareerProfilesSection({ me }: { me: ApiUser }) {
   return (
     <div>
       <fieldset disabled={!isPro || updateProfile.isPending}>
-        <legend className="text-sm font-semibold text-neutral-900">When you finish a new CV</legend>
+        <legend className="text-sm font-semibold text-neutral-900">When you finish a new resume</legend>
         <p className="mt-0.5 mb-4 text-xs text-neutral-500">
           Only facts are added (roles, skills, education…). Nothing is replaced, and anything you edited by hand is left
           alone.
@@ -1092,7 +1095,7 @@ function CareerProfilesSection({ me }: { me: ApiUser }) {
       </fieldset>
       {!isPro && (
         <p className="mt-4 text-xs text-neutral-500">
-          Career profiles come with Plus and Pro.{" "}
+          Career profiles come with Pro.{" "}
           <Link href="/dashboard/upgrade" className="font-semibold text-accent-strong hover:text-accent">
             Upgrade
           </Link>
@@ -1111,6 +1114,74 @@ const PUSH_BLOCKED_MESSAGES: Record<Exclude<PushSupport, "supported">, string> =
   unsupported: "This browser doesn't support push notifications. You'll still see messages in the bell at the top of the dashboard.",
   insecure: "Browser notifications need a secure (https) connection.",
 };
+
+const ALERT_OPTIONS: { value: AlertFrequency; label: string }[] = [
+  { value: "off", label: "Off" },
+  { value: "weekly", label: "Weekly" },
+  { value: "daily", label: "Daily" },
+];
+
+/**
+ * Job alert emails: off (the default), weekly, or daily on Pro. The same
+ * setting as in Job preferences on the Jobs page.
+ */
+function JobAlertsSetting() {
+  const prefs = useJobPreferences();
+  const save = useSaveJobPreferences();
+  const isPro = isPaidPlan(useSubscriptionStatus().data);
+  const toast = useToast();
+  const [error, setError] = useState<string | null>(null);
+  const current = prefs.data?.preferences.alertFrequency ?? "off";
+
+  const choose = (alertFrequency: AlertFrequency) => {
+    if (!prefs.data || alertFrequency === current) return;
+    setError(null);
+    save.mutate(
+      { ...prefs.data.preferences, alertFrequency },
+      {
+        onSuccess: () => toast.success(alertFrequency === "off" ? "Job alerts turned off" : `You'll get job alerts ${alertFrequency}`),
+        onError: (err) => setError(errorMessage(err, "Could not save your job alerts.")),
+      }
+    );
+  };
+
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 pb-5">
+      <div>
+        <div className="text-sm font-semibold text-neutral-900">Job alerts by email</div>
+        <p className="mt-0.5 max-w-md text-xs text-neutral-500">
+          New jobs that match you. Weekly on every plan, daily with Pro.{" "}
+          <Link href="/dashboard/jobs?preferences=1" className="font-medium text-neutral-700 underline underline-offset-2">
+            What you&apos;re looking for
+          </Link>
+        </p>
+        <StatusMessage error={error} />
+      </div>
+      <div role="radiogroup" aria-label="Job alerts" className="inline-flex shrink-0 rounded-lg border border-neutral-200 bg-white p-0.5">
+        {ALERT_OPTIONS.map(({ value, label }) => {
+          const locked = value === "daily" && !isPro;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={current === value}
+              disabled={!prefs.data || save.isPending || locked}
+              title={locked ? "Daily alerts come with Pro" : undefined}
+              onClick={() => choose(value)}
+              className={`inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                current === value ? "bg-neutral-950 text-white" : locked ? "text-neutral-400" : "text-neutral-600 hover:text-neutral-950"
+              }`}
+            >
+              {label}
+              {locked && <span className="rounded bg-neutral-950 px-1 py-px text-[9px] font-bold uppercase text-white">Pro</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function NotificationsSection() {
   const toast = useToast();
@@ -1179,6 +1250,7 @@ function NotificationsSection() {
 
   return (
     <div className="space-y-6">
+      <JobAlertsSetting />
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="text-sm font-semibold text-neutral-900">Product news and tips by email</div>
@@ -1372,7 +1444,7 @@ export function SettingsView() {
           )}
 
           {active === "notifications" && (
-            <Section id="notifications" icon={Bell} tone="sky" title="Notifications" description="Announcement emails and browser notifications.">
+            <Section id="notifications" icon={Bell} tone="sky" title="Notifications" description="Job alerts, announcement emails and browser notifications.">
               <NotificationsSection />
             </Section>
           )}
@@ -1383,7 +1455,7 @@ export function SettingsView() {
               icon={Briefcase}
               tone="emerald"
               title="Career profiles"
-              description="How new CVs keep your role profiles up to date."
+              description="How new resumes keep your role profiles up to date."
             >
               {me ? <CareerProfilesSection me={me} /> : <div className="h-32 rounded-lg bg-neutral-100 animate-pulse" />}
             </Section>

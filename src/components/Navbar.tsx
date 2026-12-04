@@ -15,29 +15,37 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
+  { href: "/jobs", label: "Jobs" },
   { href: "/templates", label: "Templates" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
 ];
 
-// The phone menu: a plain list in sections — what we'd most like people to
-// do first (straight into a flow, no account needed until the AI runs — see
-// /try), then the rest.
+// The phone menu: a plain list in sections. Jobs first (the product), then
+// the resume tools (straight into a flow, no account needed until the AI
+// runs; see /try), then the rest.
 const MENU_SECTIONS = [
   {
-    title: "Start now",
+    title: "Find jobs",
     links: [
-      { href: "/try/create", label: "Build a resume" },
-      { href: "/try/tailor", label: "Tailor to a job" },
-      { href: "/try/improve", label: "Improve my resume" },
+      { href: "/jobs", label: "Browse jobs" },
+      { href: "/dashboard/jobs", label: "My job matches" },
+      { href: "/dashboard/tracker", label: "Application tracker" },
     ],
   },
   {
-    title: "Explore",
+    title: "Resume tools",
     links: [
+      { href: "/try/create", label: "Build a resume with AI" },
+      { href: "/try/tailor", label: "Tailor to a job" },
+      { href: "/try/improve", label: "Improve my resume" },
       { href: "/templates", label: "Templates" },
+    ],
+  },
+  {
+    title: "More",
+    links: [
       { href: "/how-it-works", label: "How it works" },
-      { href: "/#results", label: "Before & after" },
       { href: "/pricing", label: "Pricing" },
       { href: "/help", label: "Help center" },
     ],
@@ -113,7 +121,7 @@ export function Navbar({ theme = "light" }: NavbarProps) {
         {/* Logo + primary links */}
         <div className="flex items-center gap-6 lg:gap-8">
           {/* Signed in, home is the Builder (the landing page would only send them there). */}
-          <Link href={signedIn ? "/dashboard" : "/"} className="flex items-center gap-2 group" aria-label={signedIn ? "gomoxie, go to the Builder" : "gomoxie home"}>
+          <Link href={signedIn ? "/dashboard" : "/"} className="flex items-center gap-2 group" aria-label={signedIn ? "gomoxie, go to your dashboard" : "gomoxie home"}>
             <BrandMark size={36} className="transition-transform duration-200 group-hover:scale-105" />
             <span className={`text-[16px] font-bold tracking-tight ${isDark ? "text-white" : "text-neutral-950"}`}>
               gomoxie
@@ -152,25 +160,33 @@ export function Navbar({ theme = "light" }: NavbarProps) {
 
         {/* Account actions */}
         <div className="hidden md:flex items-center gap-6">
-          <Link href="/login" className={`text-[16px] font-medium transition-colors ${linkClass}`}>
-            Log in
-          </Link>
-          <span className={`h-5 w-px ${isDark ? "bg-neutral-800" : "bg-neutral-200"}`} />
-          <CtaButton href="/signup" size="sm" variant={isDark ? "secondary" : "primary"}>
-            Try for free
-          </CtaButton>
+          {signedIn ? (
+            <CtaButton href="/dashboard" size="sm" variant={isDark ? "secondary" : "primary"}>
+              Dashboard
+            </CtaButton>
+          ) : (
+            <>
+              <Link href="/login" className={`text-[16px] font-medium transition-colors ${linkClass}`}>
+                Log in
+              </Link>
+              <span className={`h-5 w-px ${isDark ? "bg-neutral-800" : "bg-neutral-200"}`} />
+              <CtaButton href="/signup" size="sm" variant={isDark ? "secondary" : "primary"}>
+                Try for free
+              </CtaButton>
+            </>
+          )}
         </div>
 
         {/* Phones: "Try for free" (when the hero's isn't in view), and the menu toggle */}
         <div className="flex items-center gap-3 md:hidden">
           {!heroCtaInView && !mobileMenuOpen && (
             <Link
-              href="/signup"
+              href={signedIn ? "/dashboard" : "/signup"}
               className={`menu-in rounded-full px-4 py-2 text-[13.5px] font-semibold transition-colors ${
                 isDark ? "bg-white text-neutral-950 hover:bg-neutral-200" : "bg-neutral-950 text-white hover:bg-neutral-800"
               }`}
             >
-              Try for free
+              {signedIn ? "Dashboard" : "Try for free"}
             </Link>
           )}
           <button
@@ -223,6 +239,18 @@ export function Navbar({ theme = "light" }: NavbarProps) {
               isDark ? "border-neutral-800 bg-[#0a0a0a]" : "border-neutral-200/70 bg-[#f5f5f4]"
             }`}
           >
+            {signedIn ? (
+              <Link
+                href="/dashboard"
+                onClick={close}
+                className={`col-span-2 rounded-full py-3 text-center text-[15px] font-semibold ${
+                  isDark ? "bg-white text-neutral-950" : "bg-neutral-950 text-white"
+                }`}
+              >
+                Go to your dashboard
+              </Link>
+            ) : (
+            <>
             <Link
               href="/login"
               onClick={close}
@@ -241,6 +269,8 @@ export function Navbar({ theme = "light" }: NavbarProps) {
             >
               Try for free
             </Link>
+            </>
+            )}
           </div>
         </div>
       )}

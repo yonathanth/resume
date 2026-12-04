@@ -23,7 +23,7 @@ import {
 import { serializeCvContentToText } from "@/lib/cv-mapper";
 
 // Runs the combined AI analysis, then — if it wasn't a full mismatch —
-// creates a standalone CV document (no profile yet; that's a later, separate
+// creates a standalone resume document (no profile yet; that's a later, separate
 // decision) and persists the analyzed data without a second AI call (see
 // generateCv's `analyzedContent` bypass). The `questions`/`jobAnalysis` the
 // AI returned are folded onto the persisted document response so callers can
@@ -38,7 +38,7 @@ async function analyzeAndPersist(
     focusInstructions?: string;
     email?: string;
     flowType: CvFlowType;
-    /** Past the free CV / a Plus limit: carry on, pay for this CV at download. */
+    /** Past the free resume / a Plus limit: carry on, pay for this resume at download. */
     payLater?: boolean;
     /** The saved resume / profile being reworked (priced as tailored / improved). */
     sourceCvId?: string;
@@ -72,7 +72,7 @@ async function analyzeAndPersist(
       chargeToken: analyzed.chargeToken,
     });
   try {
-    // The CV is already written and paid for: a dropped connection on the save
+    // The resume is already written and paid for: a dropped connection on the save
     // gets one more try, so it isn't lost (the same token, so no second charge).
     document = await save().catch((err) => {
       if (err instanceof TypeError) return save();
@@ -117,7 +117,7 @@ function withMinAiWait<A, T>(fn: (args: A) => Promise<T>): (args: A) => Promise<
   return (args) => atLeastAiWait(fn(args));
 }
 
-// Step 1: "Analyze & Continue" — creates a standalone CV document (not
+// Step 1: "Analyze & Continue" — creates a standalone resume document (not
 // attached to any career profile; that's only decided later, if the user
 // chooses to save one) and runs the AI parse on the raw freestyle text.
 export function useAnalyzeFreestyle() {
@@ -178,9 +178,9 @@ export function useAnalyzeUpload() {
 }
 
 export interface AnalyzeExistingInput {
-  /** A specific existing CV document to pull real content from (e.g. a past project). */
+  /** A specific existing resume document to pull real content from (e.g. a past project). */
   sourceCvId?: string;
-  /** Or a career profile — its own content (not any one CV) is the source. */
+  /** Or a career profile — its own content (not any one resume) is the source. */
   sourceProfileId?: string;
   /** Where the new working document should be created — omit to create a
    * standalone document not attached to any career profile. */
@@ -198,7 +198,7 @@ export interface AnalyzeExistingInput {
   /** Which dashboard tab this flow started from — only charged when an AI
    * call actually happens (hasNewInput below, or the later refine); a plain copy is free. */
   flowType: CvFlowType;
-  /** Past the free CV / a Plus limit: carry on, pay for this CV at download. */
+  /** Past the free resume / a Plus limit: carry on, pay for this resume at download. */
   payLater?: boolean;
 }
 
@@ -210,7 +210,7 @@ export interface AnalyzeExistingResult {
 }
 
 // "Start from career profile" / "past project" equivalent of Analyze &
-// Continue: pulls REAL content (a past CV, or the profile's own content —
+// Continue: pulls REAL content (a past resume, or the profile's own content —
 // never a fabricated skeleton), serializes it back to text, and runs it
 // through a fresh document so the backend's fill-only-empty-fields merge
 // doesn't block the rewrite.
@@ -234,7 +234,7 @@ export function useAnalyzeExisting() {
 
       const baseText = serializeCvContentToText(sourceDoc.content);
 
-      // Nothing new to fold in — the source is already structured CV content,
+      // Nothing new to fold in — the source is already structured resume content,
       // so copy it into the new working document instead of paying for an AI
       // re-parse of data we already have. Tailor/Enhance run their real AI
       // rewrite later, in useRefineCv.
@@ -290,7 +290,7 @@ const PERSONAL_QUESTION_IDS: Record<string, PersonalKey> = {
 
 /**
  * Splits clarification answers into structured personal-field values (which
- * can be written straight into the CV) and free-text lines that need an AI
+ * can be written straight into the resume) and free-text lines that need an AI
  * pass to be incorporated.
  */
 export function splitClarificationAnswers(
@@ -328,9 +328,9 @@ export interface RefineCvInput {
    * improvement-goal field) — sent as its own high-priority prompt block
    * instead of being folded into sourceText. */
   focusInstructions?: string;
-  /** The flow — charges the CV here when it's a copy not charged yet. */
+  /** The flow — charges the resume here when it's a copy not charged yet. */
   flowType?: CvFlowType;
-  /** Past the free CV / a Plus limit: carry on, pay for this CV at download. */
+  /** Past the free resume / a Plus limit: carry on, pay for this resume at download. */
   payLater?: boolean;
 }
 
@@ -403,8 +403,8 @@ export function useRefineCv() {
   });
 }
 
-// Powers the CV editor's "AI Polish" action on the Summary section — a
-// stateless rewrite of just the summary text, grounded by the rest of the CV.
+// Powers the resume editor's "AI Polish" action on the Summary section — a
+// stateless rewrite of just the summary text, grounded by the rest of the resume.
 export function usePolishSummary() {
   return useMutation({
     mutationFn: (input: {
@@ -416,7 +416,7 @@ export function usePolishSummary() {
   });
 }
 
-// ---- CV score panel (lib/cv-score) ----
+// ---- resume score panel (lib/cv-score) ----
 
 export function useAnalyzeJobRequirements() {
   return useMutation({

@@ -17,7 +17,7 @@ import {
   setAccessToken,
 } from "@/lib/api";
 import { GOOGLE_POPUP_MESSAGE, type GooglePopupMessage } from "@/lib/google-popup";
-import { saveQuickIntent, type QuickIntent } from "@/lib/quick-links";
+import { clearQuickIntent, saveQuickIntent, type QuickIntent } from "@/lib/quick-links";
 import { markTryHandoff } from "@/lib/try-handoff";
 import { track } from "@/lib/analytics";
 import type { FlowKind } from "@/lib/flow-drafts";
@@ -25,7 +25,7 @@ import type { FlowKind } from "@/lib/flow-drafts";
 /** The /try flow a fallback intent belongs to (a template link is a create flow). */
 function flowOf(intent: QuickIntent): FlowKind | null {
   if (intent.kind === "template") return "create";
-  return intent.kind === "pro" || intent.kind === "checkout" || intent.kind === "lifetime" ? null : intent.kind;
+  return intent.kind === "create" || intent.kind === "tailor" || intent.kind === "improve" ? intent.kind : null;
 }
 
 /**
@@ -85,6 +85,9 @@ export function AccountGateProvider({
   }, []);
 
   const onSignedIn = useCallback(() => {
+    // Signed in right here, over the page they're on: it carries on with its
+    // own flow, so a destination saved on some earlier visit mustn't fire.
+    clearQuickIntent();
     setSignedIn(true);
     // Account-only data (their plan, profile, details) can load now.
     queryClient.invalidateQueries();

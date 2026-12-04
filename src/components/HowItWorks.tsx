@@ -13,13 +13,13 @@ import { Moxie } from "@/components/moxie";
 // "How it works"). On the home page they take turns (see HowItWorks).
 
 /** What each visual takes: whether it's playing (Moxie pauses with it). */
-interface VisualProps {
+export interface VisualProps {
   playing?: boolean;
 }
 
 // Each visual is a fixed-size panel (280×200) so the cursor can be steered to
 // exact spots; its scenes are stacked inside and crossfade.
-function Stage({ children }: { children: React.ReactNode }) {
+export function Stage({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative h-[200px] w-[280px] rounded-xl border border-neutral-200 bg-white shadow-[0_10px_22px_-14px_rgba(15,17,21,0.3)]">
       {children}
@@ -27,7 +27,7 @@ function Stage({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Cursor({ className }: { className: string }) {
+export function Cursor({ className }: { className: string }) {
   return (
     <MousePointer2
       className={`pointer-events-none absolute left-0 top-0 z-20 h-4 w-4 fill-neutral-950 text-white drop-shadow ${className}`}
@@ -40,7 +40,7 @@ function Cursor({ className }: { className: string }) {
  * that step's job. `className` sets its timing (cards 1 and 2 share
  * `hiw-work`; card 3's runs later).
  */
-function Work({
+export function Work({
   caption,
   animation,
   playing,
@@ -72,7 +72,7 @@ function Work({
 }
 
 /** The closing scene of cards 1 and 2: a tick pops in and a short line fades up. */
-function Done({ children }: { children: React.ReactNode }) {
+export function Done({ children }: { children: React.ReactNode }) {
   return (
     <div className="hiw-done absolute inset-0 flex flex-col items-center justify-center gap-2">
       <span className="hiw-done-tick flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white shadow-[0_6px_14px_-6px_var(--accent)]">
@@ -83,11 +83,11 @@ function Done({ children }: { children: React.ReactNode }) {
   );
 }
 
-// 1 — pick "Upload old CV" in the start dialog, the file drops in, Moxie
+// 1 — pick "Upload old resume" in the start dialog, the file drops in, Moxie
 // reads it, and it's sorted into your resume.
 const START_OPTIONS = [
   { label: "Start from scratch", hint: "Answer a few questions", Icon: PenLine },
-  { label: "Upload old CV", hint: "PDF or DOCX", Icon: UploadCloud },
+  { label: "Upload old resume", hint: "PDF or DOCX", Icon: UploadCloud },
   { label: "Career profile", hint: "Reuse saved info", Icon: UserRound },
 ];
 
@@ -115,7 +115,7 @@ export function SourceVisual({ playing = true }: VisualProps) {
 
       {/* B: the file goes in */}
       <div className="hiw1-scene-b absolute inset-0 flex flex-col p-3">
-        <div className="text-[10.5px] font-bold text-neutral-900">Upload old CV</div>
+        <div className="text-[10.5px] font-bold text-neutral-900">Upload old resume</div>
         <div className="mt-2 flex flex-1 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-neutral-300 bg-neutral-50">
           <span className="hiw1-file flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-[10.5px] font-medium text-neutral-700 shadow-sm">
             <FileText className="h-3.5 w-3.5 text-accent" /> my-cv.pdf
@@ -124,7 +124,7 @@ export function SourceVisual({ playing = true }: VisualProps) {
         </div>
       </div>
 
-      {/* Worded to fit all three starts: an uploaded CV, answers, or a profile */}
+      {/* Worded to fit all three starts: an uploaded resume, answers, or a profile */}
       <Work caption="Reading your details" animation="read" playing={playing} />
       <Done>Sorted into your resume</Done>
       <Cursor className="hiw1-cursor" />
@@ -132,7 +132,7 @@ export function SourceVisual({ playing = true }: VisualProps) {
   );
 }
 
-// 2 — paste the job post (its keywords light up), press "Tailor my CV",
+// 2 — paste the job post (its keywords light up), press "Tailor my resume",
 // Moxie writes it up for the job, and it's done.
 function Kw({ i, children }: { i: number; children: React.ReactNode }) {
   return (
@@ -153,7 +153,7 @@ export function JobVisual({ playing = true }: VisualProps) {
           reconcile accounts across our <Kw i={2}>branch network</Kw>.
         </div>
         <span className="hiw2-btn mt-2.5 flex h-[30px] items-center justify-center gap-1 rounded-lg bg-neutral-950 text-[10.5px] font-semibold text-white">
-          Tailor my CV <ArrowRight className="h-3 w-3" />
+          Tailor my resume <ArrowRight className="h-3 w-3" />
         </span>
       </div>
 
@@ -234,12 +234,6 @@ export function EditorVisual({ playing = true }: VisualProps) {
   );
 }
 
-const STEPS: { title: string; body: string; Visual: React.ComponentType<VisualProps> }[] = [
-  { title: "Share your details", body: "Upload an old CV, answer a few questions, or reuse a saved career profile.", Visual: SourceVisual },
-  { title: "Tailor it to the job", body: "Add the job post and we work in the keywords recruiters scan for.", Visual: JobVisual },
-  { title: "Download and apply", body: "Fill in any gaps it flags, tweak what you like, then download a PDF.", Visual: EditorVisual },
-];
-
 /**
  * Plays or holds a visual's CSS animations. Held, every one is paused on its
  * first frame; played, every one restarts from the top — so a card always
@@ -274,7 +268,28 @@ function useCanHover() {
   return useSyncExternalStore(subscribeHover, () => window.matchMedia(HOVER_QUERY).matches, () => false);
 }
 
-export function HowItWorks() {
+export interface AnimatedStep {
+  title: string;
+  body: string;
+  Visual: React.ComponentType<VisualProps>;
+}
+
+/**
+ * A "How it works" row of three cards whose pictures play their step as a
+ * short animated story (each loop is LOOP_MS long). Shared by the job
+ * matching section and the resume section on the home page.
+ */
+export function AnimatedSteps({
+  id,
+  heading,
+  subheading,
+  steps,
+}: {
+  id: string;
+  heading: React.ReactNode;
+  subheading: string;
+  steps: AnimatedStep[];
+}) {
   // The cards take turns: each plays its loop once, then hands on to the
   // next, round and round. With a mouse they play only while the pointer is
   // over the section — coming back in starts over from the first card, and
@@ -319,11 +334,11 @@ export function HowItWorks() {
   useEffect(() => {
     if (!engaged) return;
     const timer = window.setTimeout(() => {
-      setActive((a) => (a + 1) % STEPS.length);
+      setActive((a) => (a + 1) % steps.length);
       setRun((r) => r + 1);
     }, LOOP_MS);
     return () => window.clearTimeout(timer);
-  }, [active, run, engaged]);
+  }, [active, run, engaged, steps.length]);
 
   // Phones (one card per row): the card scrolled nearest the middle of the
   // screen takes over when it changes.
@@ -367,16 +382,16 @@ export function HowItWorks() {
   }, []);
 
   return (
-    <section ref={section} id="how-it-works" onMouseEnter={enter} onMouseLeave={leave} className="mx-auto w-full max-w-page px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+    <section ref={section} id={id} onMouseEnter={enter} onMouseLeave={leave} className="mx-auto w-full max-w-page px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       {/* Header */}
       <Reveal className="mx-auto max-w-2xl text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-5xl">How it <span className="text-accent">works</span></h2>
-        <p className="mt-4 text-base text-neutral-500 sm:text-lg">From blank page to job-ready resume in three simple steps.</p>
+        <h2 className="text-3xl font-bold tracking-tight text-neutral-950 sm:text-5xl">{heading}</h2>
+        <p className="mt-4 text-base text-neutral-500 sm:text-lg">{subheading}</p>
       </Reveal>
 
       {/* Steps */}
       <div className="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
-        {STEPS.map(({ title, body, Visual }, i) => {
+        {steps.map(({ title, body, Visual }, i) => {
           const playing = engaged && active === i;
           return (
             <Reveal key={title} delay={i * 100}>
@@ -413,5 +428,27 @@ export function HowItWorks() {
         })}
       </div>
     </section>
+  );
+}
+
+const STEPS: AnimatedStep[] = [
+  { title: "Share your details", body: "Upload an old resume, answer a few questions, or reuse a saved career profile.", Visual: SourceVisual },
+  { title: "Tailor it to the job", body: "Add the job post and we work in the keywords recruiters scan for.", Visual: JobVisual },
+  { title: "Download and apply", body: "Fill in any gaps it flags, tweak what you like, then download a PDF.", Visual: EditorVisual },
+];
+
+/** Building the resume itself, step by step (home page). */
+export function HowItWorks() {
+  return (
+    <AnimatedSteps
+      id="cv-steps"
+      heading={
+        <>
+          Your resume in <span className="text-accent">three steps</span>
+        </>
+      }
+      subheading="From blank page to job-ready resume, whenever you need a new one."
+      steps={STEPS}
+    />
   );
 }

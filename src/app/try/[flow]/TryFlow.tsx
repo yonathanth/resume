@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { clearFlowDraft } from "@/lib/flow-drafts";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { AccountGateProvider } from "@/components/account-gate/AccountGate";
@@ -16,6 +17,7 @@ import { editorHref, ensureSavedCv, fillAccountFromFinishedCv } from "@/lib/fini
 import { track } from "@/lib/analytics";
 import { hasSession } from "@/lib/api";
 import { forgetPreviousAccount } from "@/lib/browser-account";
+import { BUILDER_PATH } from "@/lib/flow-url";
 
 export type TryFlowKind = "create" | "tailor" | "improve";
 
@@ -23,10 +25,13 @@ export type TryFlowKind = "create" | "tailor" | "improve";
  * The dashboard's own create / tailor / improve flow, on a public page. A
  * visitor goes through it signed out; it asks them to sign up (in a pop-up,
  * over the flow) right before the first AI call, then carries on. Finished,
- * the CV opens on its editor page — and a brand-new account's details are
+ * the resume opens on its editor page — and a brand-new account's details are
  * filled in from it, so the dashboard's onboarding doesn't ask for them again.
  */
-export function TryFlow({ flow, templateId }: { flow: TryFlowKind; templateId?: string }) {
+// The job this tab's tailor draft belongs to (see the job guard below).
+const DRAFT_JOB_KEY = "tryTailorJob";
+
+export function TryFlow({ flow, templateId, jobId }: { flow: TryFlowKind; templateId?: string; jobId?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   // The flow restores unfinished progress from this browser as it opens, so it's only drawn once in the browser.
@@ -50,8 +55,24 @@ export function TryFlow({ flow, templateId }: { flow: TryFlowKind; templateId?: 
     track("try_started", { flow });
   }, [flow]);
 
-  const close = () => router.push("/");
-  // Signed up by now: the CV opens on its editor page, like one finished on the dashboard.
+  // Started from a job: a draft left from another job isn't this one (a
+  // refresh of the same job, in this tab, keeps its progress). Done once, as
+  // this mounts in the browser, before the modal (drawn only after mount)
+  // restores anything; repeating it is harmless.
+  useState(() => {
+    if (!jobId || typeof window === "undefined") return null;
+    try {
+      if (sessionStorage.getItem(DRAFT_JOB_KEY) !== jobId) clearFlowDraft("tailor");
+      sessionStorage.setItem(DRAFT_JOB_KEY, jobId);
+    } catch {
+      clearFlowDraft("tailor");
+    }
+    return null;
+  });
+
+  // ✕ goes back where they came from: the job, or the home page.
+  const close = () => router.push(jobId ? `/jobs?job=${encodeURIComponent(jobId)}` : "/");
+  // Signed up by now: the resume opens on its editor page, like one finished on the dashboard.
   const finish = async (cv: CvData) => {
     try {
       const id = await ensureSavedCv(cv);
@@ -59,7 +80,7 @@ export function TryFlow({ flow, templateId }: { flow: TryFlowKind; templateId?: 
       if (user) queryClient.setQueryData(ME_QUERY_KEY, user);
       router.replace(editorHref(id, flow));
     } catch {
-      router.push("/dashboard");
+      router.push(BUILDER_PATH);
     }
   };
 
@@ -69,7 +90,7 @@ export function TryFlow({ flow, templateId }: { flow: TryFlowKind; templateId?: 
       {hasMounted && !waitingForTemplates && flow === "create" && (
         <CreateCvModal isOpen onClose={close} onComplete={finish} initialTemplate={initialTemplate} />
       )}
-      {hasMounted && flow === "tailor" && <TailorCvModal isOpen onClose={close} onComplete={finish} />}
+      {hasMounted && flow === "tailor" && <TailorCvModal isOpen onClose={close} onComplete={finish} initialJobId={jobId ?? null} />}
       {hasMounted && flow === "improve" && <EnhanceCvModal isOpen onClose={close} onComplete={finish} />}
     </AccountGateProvider>
   );

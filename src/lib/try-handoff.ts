@@ -2,7 +2,7 @@
 // the whole tab (its pop-up was blocked), so after signing in the dashboard
 // reopens the flow they were in the middle of. While this is set, sign-in is
 // a quiet spinner (no Moxie "Did you know?" — they're mid-task), and the
-// onboarding questions wait until the flow is done: the CV they're making
+// onboarding questions wait until the flow is done: the resume they're making
 // answers most of them (see completeOnboardingFromCv). Kept in sessionStorage,
 // so it lives through the trip to Google and back in this tab only.
 

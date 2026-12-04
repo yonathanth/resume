@@ -76,7 +76,7 @@ export function useDeleteProfile() {
   });
 }
 
-/** Call after a CV was linked to / merged into a profile outside these hooks. */
+/** Call after a resume was linked to / merged into a profile outside these hooks. */
 export function useInvalidateProfiles() {
   const queryClient = useQueryClient();
   return (profileId?: string | null) => {

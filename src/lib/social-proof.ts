@@ -131,7 +131,7 @@ export const RESULT_STORIES: ResultStory[] = [
  * What users say about gomoxie, for the reviews section.
  *
  * PLACEHOLDERS, like the rest of this file: before this goes live, replace
- * them with real reviews from users who agreed to be quoted (the CV ratings
+ * them with real reviews from users who agreed to be quoted (the resume ratings
  * and comments in Admin → Feedback are a good place to find them). Made-up
  * reviews shown as real ones mislead visitors and break consumer-protection
  * rules in many countries.
@@ -157,7 +157,7 @@ export const REVIEWS: Review[] = [
     role: "Clinical Research Coordinator",
     stars: 5,
     quote:
-      "I'd been sending the same CV for months and hearing nothing back. gomoxie rewrote it around what I'd actually achieved as a nurse, not just my duties, and the score showed me exactly what was still weak. I tailored it to each research role in minutes. Within three weeks I had four interviews, and I start my new job next month.",
+      "I'd been sending the same resume for months and hearing nothing back. gomoxie rewrote it around what I'd actually achieved as a nurse, not just my duties, and the score showed me exactly what was still weak. I tailored it to each research role in minutes. Within three weeks I had four interviews, and I start my new job next month.",
     date: "2026-10-12",
   },
   {
@@ -185,7 +185,7 @@ export const REVIEWS: Review[] = [
     name: "Amara Nwosu",
     role: "Marketing Graduate",
     stars: 5,
-    quote: "Started from a blank page as a fresh grad. A few questions in, I had a CV I was proud to send.",
+    quote: "Started from a blank page as a fresh grad. A few questions in, I had a resume I was proud to send.",
     date: "2026-09-09",
   },
 ];

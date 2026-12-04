@@ -21,11 +21,16 @@ const sections: LegalSection[] = [
           in hashed form.
         </li>
         <li>
-          <strong className="font-semibold text-neutral-800">Resume content</strong>: the resumes, career profiles and
-          job descriptions you create or paste in.
+          <strong className="font-semibold text-neutral-800">Resume content</strong>: the resumes, cover letters, career
+          profiles and job descriptions you create or paste in.
         </li>
         <li>
-          <strong className="font-semibold text-neutral-800">Uploaded CVs</strong>: when you import a CV, the file is
+          <strong className="font-semibold text-neutral-800">Job search details</strong>: the roles, places, work
+          setup, level and pay you&apos;re looking for, your job alert settings, and the jobs you save and track (with
+          their stage and any notes).
+        </li>
+        <li>
+          <strong className="font-semibold text-neutral-800">Uploaded resumes</strong>: when you import a resume, the file is
           read in memory and never stored; we keep the text extracted from it.
         </li>
         <li>
@@ -40,7 +45,8 @@ const sections: LegalSection[] = [
     body: (
       <ul>
         <li>To run your account and keep you signed in.</li>
-        <li>To generate, improve, tailor, preview and export your resumes.</li>
+        <li>To match you with open jobs, explain each match, and email you new matches if you turn on job alerts.</li>
+        <li>To generate, improve, tailor, preview and export your resumes and cover letters.</li>
         <li>To manage your plan and the number of free generations you have left.</li>
         <li>To keep gomoxie secure and fix problems.</li>
       </ul>
@@ -50,9 +56,12 @@ const sections: LegalSection[] = [
     title: "AI processing",
     body: (
       <p>
-        When you ask gomoxie to write or rewrite a resume, the relevant content (for example your experience and a job
-        description you pasted) is sent to our AI provider to produce the result. It&apos;s used to answer that request,
-        not to advertise to you.
+        When you ask gomoxie to write or rewrite a resume or cover letter, or to explain why a job fits you, the relevant
+        content (for example your experience and the job&apos;s description) is sent to our AI provider to produce the
+        result. It&apos;s used to answer that request, not to advertise to you. To match you with jobs, a summary
+        of your resume and what you&apos;re looking for is also turned into a numeric representation by our AI
+        provider, so it can be compared with open jobs. We never send your resume to employers or job boards: nothing
+        reaches an employer unless you apply to them yourself.
       </p>
     ),
   },
@@ -62,7 +71,8 @@ const sections: LegalSection[] = [
       <>
         <p>We don&apos;t sell your personal information. We share it only with services that help us run gomoxie:</p>
         <ul>
-          <li>our AI provider, to generate resume content;</li>
+          <li>our AI provider, to match you with jobs and to generate resumes, cover letters and match explanations;</li>
+          <li>our email provider, to send sign-in codes, receipts and job alerts;</li>
           <li>Google, if you choose to sign in with Google;</li>
           <li>Dodo Payments, our merchant of record, and Chapa, to process payments;</li>
           <li>the hosting and database services that store your account.</li>
@@ -84,8 +94,8 @@ const sections: LegalSection[] = [
     body: (
       <p>
         We keep your data while your account is open. You can delete individual resumes and career profiles at any time,
-        or delete your whole account from Settings. That permanently removes your resumes, career profiles, imported CV
-        text and payment records. If you have an active Pro subscription, cancel it first so you aren&apos;t billed again.
+        or delete your whole account from Settings. That permanently removes your resumes, cover letters, career
+        profiles, job preferences, saved jobs, imported resume text and payment records. If you have an active Pro subscription, cancel it first so you aren&apos;t billed again.
       </p>
     ),
   },
@@ -108,7 +118,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="November 21, 2026"
+      updated="December 4, 2026"
       intro={
         <p>
           Your resume holds a lot about you. This policy explains what gomoxie collects, why, and the choices you have.

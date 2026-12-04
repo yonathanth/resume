@@ -5,15 +5,15 @@ import { deleteCvDocument } from "@/lib/api";
 
 // The create/tailor/enhance flows persist a real CVDocument mid-flow (so the
 // AI's analyze → refine steps have something to update), but that document
-// should never outlive an abandoned session — a CV only "exists" once the
+// should never outlive an abandoned session — a resume only "exists" once the
 // user actually finishes the flow and opens it in Studio. This hook deletes
 // the in-progress document if: (a) a later step in the same session creates
 // a new document that supersedes it (e.g. re-analyzing after going back), or
 // (b) the modal is closed before the flow completes. Call `markCompleted()`
 // right before the final `onComplete(...)` call in each modal's finish
-// handler so a successfully finished CV is never touched.
+// handler so a successfully finished resume is never touched.
 // Deleting on unmount waits a tick: React's Strict Mode (development) unmounts
-// and remounts every component once on mount, and a flow restored with its CV
+// and remounts every component once on mount, and a flow restored with its resume
 // (a refresh, or back from checkout) must not lose it to that rehearsal. A
 // remount of the same flow cancels the pending delete; a real unmount lets it run.
 const pendingDeletes = new Map<string, ReturnType<typeof setTimeout>>();

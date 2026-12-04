@@ -10,7 +10,7 @@ import { useCvTemplates } from "@/hooks/use-cv-templates";
 import { TemplateThumbnail } from "@/components/dashboard/create-flow/TemplateThumbnail";
 import { ApiError, AuthResponse, googleSignInUrl, resendRetryAfter, setAccessToken } from "@/lib/api";
 import { EmailCodeEntry } from "@/components/EmailCodeEntry";
-import { describeQuickIntent, peekQuickIntent } from "@/lib/quick-links";
+import { clearQuickIntent, describeQuickIntent, intentFromSearch, peekQuickIntent, postAuthPath, saveQuickIntent } from "@/lib/quick-links";
 import { isOwnPopup, reportToOpener } from "@/lib/google-popup";
 
 interface AuthLayoutProps {
@@ -200,7 +200,25 @@ export function AuthLayout({ mode }: AuthLayoutProps) {
   }, [googleErrorCode]);
 
   // Arrived from a quick link (/go/...): say what they'll go on to do once they're in.
-  const quickIntent = hasMounted ? peekQuickIntent() : null;
+  // A button on a public page said what they were about to do (?intent=...):
+  // remember it, so it survives Google and email codes, and say it here.
+  // The link they came in on is the whole story: no ?intent= means a plain
+  // sign-up or log-in, so anything left from an earlier visit is dropped
+  // (it would otherwise send them somewhere they didn't ask for). Coming back
+  // from a failed Google sign-in (?error=) keeps the one they started with.
+  const search = hasMounted ? window.location.search : "";
+  const intentInUrl = hasMounted ? intentFromSearch(search) : null;
+  const returningFromGoogle = hasMounted && new URLSearchParams(search).has("error");
+  useEffect(() => {
+    if (!hasMounted) return;
+    if (intentInUrl) saveQuickIntent(intentInUrl);
+    else if (!returningFromGoogle) clearQuickIntent();
+    // Once per arrival; the parsed object is new each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMounted]);
+  const quickIntent = hasMounted ? (intentInUrl ?? (returningFromGoogle ? peekQuickIntent() : null)) : null;
+  // Switching between sign-up and log-in keeps what they came to do.
+  const intentQuery = intentInUrl ? `?intent=${encodeURIComponent(JSON.stringify(intentInUrl))}` : "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,10 +254,10 @@ export function AuthLayout({ mode }: AuthLayoutProps) {
     setSentToEmail(toEmail);
   };
 
-  // Code accepted: signed in, on to the dashboard (which opens any quick-link intent).
+  // Code accepted: signed in, on to where they were headed (QuickLinkLauncher finishes it).
   const handleVerified = (session: AuthResponse) => {
     setAccessToken(session.accessToken);
-    router.push("/dashboard");
+    router.push(postAuthPath());
   };
 
   const handleGoogleClick = () => {
@@ -350,7 +368,7 @@ export function AuthLayout({ mode }: AuthLayoutProps) {
 
           <p className="mt-6 text-center text-[14px] text-neutral-500">
             {isSignup ? "Already have an account? " : "New to gomoxie? "}
-            <Link href={isSignup ? "/login" : "/signup"} className="font-semibold text-accent-light transition-colors hover:text-accent-mid">
+            <Link href={`${isSignup ? "/login" : "/signup"}${intentQuery}`} className="font-semibold text-accent-light transition-colors hover:text-accent-mid">
               {isSignup ? "Log in" : "Create an account"}
             </Link>
           </p>

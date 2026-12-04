@@ -5,7 +5,7 @@ import { AuthLayout } from "@/components/AuthLayout";
 export const metadata: Metadata = pageMetadata({
   title: "Log in",
   description:
-    "Log in to gomoxie to keep building your resumes.",
+    "Log in to gomoxie to see your job matches, track your applications and work on your resumes.",
   path: "/login",
 });
 

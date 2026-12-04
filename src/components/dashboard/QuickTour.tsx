@@ -17,12 +17,12 @@ const BUILDER_STEPS: TourStep[] = [
   {
     target: "builder-actions",
     title: "Start here",
-    body: "Create a new resume, tailor one to a job posting, or improve a CV you already have.",
+    body: "Create a new resume, improve one you already have, tailor it to a job posting, or write a cover letter.",
   },
   {
     target: "recent-resumes",
-    title: "Your resumes",
-    body: "Your latest resumes show below. Open one to edit it, or See all for every resume you've made.",
+    title: "Your documents",
+    body: "Your latest resumes and cover letters show below. Open one to edit it, or See all for every one you've made.",
   },
 ];
 
@@ -35,9 +35,9 @@ const DASHBOARD_STEPS: TourStep[] = [
     body: "One profile per role you're going for. Each remembers your skills and history, so new resumes start half-written.",
   },
   {
-    target: "past-projects",
-    title: "Past Projects",
-    body: "Every resume you've made. Open one to edit it, tailor it to a new job, or download the PDF.",
+    target: "jobs",
+    title: "Jobs",
+    body: "Open jobs ranked by how well you fit, with the reasons. Tailor your resume or write a cover letter for any of them.",
   },
   {
     target: "templates",
@@ -60,7 +60,7 @@ const MOBILE_DASHBOARD_STEPS: TourStep[] = [
   {
     target: "menu",
     title: "Everything else is in the menu",
-    body: "Career Profiles, Past Projects and Templates, plus Help, Settings and this tour.",
+    body: "Jobs, your tracker, Career Profiles and Templates, plus Help, Settings and this tour.",
   },
 ];
 

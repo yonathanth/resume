@@ -20,7 +20,7 @@ export interface MoxieMomentProps {
 }
 
 /**
- * A moment worth marking — onboarding finished, a CV saved to a profile —
+ * A moment worth marking — onboarding finished, a resume saved to a profile —
  * shown the way her waits are: Moxie on her own over a frosted blur of the
  * page, one quiet line under her. It goes away by itself after a moment, or
  * at a click.

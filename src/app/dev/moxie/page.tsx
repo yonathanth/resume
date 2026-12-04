@@ -23,7 +23,7 @@ const MOMENTS: { name: MoxieAnimation; label: string }[] = [
 
 const EMPTY_STATES: { name: MoxieAnimation; label: string }[] = [
   { name: "searching", label: "no search results" },
-  { name: "emptyFolder", label: "no resumes / profiles / CVs linked" },
+  { name: "emptyFolder", label: "no resumes / profiles / resumes linked" },
 ];
 
 /** Tier 4, each with where it would go and the one quiet line under her there. */
@@ -84,7 +84,7 @@ function SidebarPreview({ crowned, spot, collapsed = false }: { crowned: boolean
         {!collapsed && (
           <div className="rounded-lg border border-neutral-200 bg-white p-3">
             <p className="text-sm font-semibold text-neutral-900">Upgrade to Pro</p>
-            <p className="mt-0.5 text-xs text-neutral-500">Tailored CVs, career profiles and more.</p>
+            <p className="mt-0.5 text-xs text-neutral-500">Tailored resumes, career profiles and more.</p>
           </div>
         )}
         <div className="flex items-center gap-2 px-1">

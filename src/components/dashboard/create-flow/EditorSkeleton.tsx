@@ -1,5 +1,5 @@
-// The editor's layout in outline, shown while a CV loads: on its own page,
-// and over the dashboard while a finished flow opens its CV (DashboardContext).
+// The editor's layout in outline, shown while a resume loads: on its own page,
+// and over the dashboard while a finished flow opens its resume (DashboardContext).
 
 const shimmer = "animate-pulse rounded-md bg-neutral-200/70";
 
@@ -28,7 +28,7 @@ function SheetSkeleton() {
 
 /**
  * The editor's layout in outline — same bars, columns, and sheet position — so nothing jumps when it loads.
- * Phones open a CV on its preview, so there it's the preview screen: score and Download, the page, Edit.
+ * Phones open a resume on its preview, so there it's the preview screen: score and Download, the page, Edit.
  */
 export function EditorSkeleton() {
   return (

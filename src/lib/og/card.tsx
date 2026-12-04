@@ -62,7 +62,7 @@ function moxieImage(pose: MoxiePose): string {
 }
 
 /**
- * A template's first page (its sample CV) as a data URI, from the static
+ * A template's first page (its sample resume) as a data URI, from the static
  * pictures in assets/og/templates/ — so cards never wait on the backend.
  * Null for a template without one. Re-render them (resume-back/scripts/
  * render-frontend-template-pictures.ts) when a template's look changes.
@@ -173,7 +173,7 @@ export async function ogCard({ lines, accent, pose, templateImage, quietMoxie = 
           height: "100%",
           fontFamily: "Geist",
           color: INK,
-          // One smooth wash, no shapes: white behind the words, warming to soft peach behind the CV.
+          // One smooth wash, no shapes: white behind the words, warming to soft peach behind the resume.
           background: "linear-gradient(100deg, #ffffff 0%, #fffcfa 50%, #fff3ec 100%)",
           position: "relative",
         }}
@@ -197,7 +197,7 @@ export async function ogCard({ lines, accent, pose, templateImage, quietMoxie = 
           <div style={{ display: "flex", fontSize: 22, color: FAINT }}>{SITE.url.replace(/^https?:\/\//, "")}</div>
         </div>
 
-        {/* Right: the CV, with Moxie beside it */}
+        {/* Right: the resume, with Moxie beside it */}
         <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center", position: "relative" }}>
           {sheet && <TemplateSheet src={sheet} />}
           {!quietMoxie && (

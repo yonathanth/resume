@@ -88,7 +88,7 @@ export function ReviewsSection() {
             ))}
           </div>
           <p className="mt-4 max-w-xs text-center text-lg font-medium leading-snug text-neutral-900 md:text-left sm:text-xl">
-            {REVIEW_STATS.users} people already build their CVs with gomoxie.
+            {REVIEW_STATS.users} people already build their resumes with gomoxie.
           </p>
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
             <Link

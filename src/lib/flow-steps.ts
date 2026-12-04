@@ -18,7 +18,7 @@ export interface FlowStepConfig<S extends string, D> {
   slugs: Record<S, string>;
   /** Steps that only last while the AI works, and the step each goes back to. Never written to the URL. */
   transient?: Partial<Record<S, S>>;
-  /** Whether a step can show with this data (e.g. the questions need the CV the AI made). */
+  /** Whether a step can show with this data (e.g. the questions need the resume the AI made). */
   available: (step: S, data: D | null) => boolean;
 }
 

@@ -156,24 +156,26 @@ export function ResetPasswordView({ token }: { token: string | null }) {
   );
 }
 
-export function UnsubscribeView({ u, t }: { u: string | null; t: string | null }) {
+export function UnsubscribeView({ u, t, list = "announcements" }: { u: string | null; t: string | null; list?: "announcements" | "jobs" }) {
   const [state, setState] = useState<"working" | "done" | "error">(u && t ? "working" : "error");
 
   useEffect(() => {
     if (!u || !t) return;
     let cancelled = false;
-    unsubscribeFromAnnouncements(u, t)
+    unsubscribeFromAnnouncements(u, t, list)
       .then(() => !cancelled && setState("done"))
       .catch(() => !cancelled && setState("error"));
     return () => {
       cancelled = true;
     };
-  }, [u, t]);
+  }, [u, t, list]);
 
   return (
     <Frame title={state === "done" ? "You're unsubscribed" : state === "error" ? "Link not valid" : "Unsubscribing…"}>
       <p className="mt-4 text-[14.5px] leading-relaxed text-neutral-400">
-        {state === "done"
+        {state === "done" && list === "jobs"
+          ? "Job alerts are off. You can turn them back on any time in Jobs → Preferences."
+          : state === "done"
           ? "You won't get product announcement emails any more. Account, security and billing emails still arrive. You can turn announcements back on in Settings → Notifications."
           : state === "error"
             ? "This unsubscribe link is invalid or incomplete. You can change email preferences any time in Settings → Notifications."

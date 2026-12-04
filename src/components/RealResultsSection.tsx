@@ -98,7 +98,7 @@ function BeforeResume() {
 }
 
 /**
- * The hero's "before": the same home-made CV as a dated Word document — one
+ * The hero's "before": the same home-made resume as a dated Word document — one
  * of Word's mottled page textures (in grey) behind it, Cambria, everything
  * centred and bold, dates pushed right, a blue hyperlink, spell-check
  * squiggles under the names it doesn't know, and vague bullets. Ugly in the
@@ -377,7 +377,7 @@ export function RealResultsSection() {
           <span className="text-neutral-400">Make them count.</span>
         </h2>
         <div className="mt-8">
-          <CtaButton href="/signup" shine="subtle">Try it with your resume</CtaButton>
+          <CtaButton href="/try/improve" shine="subtle">Try it with your resume</CtaButton>
         </div>
       </Reveal>
 
@@ -451,10 +451,10 @@ function HeroSheet({ label, dark, tilt, full, children }: { label: string; dark?
 }
 
 /**
- * The hero's "what changes in your CV": the same before & after as the six
+ * The hero's "what changes in your resume": the same before & after as the six
  * seconds section, as just the two sheets, side by side at every size.
  * Cropped (fading out partway down), or — `full` — whole and staged for
- * drama, with no labels: the old (and ugly) CV set back, smaller and lower,
+ * drama, with no labels: the old (and ugly) resume set back, smaller and lower,
  * then the new one lands over it, bigger, glowing, and catches the light,
  * as the hand-drawn arrow sweeps from one to the other.
  */
@@ -486,7 +486,7 @@ const SHEET_SHADOW = "rounded-lg border border-neutral-200/80 shadow-[0_1px_2px_
 function HeroBeforeAfterStaged() {
   return (
     <div className="relative mx-auto grid w-full max-w-[22rem] grid-cols-[0.8fr_1fr] items-start sm:max-w-[30rem]">
-      {/* The old CV, uglier than ever: smaller, further back and lower */}
+      {/* The old resume, uglier than ever: smaller, further back and lower */}
       <div className="hero-before-in mt-20 sm:mt-24">
         <div className="-rotate-[5deg] opacity-95">
           <Sheet className={SHEET_SHADOW}>

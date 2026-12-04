@@ -121,7 +121,7 @@ export interface PaperRow {
 }
 
 /**
- * The CV on the sheet she holds out: a name, a job title, a heading, then
+ * The resume on the sheet she holds out: a name, a job title, a heading, then
  * lines. Printed when she's reading it; handwritten, row by row, when she's
  * writing it — including a scribble through one line she changes her mind about.
  */
@@ -169,7 +169,7 @@ export function groundPoint(u: number, v: number): { x: number; y: number } {
   return { x: top.x + (bottom.x - top.x) * v, y: top.y + (bottom.y - top.y) * v };
 }
 
-/** The line she writes on the CV and then cuts out, because it doesn't fit the job (an index into PAPER_ROWS). */
+/** The line she writes on the resume and then cuts out, because it doesn't fit the job (an index into PAPER_ROWS). */
 export const TAILOR_CUT_ROW = 4;
 /** The small claw's shoulder. */
 export const SMALL_SHOULDER = { x: 368, y: 328 } as const;
@@ -182,7 +182,7 @@ export const SMALL_SHOULDER = { x: 368, y: 328 } as const;
  */
 export const HUG_FILES = { x: 350, y: 266, width: 56, height: 72, tilt: -9 } as const;
 /**
- * A single CV tucked under that same hugging arm (the hero's invite): pressed
+ * A single resume tucked under that same hugging arm (the hero's invite): pressed
  * between her body and the arm, its bottom-right corner in the pincer.
  */
 export const HUG_SHEET = { x: 356, y: 258, width: 44, height: 70, tilt: -11 } as const;
@@ -253,7 +253,7 @@ export const PIVOTS = {
   hugFiles: `${SMALL_SHOULDER.x} ${SMALL_SHOULDER.y}`, // the hugging claw swings from the small claw's shoulder
   hugPincer: `${HUG_WRIST.x} ${HUG_WRIST.y}`, // its pincer squeezes from the wrist
   hugStack: `${HUG_FILES.x + HUG_FILES.width / 2} ${HUG_FILES.y + HUG_FILES.height}`, // the folders slip and tip about their bottom edge
-  hugSheet: `${HUG_SHEET.x + HUG_SHEET.width / 2} ${HUG_SHEET.y + HUG_SHEET.height}`, // the tucked CV, likewise
+  hugSheet: `${HUG_SHEET.x + HUG_SHEET.width / 2} ${HUG_SHEET.y + HUG_SHEET.height}`, // the tucked resume, likewise
 } as const;
 
 /**

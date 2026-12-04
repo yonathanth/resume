@@ -7,26 +7,38 @@ import { MoxieTickleHint } from "./MoxieTickleHint";
 import { WordByWord } from "./WordByWord";
 import { PRESENT_SECONDS } from "./moxie.animations";
 
-/** Short, true, and about resumes, job hunting or gomoxie. Shown in a random order, one per round of her presenting. */
+/**
+ * Short, true, and about finding a job, applying, resumes or gomoxie. Shown in
+ * a random order, one per round of her presenting. Roughly half job search and
+ * applying, half resumes, so any wait gets a mix.
+ */
 const FACTS = [
-  // Six seconds, as on the home page ("Recruiters give you six seconds"): the well-known Ladders eye-tracking study.
+  // Finding jobs and applying
+  "You don't need to tick every box. If you meet most of what a job asks for, it's usually worth applying.",
+  "A few applications to jobs that really fit you tend to beat dozens sent everywhere.",
+  "Applying early helps: many employers start reviewing as soon as applications come in. Job alerts bring you new matches as they appear.",
+  "Each match shows what's missing. If you really have that skill, add it to your resume in the posting's own words.",
+  "The clearer your job preferences (roles, places, remote or not, pay), the sharper your matches get.",
+  "Jobs here come straight from employers' own career pages, so you apply right where they read applications.",
+  "Save the jobs you like as you browse, then apply to the best ones in one sitting. The tracker keeps them all in one place.",
+  "A short, polite follow-up about a week after applying can bring your name back to the top of the pile.",
+  "A cover letter written for the job shows you read the posting. Name one thing about the company that genuinely draws you in.",
+  "Three or four short paragraphs make a good cover letter. Recruiters skim, just like they do with resumes.",
+  "Before an interview, prepare two or three short stories about results you're proud of. They answer most questions.",
+  "Keep notes on each application: who you spoke to and when. Moving a job to Interviewing on the tracker keeps it front of mind.",
+  // Resumes
+  // Six seconds: the well-known Ladders eye-tracking study.
   "In a well-known eye-tracking study, recruiters spent about six seconds on their first look at a resume. Put your best right at the top.",
   "Many employers screen applications with tracking software first. Plain headings like “Experience” and “Education” help it read yours.",
   "Numbers catch the eye: “cut costs by 20%” lands harder than “reduced costs”.",
   "Starting bullet points with verbs like led, built or launched makes them quicker to scan.",
-  "Mirroring the skills a job posting asks for helps recruiters see the match. Tailor to a job does it for you.",
-  "A resume tailored to each job usually beats one generic resume sent everywhere.",
-  "Most recent first: recruiters expect your latest role at the top of your experience.",
+  "A resume tailored to each job usually beats one generic resume sent everywhere. One click on any match does it for you.",
   "Three to five bullet points per role is usually enough. Keep the ones that show results.",
-  "A short summary of two or three lines at the top tells a recruiter who you are before they read the rest.",
   "Fancy columns and graphics can confuse tracking software. Clean, simple layouts are read more reliably.",
-  "Save and send your resume as a PDF, so it looks the same on every screen.",
   "A file named “Firstname-Lastname-Resume.pdf” is easier for a recruiter to find again than “resume_final_v3.pdf”.",
   "Check your email and phone number twice. A typo there can cost you the call back.",
-  "For most roles, one or two pages is plenty. Academic CVs are the exception.",
-  "You can switch templates at any time. Nothing you've written is lost.",
   "Career profiles remember your skills and history, so your next resume starts half-written.",
-  "Hermit crabs move into a bigger shell as they grow. Moxie thinks resumes should too.",
+  "Hermit crabs move into a bigger shell as they grow. Moxie thinks careers should too.",
 ];
 
 /** The facts in a fresh random order, so each wait opens on a different one. */

@@ -20,17 +20,18 @@ import {
 } from "@/components/admin/ui";
 import { errorText, formatDate, formatDateTime, formatNumber, formatRelative } from "@/lib/admin-format";
 
-// Insights: how accounts created in the period get to a finished CV, how that
+// Insights: how accounts created in the period get to a finished resume, how that
 // differs by what they told us in onboarding, and what people said. One
-// request to /admin/insights. Database facts (verification, CVs, Pro) cover
+// request to /admin/insights. Database facts (verification, resumes, Pro) cover
 // every account; event-based numbers only cover what happened since
 // tracking began, and say so.
 
 const LABELS: Record<string, string> = {
   // Intent / flows
+  jobs: "Find jobs that fit",
   create: "Start from scratch",
   tailor: "Tailor to a job",
-  improve: "Improve a CV",
+  improve: "Improve a resume",
   // Career stage
   student: "Student or graduate",
   entry: "Early career",
@@ -40,6 +41,8 @@ const LABELS: Record<string, string> = {
   // Source
   search: "Search",
   social: "Social media",
+  linkedin: "LinkedIn",
+  reddit: "Reddit",
   telegram: "Telegram",
   friend: "Friend or colleague",
   school: "School or university",
@@ -50,6 +53,9 @@ const LABELS: Record<string, string> = {
   try: "Signed up mid-flow (/try)",
   // Onboarding steps
   intent: "What brings you here?",
+  resume: "Your resume",
+  looking: "What you're looking for",
+  alerts: "Job alerts",
   about: "Your name",
   career: "Profession & level",
   source: "How did you hear about us?",
@@ -63,16 +69,16 @@ const LABELS: Record<string, string> = {
   got_the_job: "Got the job",
   not_useful: "Wasn't useful",
   too_expensive: "Too expensive",
-  poor_results: "CVs weren't good enough",
+  poor_results: "Resumes weren't good enough",
   privacy: "Privacy concerns",
   other_service: "Using something else",
   not_given: "No reason given",
   // Lifecycle emails
   welcome: "Welcome",
-  first_cv_nudge: "First-CV nudge (day 1)",
+  first_cv_nudge: "First-resume nudge (day 1)",
   download_reminder: "Download reminder",
   // Feedback kinds
-  cv_rating: "CV rating",
+  cv_rating: "Resume rating",
   ai_draft: "AI draft",
   account_deletion: "Account deletion",
   unknown: "Not answered",
@@ -161,7 +167,7 @@ function SegmentsCard({ data }: { data: Insights }) {
           Activation by onboarding answer <SourceTag source="database" />
         </span>
       }
-      description="Which kinds of people get to a finished CV, and to a paid plan"
+      description="Which kinds of people get to a finished resume, and to a paid plan"
     >
       <Tabs tabs={SEGMENT_TABS.map((t) => ({ id: t.id, label: t.label }))} active={tab} onChange={setTab} />
       {rows.length === 0 ? (
@@ -174,7 +180,7 @@ function SegmentsCard({ data }: { data: Insights }) {
                 <th className="px-5 py-2 font-semibold">Answer</th>
                 <th className="px-3 py-2 font-semibold text-right">Accounts</th>
                 <th className="px-3 py-2 font-semibold text-right">Onboarded</th>
-                <th className="px-3 py-2 font-semibold text-right">First CV</th>
+                <th className="px-3 py-2 font-semibold text-right">First resume</th>
                 <th className="px-3 py-2 font-semibold text-right">Downloaded</th>
                 <th className="px-5 py-2 font-semibold text-right">Paid</th>
               </tr>
@@ -493,7 +499,7 @@ function LifecycleCard({ data }: { data: Insights }) {
         </tbody>
       </table>
       <p className="px-5 py-3 border-t border-neutral-100 text-xs text-neutral-500">
-        Tour started from the post-first-CV offer or the menu: <span className="font-semibold text-neutral-800">{formatNumber(data.tourStarts)}</span> times.
+        Tour started from the post-first-resume offer or the menu: <span className="font-semibold text-neutral-800">{formatNumber(data.tourStarts)}</span> times.
       </p>
     </Card>
   );
@@ -544,7 +550,7 @@ export default function AdminInsightsPage() {
     <div>
       <PageHeader
         title="Insights"
-        description="How new accounts get to a finished CV, and what people tell us. The funnel follows accounts created in the period."
+        description="How new accounts get to a finished resume, and what people tell us. The funnel follows accounts created in the period."
         actions={
           <>
             <PeriodPicker value={days} onChange={setDays} />

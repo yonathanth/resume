@@ -100,7 +100,7 @@ function parseMonth(value: string): { year: number; month: number | null } | nul
 }
 
 /**
- * A date on a CV (month and year, or just the year): type it, or pick it from
+ * A date on a resume (month and year, or just the year): type it, or pick it from
  * the calendar button. Picking saves "2023-01" (the format every template
  * formats); typing anything else ("Expected 2026") is kept as written.
  */
@@ -517,7 +517,7 @@ interface BulletEditorProps {
   onChange: (bullets: CvBullet[]) => void;
 }
 
-/** Bullets with an optional bold label — "Label: text" in the rendered CV. */
+/** Bullets with an optional bold label — "Label: text" in the rendered resume. */
 export function BulletEditor({ bullets, onChange }: BulletEditorProps) {
   const update = (id: string, patch: Partial<CvBullet>) =>
     onChange(bullets.map((b) => (b.id === id ? { ...b, ...patch } : b)));
