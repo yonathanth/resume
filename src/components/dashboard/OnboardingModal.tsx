@@ -85,6 +85,7 @@ const EMPTY_PREFERENCES: JobPreferences = {
   salaryMin: null,
   salaryCurrency: null,
   cvDocumentId: null,
+  careerProfileId: null,
   alertFrequency: "off",
 };
 

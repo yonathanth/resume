@@ -21,13 +21,15 @@ import {
   Trash2,
   Wand2,
 } from "lucide-react";
-import { ApiError } from "@/lib/api";
-import type { TrackerStatus } from "@/lib/jobs-api";
-import { dashboardFlowHref } from "@/lib/flow-url";
+import { ApiError, canWriteCoverLetter } from "@/lib/api";
+import type { JobDetail, TrackerStatus } from "@/lib/jobs-api";
+import { useSubscriptionStatus } from "@/hooks/use-subscription";
 import { authHref } from "@/lib/quick-links";
-import { useJob, useSaveJob, useUnsaveJob } from "@/hooks/use-jobs";
+import { useJob, useJobDocuments, useSaveJob, useUnsaveJob } from "@/hooks/use-jobs";
 import { FitPanel } from "./FitPanel";
 import { CoverLetterModal } from "./CoverLetterModal";
+import { JobDocuments } from "./JobDocuments";
+import { useTailorForJob } from "./TailorForJob";
 import { EMPLOYMENT_LABEL, STATUS_LABEL, TRACKER_STATUSES, WORKPLACE_LABEL, postedAgo, postedDate, salaryText } from "./job-format";
 
 export interface JobDetailContext {
@@ -37,7 +39,7 @@ export interface JobDetailContext {
   hasProfile: boolean;
   /** This job's tracker stage, when saved. */
   savedStatus?: TrackerStatus;
-  /** The resume matching reads: "Tailor my resume" starts from it, straight at the job step. */
+  /** The resume matching reads: "Tailor my resume" starts from it (right on the job's page). */
   matchingCvId?: string | null;
   onSetup: () => void;
   /** Opens the paywall, saying what it's for. */
@@ -59,14 +61,7 @@ function Fact({ icon: Icon, label, value }: { icon: React.ComponentType<{ classN
 const ACTION = "inline-flex items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-center @2xl:px-3.5 text-sm font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60";
 
 export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: () => void; ctx: JobDetailContext }) {
-  const router = useRouter();
   const { data: job, isPending, isError, error } = useJob(jobId);
-  const saveJob = useSaveJob();
-  const unsaveJob = useUnsaveJob();
-  const [letterOpen, setLetterOpen] = useState(false);
-  const [askApplied, setAskApplied] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
 
   if (isPending) {
     return (
@@ -84,6 +79,32 @@ export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: 
   if (isError || !job) {
     return <div className="p-8 text-sm text-neutral-600">{error instanceof ApiError && error.status === 404 ? "This job isn't listed any more." : "Couldn't load this job. Please try again."}</div>;
   }
+  return <JobDetailLoaded job={job} onBack={onBack} ctx={ctx} />;
+}
+
+function JobDetailLoaded({ job, onBack, ctx }: { job: JobDetail; onBack?: () => void; ctx: JobDetailContext }) {
+  const router = useRouter();
+  const saveJob = useSaveJob();
+  const unsaveJob = useUnsaveJob();
+  // The cover letter window: its latest letter, or straight to writing a new one.
+  const [letterOpen, setLetterOpen] = useState<false | "view" | "write">(false);
+  const [askApplied, setAskApplied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [justTailoredId, setJustTailoredId] = useState<string | null>(null);
+  // Free has one cover letter to write; after it, letters are Pro.
+  const { data: subscription } = useSubscriptionStatus();
+  const freeLetterLeft = !ctx.isPro && Boolean(subscription?.freeCoverLetterLeft);
+  const letterBadge = ctx.isPro ? null : freeLetterLeft ? "1 free" : "Pro";
+  // What they've written for this job (tailored resumes, cover letters).
+  const docs = useJobDocuments(job.id, ctx.signedIn);
+  const tailoring = useTailorForJob({
+    job,
+    isPro: ctx.isPro,
+    onSetup: ctx.onSetup,
+    onUpgrade: (reason) => ctx.onUpgrade(reason),
+    onTailored: setJustTailoredId,
+  });
 
   const salary = salaryText(job);
   const saved = ctx.savedStatus;
@@ -98,17 +119,24 @@ export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: 
   // Signed out, every action asks them to sign up (or log in) first, then picks
   // up where they were: this job, or tailoring to it (lib/quick-links).
   const jobSignup = authHref({ kind: "job", jobId: job.id });
+  // Tailoring happens right here (TailorForJob). Signed out: sign up, then back to this job.
   const tailor = () => {
-    const flow = dashboardFlowHref("tailor", { job: job.id, cv: ctx.matchingCvId ?? undefined, from: "/dashboard/jobs" });
-    if (!ctx.signedIn) return router.push(authHref({ kind: "open", path: dashboardFlowHref("tailor", { job: job.id, from: "/dashboard/jobs" }) }));
-    router.push(flow);
+    if (!ctx.signedIn) return router.push(jobSignup);
+    tailoring.start();
   };
-  const coverLetter = () => {
+  const coverLetter = (mode: "view" | "write" = "view") => {
     // Signed out: sign up, then back to this job (cover letters are Pro, so they see the job first).
     if (!ctx.signedIn) return router.push(jobSignup);
-    if (!ctx.isPro) return ctx.onUpgrade("Cover letters come with Pro: one written for each job, from your resume, in your own voice.");
-    setLetterOpen(true);
+    // Free with its letter used: opening the one they wrote is fine; writing another is Pro.
+    const hasLetter = (docs.data?.coverLetters.length ?? 0) > 0;
+    if (!canWriteCoverLetter(subscription) && !(mode === "view" && hasLetter)) {
+      return ctx.onUpgrade("You've used your free cover letter. With Pro, Moxie writes one for every job, from your resume, in your own voice.");
+    }
+    setLetterOpen(mode);
   };
+  const resumes = docs.data?.resumes ?? [];
+  const letters = docs.data?.coverLetters ?? [];
+  const hasDocs = resumes.length > 0 || letters.length > 0;
   const share = async () => {
     await navigator.clipboard.writeText(`${window.location.origin}/jobs/${job.id}`);
     setLinkCopied(true);
@@ -205,12 +233,14 @@ export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: 
             </button>
           )}
 
-          <button type="button" onClick={tailor} className={`${ACTION} border-accent-border bg-accent-soft text-accent-strong hover:border-accent-light`}>
-            <Wand2 className="h-4 w-4" /> Tailor my resume
+          <button type="button" onClick={tailor} disabled={tailoring.running} className={`${ACTION} border-accent-border bg-accent-soft text-accent-strong hover:border-accent-light`}>
+            <Wand2 className="h-4 w-4" /> {resumes.length ? "Tailor again" : "Tailor my resume"}
           </button>
-          <button type="button" onClick={coverLetter} className={`${ACTION} border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300`}>
-            <PenLine className="h-4 w-4" /> Cover letter
-            {!ctx.isPro && <span className="rounded bg-neutral-950 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Pro</span>}
+          <button type="button" onClick={() => coverLetter("view")} className={`${ACTION} border-neutral-200 bg-white text-neutral-800 hover:border-neutral-300`}>
+            {letters.length ? <Check className="h-4 w-4 text-emerald-600" /> : <PenLine className="h-4 w-4" />} Cover letter
+            {letterBadge && !letters.length && (
+              <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${freeLetterLeft ? "bg-emerald-600 text-white" : "bg-neutral-950 text-white"}`}>{letterBadge}</span>
+            )}
           </button>
         </div>
 
@@ -233,6 +263,21 @@ export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: 
           </div>
         )}
         {actionError && <p className="mt-2 text-[13px] font-medium text-red-600">{actionError}</p>}
+        {tailoring.error && <p className="mt-2 text-[13px] font-medium text-red-600">{tailoring.error}</p>}
+        {ctx.signedIn && hasDocs && (
+          <div className="mt-4">
+            <JobDocuments
+              resumes={resumes}
+              letters={letters}
+              letterBadge={letterBadge}
+              justTailoredId={justTailoredId}
+              tailoring={tailoring.running}
+              onTailor={tailor}
+              onOpenLetter={() => coverLetter("view")}
+              onWriteLetter={() => coverLetter(letters.length ? "write" : "view")}
+            />
+          </div>
+        )}
       </div>
 
       {/* The posting, with the facts and the fit beside it on wide panes */}
@@ -273,11 +318,13 @@ export function JobDetailPane({ jobId, onBack, ctx }: { jobId: string; onBack?: 
         </aside>
       </div>
 
+      {tailoring.node}
       {letterOpen && (
         <CoverLetterModal
           jobId={job.id}
           jobTitle={job.title}
           companyName={job.companyName}
+          startWriting={letterOpen === "write"}
           onClose={() => setLetterOpen(false)}
           onUpgrade={() => {
             setLetterOpen(false);

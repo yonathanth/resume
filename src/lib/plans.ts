@@ -112,6 +112,7 @@ export function planFeatures(pricing: PricingCatalog, tier: "free" | PaidTier, p
       `Your top ${FREE_FULL_MATCHES} matches with how you fit`,
       "Weekly job alerts",
       `${n === 1 ? "1 free AI resume" : `${n} free AI resumes`} of each kind: new, tailored, improved`,
+      "1 free cover letter",
       "Every template and the full editor",
     ];
   }

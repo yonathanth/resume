@@ -234,7 +234,15 @@ export function HomeView() {
           />
           <ActionCard title="Improve a resume" description="Strengthen one you already have" icon={PenLine} tone={ICON_TONES.violet} colors={ACTION_CARD_COLORS.improve} onClick={() => openFlow("improve")} />
           <ActionCard title="Tailor to a job" description="Match your resume to a job posting" icon={Wand2} tone={ICON_TONES.sky} colors={ACTION_CARD_COLORS.tailor} onClick={() => openFlow("tailor")} />
-          <ActionCard title="Write a cover letter" description="For any job, from your resume" icon={Mail} tone={ICON_TONES.emerald} colors={ACTION_CARD_COLORS.track} onClick={coverLetter.open} badge={isPro ? undefined : "Pro"} />
+          <ActionCard
+            title="Write a cover letter"
+            description="For any job, from your resume"
+            icon={Mail}
+            tone={ICON_TONES.emerald}
+            colors={ACTION_CARD_COLORS.track}
+            onClick={coverLetter.open}
+            badge={isPro ? undefined : subscription?.freeCoverLetterLeft ? "1 free" : "Pro"}
+          />
           <ActionCard title="Templates" description="Every layout, ready to use" icon={LayoutTemplate} tone={ICON_TONES.neutral} colors={ACTION_CARD_COLORS.plain} href="/dashboard/templates" />
           <ActionCard title="Career profiles" description="Your history, one profile per role" icon={User} tone={ICON_TONES.neutral} colors={ACTION_CARD_COLORS.plain} href="/dashboard/career-profiles" badge={isPro ? undefined : "Pro"} />
         </div>

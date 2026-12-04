@@ -2,7 +2,7 @@
 
 import { isPaidPlan } from "@/lib/api";
 import React, { Suspense, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { DashboardSidebar, DashboardTab } from "@/components/dashboard/DashboardSidebar";
 import { DashboardProvider, useDashboard } from "@/components/dashboard/DashboardContext";
 import { CvEditorWorkspace } from "@/components/dashboard/create-flow/CvEditorWorkspace";
@@ -104,7 +104,6 @@ function EditorOverlay() {
 
 function DashboardChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { activeEditingCv } = useDashboard();
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -190,8 +189,7 @@ function DashboardChrome({ children }: { children: React.ReactNode }) {
         <DashboardTopBar
           title={PAGE_TITLES[activeTab]}
           onStartTour={() => {
-            // The tour starts with the Builder's cards, so it runs there.
-            if (pathname !== BUILDER_PATH) router.push(BUILDER_PATH);
+            // The tour follows the sidebar, so it runs on whatever page they're on.
             track("tour_started", { from: "menu" });
             setTourOpen(true);
           }}

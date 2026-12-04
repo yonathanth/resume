@@ -26,6 +26,7 @@ import {
   ApiError,
   ApiUser,
   type DeletionReason,
+  type PlanChangePreview,
   ProfileAutoSync,
   cancelEmailChange,
   confirmEmailChange,
@@ -715,12 +716,16 @@ function PlanSection() {
     }
   };
 
-  const handleConfirmChange = async (choice: PlanChoice) => {
+  const handleConfirmChange = async (choice: PlanChoice, preview: PlanChangePreview) => {
     setChangeError(null);
     try {
       await changePlan.mutateAsync(choice);
       setShowChangeModal(false);
-      toast.success(`You're now on ${TIER_LABEL[choice.tier]} · ${PERIOD_LABEL[choice.period]}`);
+      toast.success(
+        preview.timing === "now"
+          ? `You're now on ${TIER_LABEL[choice.tier]} · ${PERIOD_LABEL[choice.period]}`
+          : `You'll move to ${TIER_LABEL[choice.tier]} · ${PERIOD_LABEL[choice.period]} on ${formatDate(preview.effectiveAt ?? subscription.currentPeriodEnd) || "your next renewal"}`,
+      );
     } catch (err) {
       setChangeError(errorMessage(err, "Could not change your plan. Please try again."));
     }
@@ -815,7 +820,7 @@ function PlanSection() {
           {manageable ? (
             <>
               <button type="button" onClick={() => setShowChangeModal(true)} className={SECONDARY_BUTTON}>
-                Change plan
+                Upgrade plan
               </button>
               <button
                 type="button"
@@ -846,7 +851,7 @@ function PlanSection() {
         <ChangePlanModal
           isOpen
           current={{ tier, period }}
-          isCancelScheduled={subscription.cancelAtPeriodEnd}
+          periodEnd={subscription.currentPeriodEnd ?? null}
           isProcessing={changePlan.isPending}
           error={changeError}
           onConfirm={handleConfirmChange}

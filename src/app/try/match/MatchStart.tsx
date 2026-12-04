@@ -6,10 +6,10 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, FileText, UploadCloud } from "lucide-react";
 import { AccountGateProvider, useAccountGate } from "@/components/account-gate/AccountGate";
-import { MoxieLoader } from "@/components/moxie";
+import { Moxie, MoxieLoader } from "@/components/moxie";
 import { addMatchingResume } from "@/lib/jobs-api";
 import { ApiError, hasSession } from "@/lib/api";
-import { takeHeroHandoff } from "@/lib/hero-handoff";
+import { peekHeroHandoff, takeHeroHandoff } from "@/lib/hero-handoff";
 import { forgetPreviousAccount } from "@/lib/browser-account";
 
 const ACCEPT = ".pdf,.docx,.png,.jpg,.jpeg";
@@ -21,6 +21,10 @@ const ACCEPTED = /\.(pdf|docx|png|jpe?g)$/i;
  * file is still here afterwards. Then the resume is read, made the one job
  * matching uses (POST /jobs/resume), and they land on their matches, where
  * onboarding asks what they're looking for.
+ *
+ * With a file from the quick start, they never see the upload form: Moxie
+ * holds their resume (with the sign-up over her when they need an account),
+ * then reads it.
  */
 export function MatchStart() {
   // If Google has to take over the whole tab (pop-up blocked), the file is
@@ -37,8 +41,9 @@ function MatchStartInner() {
   const queryClient = useQueryClient();
   const { requireAccount } = useAccountGate();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [state, setState] = useState<"pick" | "reading" | "done">("pick");
+  const [file, setFile] = useState<File | null>(() => peekHeroHandoff()?.file ?? null);
+  // "handoff": a file from the quick start, waiting on sign-up (or about to be read).
+  const [state, setState] = useState<"handoff" | "pick" | "reading" | "done">(() => (peekHeroHandoff()?.file ? "handoff" : "pick"));
   const [error, setError] = useState<string | null>(null);
 
   const run = async (picked: File) => {
@@ -48,7 +53,11 @@ function MatchStartInner() {
       return;
     }
     setFile(picked);
-    if (!(await requireAccount())) return;
+    if (!(await requireAccount())) {
+      // Closed the sign-up: back to the form, their file still picked.
+      setState("pick");
+      return;
+    }
     setState("reading");
     try {
       await addMatchingResume(picked, "try");
@@ -75,6 +84,22 @@ function MatchStartInner() {
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  if (state === "handoff") {
+    return (
+      <div className="flex min-h-svh flex-col items-center justify-center bg-[#fbfbfb] px-6 text-center">
+        <Moxie animation="read" size={150} decorative />
+        <p className="mt-4 text-lg font-bold tracking-tight text-neutral-950">Got your resume!</p>
+        {file && (
+          <p className="mt-1 inline-flex max-w-full items-center gap-1.5 text-[13.5px] text-neutral-500">
+            <FileText className="h-4 w-4 shrink-0" />
+            <span className="truncate">{file.name}</span>
+          </p>
+        )}
+        <p className="mt-3 max-w-xs text-[14px] leading-relaxed text-neutral-500">Create your free account and Moxie finds the jobs that fit you.</p>
+      </div>
+    );
+  }
 
   if (state !== "pick") {
     return (

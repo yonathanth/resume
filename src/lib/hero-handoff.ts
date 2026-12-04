@@ -17,6 +17,11 @@ export function setHeroHandoff(handoff: HeroHandoff) {
   pending = handoff;
 }
 
+/** The hero's file / job description, without taking it (to decide what to draw first). */
+export function peekHeroHandoff(): HeroHandoff | null {
+  return pending;
+}
+
 /** The hero's file / job description, once — later calls get null. */
 export function takeHeroHandoff(): HeroHandoff | null {
   const handoff = pending;

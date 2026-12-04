@@ -4,7 +4,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { hasSession } from "@/lib/api";
 import {
   createCoverLetter,
+  createPastedCoverLetter,
   deleteCoverLetter,
+  getJobDocuments,
   getJob,
   getJobFit,
   getJobPreferences,
@@ -23,6 +25,7 @@ import {
   type TrackerStatus,
 } from "@/lib/jobs-api";
 import { useHasMounted } from "@/hooks/use-has-mounted";
+import { SUBSCRIPTION_STATUS_QUERY_KEY } from "@/hooks/use-subscription";
 
 export const JOB_PREFERENCES_KEY = ["jobs", "preferences"] as const;
 export const JOB_MATCHES_KEY = ["jobs", "matches"] as const;
@@ -32,6 +35,8 @@ const fitKey = (id: string) => ["jobs", "fit", id] as const;
 /** Every cover letter (the Builder's documents, All documents); the per-job lists sit under it. */
 export const ALL_LETTERS_KEY = ["jobs", "cover-letters"] as const;
 const lettersKey = (id: string) => [...ALL_LETTERS_KEY, id] as const;
+// Under the letters key, so writing or editing a letter refreshes it too.
+export const jobDocumentsKey = (id: string) => [...ALL_LETTERS_KEY, "mine", id] as const;
 
 /** Signed in, on the client: the account-only queries can run. */
 function useSignedIn() {
@@ -143,12 +148,33 @@ export function useCoverLetters(jobId: string | null, enabled = true) {
   });
 }
 
+// A new letter may have been Free's free one: the plan status says whether it's still there.
+const afterNewLetter = (queryClient: ReturnType<typeof useQueryClient>) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: ALL_LETTERS_KEY }),
+    queryClient.invalidateQueries({ queryKey: SUBSCRIPTION_STATUS_QUERY_KEY }),
+  ]);
+
 export function useCreateCoverLetter(jobId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: { cvDocumentId?: string | null; notes?: string }) => createCoverLetter(jobId, input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ALL_LETTERS_KEY }),
+    onSuccess: () => afterNewLetter(queryClient),
   });
+}
+
+/** A cover letter for a job pasted from elsewhere. */
+export function useCreatePastedCoverLetter() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createPastedCoverLetter,
+    onSuccess: () => afterNewLetter(queryClient),
+  });
+}
+
+/** What they've written for this job: tailored resumes and cover letters (signed in only). */
+export function useJobDocuments(jobId: string, enabled: boolean) {
+  return useQuery({ queryKey: jobDocumentsKey(jobId), queryFn: () => getJobDocuments(jobId), enabled });
 }
 
 export function useUpdateCoverLetter(jobId: string) {

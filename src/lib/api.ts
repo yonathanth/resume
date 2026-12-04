@@ -1316,6 +1316,8 @@ export interface SubscriptionStatusResult {
   freeCreateUsed: boolean;
   freeTailorUsed: boolean;
   freeImproveUsed: boolean;
+  /** Free's one cover letter is still there to use (false on paid plans: they write as many as they like). */
+  freeCoverLetterLeft?: boolean;
   subscriptionStatus: SubscriptionStatus;
   subscriptionProvider: SubscriptionProvider;
   /** The plan's billing period. */
@@ -1353,6 +1355,11 @@ export function planTier(status: SubscriptionStatusResult | undefined): PlanTier
 /** Plus or Pro. */
 export function isPaidPlan(status: SubscriptionStatusResult | undefined): boolean {
   return status?.isPaid ?? planTier(status) !== "free";
+}
+
+/** Can write a cover letter now: any paid plan, or Free's one free letter. */
+export function canWriteCoverLetter(status: SubscriptionStatusResult | undefined): boolean {
+  return isPaidPlan(status) || Boolean(status?.freeCoverLetterLeft);
 }
 
 /** Career profiles come with Plus and Pro, or a grant of just this feature. */
@@ -1526,6 +1533,18 @@ export function previewPlanChange(tier: PaidTier, period: BillingPeriod) {
   return apiFetch<PlanChangePreview>("/api/v1/subscriptions/change-plan/preview", {
     method: "POST",
     body: JSON.stringify({ tier, period }),
+  });
+}
+
+/**
+ * Back from Dodo's checkout: asks the backend to read the subscription /
+ * payment the return URL names from Dodo and apply it now, instead of only
+ * waiting for Dodo's webhook (which never reaches a local backend).
+ */
+export function confirmCheckoutReturn(ids: { subscriptionId?: string; paymentId?: string }) {
+  return apiFetch<{ applied: { subscription: string | null; payment: boolean } }>("/api/v1/subscriptions/confirm-return", {
+    method: "POST",
+    body: JSON.stringify(ids),
   });
 }
 

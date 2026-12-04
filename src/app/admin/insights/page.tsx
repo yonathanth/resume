@@ -100,23 +100,35 @@ function Bar({ value, max, tone = "accent" }: { value: number; max: number; tone
   );
 }
 
-function FunnelCard({ data }: { data: Insights }) {
-  const total = data.funnel[0]?.count ?? 0;
+function FunnelCard({
+  data,
+  steps,
+  title,
+  description,
+  children,
+}: {
+  data: Insights;
+  steps: Insights["funnel"];
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+}) {
+  const total = steps[0]?.count ?? 0;
   return (
     <Card
       title={
         <span className="inline-flex items-center gap-2">
-          Activation funnel <SourceTag source="database" />
+          {title} <SourceTag source="database" />
         </span>
       }
-      description={`Accounts created in the last ${data.days} days, and how far each got`}
+      description={description}
     >
       {total === 0 ? (
         <EmptyState title="No new accounts in this period" />
       ) : (
         <ol className="space-y-3.5">
-          {data.funnel.map((step, i) => {
-            const prev = i > 0 ? data.funnel[i - 1] : null;
+          {steps.map((step, i) => {
+            const prev = i > 0 ? steps[i - 1] : null;
             return (
               <li key={step.key}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -145,7 +157,39 @@ function FunnelCard({ data }: { data: Insights }) {
           })}
         </ol>
       )}
+      {children}
     </Card>
+  );
+}
+
+// Where the resume came in (jobs_resume_added's surface, set in the backend's jobs-resume routes).
+const RESUME_SURFACE_LABELS: Record<string, string> = {
+  try: "Public quick start (/try)",
+  dashboard: "In the app",
+  unknown: "Not recorded",
+};
+
+/** The job search funnel, and where people added the resume they match on. */
+function JobsFunnelCard({ data }: { data: Insights }) {
+  return (
+    <FunnelCard
+      data={data}
+      steps={data.jobsFunnel}
+      title="Job search funnel"
+      description={`Accounts created in the last ${data.days} days: how far each got into job search`}
+    >
+      <div className="mt-5 border-t border-neutral-100 pt-4">
+        <p className="text-xs font-semibold text-neutral-500">
+          Where people added their resume for matching <SourceTag source="tracked" />
+        </p>
+        <div className="mt-2">
+          <CountList
+            rows={data.jobsResumeSurfaces.map((s) => ({ value: RESUME_SURFACE_LABELS[s.value] ?? s.value, count: s.count }))}
+            empty="No resumes added for matching in this period."
+          />
+        </div>
+      </div>
+    </FunnelCard>
   );
 }
 
@@ -167,7 +211,7 @@ function SegmentsCard({ data }: { data: Insights }) {
           Activation by onboarding answer <SourceTag source="database" />
         </span>
       }
-      description="Which kinds of people get to a finished resume, and to a paid plan"
+      description="Which kinds of people get to a finished resume, into job matching, and to a paid plan"
     >
       <Tabs tabs={SEGMENT_TABS.map((t) => ({ id: t.id, label: t.label }))} active={tab} onChange={setTab} />
       {rows.length === 0 ? (
@@ -182,6 +226,7 @@ function SegmentsCard({ data }: { data: Insights }) {
                 <th className="px-3 py-2 font-semibold text-right">Onboarded</th>
                 <th className="px-3 py-2 font-semibold text-right">First resume</th>
                 <th className="px-3 py-2 font-semibold text-right">Downloaded</th>
+                <th className="px-3 py-2 font-semibold text-right">Matching</th>
                 <th className="px-5 py-2 font-semibold text-right">Paid</th>
               </tr>
             </thead>
@@ -193,6 +238,7 @@ function SegmentsCard({ data }: { data: Insights }) {
                   <td className="px-3 py-2 text-right">{pct(r.onboarded, r.users)}</td>
                   <td className="px-3 py-2 text-right">{pct(r.firstCv, r.users)}</td>
                   <td className="px-3 py-2 text-right">{pct(r.downloaded, r.users)}</td>
+                  <td className="px-3 py-2 text-right">{pct(r.matching, r.users)}</td>
                   <td className="px-5 py-2 text-right">{pct(r.pro, r.users)}</td>
                 </tr>
               ))}
@@ -518,9 +564,15 @@ function InsightsBody({ data }: { data: Insights }) {
         </Note>
       )}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <FunnelCard data={data} />
-        <SegmentsCard data={data} />
+        <FunnelCard
+          data={data}
+          steps={data.funnel}
+          title="Resume funnel"
+          description={`Accounts created in the last ${data.days} days, and how far each got with a resume`}
+        />
+        <JobsFunnelCard data={data} />
       </div>
+      <SegmentsCard data={data} />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <OnboardingCard data={data} />
         <TryFlowsCard data={data} />
@@ -550,7 +602,7 @@ export default function AdminInsightsPage() {
     <div>
       <PageHeader
         title="Insights"
-        description="How new accounts get to a finished resume, and what people tell us. The funnel follows accounts created in the period."
+        description="How new accounts get to a finished resume and into job search, and what people tell us. The funnels follow accounts created in the period."
         actions={
           <>
             <PeriodPicker value={days} onChange={setDays} />

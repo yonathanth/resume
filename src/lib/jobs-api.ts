@@ -99,12 +99,18 @@ export interface JobPreferences {
   salaryMin: number | null;
   salaryCurrency: string | null;
   cvDocumentId: string | null;
+  /** Pro: a career profile to match on instead of a resume. */
+  careerProfileId: string | null;
   alertFrequency: AlertFrequency;
 }
+
+/** What matching reads: a resume, a career profile (Pro), or only job titles (poor matches). */
+export type MatchingBasis = "resume" | "profile" | "titles";
 
 export interface MatchesState {
   status: "needs_profile" | "stale" | "ready";
   matchedAt: string | null;
+  basedOn: MatchingBasis | null;
 }
 
 export interface MatchingCv {
@@ -118,6 +124,8 @@ export interface PreferencesResponse {
   preferences: JobPreferences;
   suggestedTitles: string[];
   cvs: MatchingCv[];
+  /** Career profiles they could match on (Pro). */
+  careerProfiles: { id: string; title: string; updatedAt: string }[];
   matches: MatchesState;
 }
 
@@ -216,16 +224,28 @@ export function unsaveJob(jobId: string) {
 
 export interface CoverLetter {
   id: string;
-  jobId: string;
+  /** The listed job it's for; null for a job they pasted (see jobTitle, companyName). */
+  jobId: string | null;
+  /** A pasted job's title and company, when given. */
+  jobTitle: string | null;
+  companyName: string | null;
   cvDocumentId: string | null;
   content: string;
   createdAt: string;
   updatedAt: string;
 }
 
-/** A cover letter in the list of all of them: with the job it's for. */
+/** A cover letter in the list of all of them: with the listed job it's for (null for a pasted job). */
 export interface CoverLetterWithJob extends CoverLetter {
-  job: { id: string; title: string; companyName: string };
+  job: { id: string; title: string; companyName: string } | null;
+}
+
+/** What a letter is for, as one line: "Designer at Acme", or what was given for a pasted job. */
+export function letterTarget(letter: CoverLetter & { job?: { title: string; companyName: string } | null }): { title: string; company: string } {
+  return {
+    title: letter.job?.title ?? letter.jobTitle ?? "A job you pasted",
+    company: letter.job?.companyName ?? letter.companyName ?? "",
+  };
 }
 
 /** Every cover letter of the user's, newest first. */
@@ -262,6 +282,31 @@ export function createCoverLetter(jobId: string, input: { cvDocumentId?: string 
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+/** A cover letter for a job that isn't listed here: the posting, pasted. */
+export function createPastedCoverLetter(input: { jobDescription: string; jobTitle?: string; companyName?: string; cvDocumentId?: string | null; notes?: string }) {
+  return apiFetch<CoverLetter>("/api/v1/cover-letters", { method: "POST", body: JSON.stringify(input) });
+}
+
+/** A resume tailored for a job from its page. `locked`: pay-per-CV, not paid for yet. */
+export interface JobResume {
+  id: string;
+  title: string | null;
+  templateId: string;
+  score: number | null;
+  updatedAt: string;
+  locked: boolean;
+}
+
+/** What they've written for a job: resumes tailored for it, and cover letters. */
+export function getJobDocuments(jobId: string) {
+  return apiFetch<{ resumes: JobResume[]; coverLetters: CoverLetter[] }>(`/api/v1/jobs/${encodeURIComponent(jobId)}/mine`);
+}
+
+/** Records that a resume was tailored for this job (and names it after the job). */
+export function linkTailoredResume(jobId: string, cvDocumentId: string) {
+  return apiFetch<{ linked: true }>(`/api/v1/jobs/${encodeURIComponent(jobId)}/tailored`, { method: "POST", body: JSON.stringify({ cvDocumentId }) });
 }
 
 export function updateCoverLetter(id: string, content: string) {

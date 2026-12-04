@@ -3,22 +3,26 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Plus, RefreshCw } from "lucide-react";
 import {
+  JOB_ATS,
+  addJobSource,
   fetchJobSourceNow,
   getJobsOverview,
   listJobSources,
   setJobSourceActive,
   type AdminJobSource,
   type AdminJobSourceStatus,
+  type JobAts,
 } from "@/lib/admin-api";
 import { useCan } from "@/components/admin/AdminShell";
 import { Badge, Button, Card, DataTable, INPUT, Note, PageHeader, Pagination, StatCard, Tabs, Toggle, type Column } from "@/components/admin/ui";
 import { errorText, formatNumber, formatRelative } from "@/lib/admin-format";
 
 // Jobs: how many are open and where they come from, each employer board's
-// health (last fetch, failures), and how people use matching. A board can be
-// fetched now, or switched off (its jobs close) and back on.
+// health (last fetch, failures), how people use matching, whether job alert
+// emails go out, and which jobs people save. A board can be added, fetched
+// now, or switched off (its jobs close) and back on.
 
 const PAGE_SIZE = 50;
 
@@ -69,10 +73,13 @@ function languageName(code: string | null): string {
 }
 
 function Overview() {
-  const { data, isPending, error } = useQuery({ queryKey: ["admin", "jobs", "overview"], queryFn: getJobsOverview, refetchInterval: 60_000 });
+  const { data, isPending, error, dataUpdatedAt } = useQuery({ queryKey: ["admin", "jobs", "overview"], queryFn: getJobsOverview, refetchInterval: 60_000 });
   if (isPending) return <div className="h-28 animate-pulse rounded-lg bg-neutral-100" />;
   if (error || !data) return <Note tone="warn">{errorText(error, "Couldn't load the jobs overview.")}</Note>;
-  const { jobs, boards, usage } = data;
+  const { jobs, boards, usage, alertEmails } = data;
+  // Alerts go out every day to someone once people use them; none for 2 days (as of this load) is worth a look.
+  const alertsStale =
+    usage.alerts.weekly + usage.alerts.daily > 0 && (!alertEmails.lastSentAt || dataUpdatedAt - new Date(alertEmails.lastSentAt).getTime() > 2 * 86_400_000);
   const embeddedPct = jobs.open ? Math.round((jobs.embedded / jobs.open) * 100) : 100;
   return (
     <div className="space-y-5">
@@ -98,7 +105,19 @@ function Overview() {
           value={formatNumber((usage.alerts.weekly ?? 0) + (usage.alerts.daily ?? 0))}
           hint={`${usage.alerts.daily ?? 0} daily, ${usage.alerts.weekly ?? 0} weekly, ${usage.alerts.off ?? 0} off`}
         />
+        <StatCard
+          label="Alert emails (7 days)"
+          value={formatNumber(alertEmails.sent)}
+          tone={alertEmails.failed > 0 ? "bad" : alertsStale ? "warn" : "neutral"}
+          hint={`${alertEmails.failed} failed · last sent ${alertEmails.lastSentAt ? formatRelative(alertEmails.lastSentAt) : "never"}`}
+        />
       </div>
+      {alertsStale && (
+        <Note tone="warn">
+          No job alert email has gone out in over 2 days, though people have alerts on. Check that the alerts job is running on the server and that email sending works
+          (Notifications).
+        </Note>
+      )}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <Card title="Open jobs by source">
           <ul className="space-y-1.5 text-sm">
@@ -109,6 +128,32 @@ function Overview() {
               </li>
             ))}
           </ul>
+        </Card>
+        <Card title="Most saved jobs" description="What people go for: saves, and how many of them applied." padded={false}>
+          {data.topSaved.length === 0 ? (
+            <p className="px-5 py-4 text-sm text-neutral-500">No saved jobs yet.</p>
+          ) : (
+            <ul className="divide-y divide-neutral-100">
+              {data.topSaved.map((j) => (
+                <li key={j.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/jobs/${j.id}`} target="_blank" className="inline-flex max-w-full items-center gap-1 font-semibold text-neutral-900 hover:underline">
+                      <span className="truncate">{j.title}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+                    </Link>
+                    <div className="truncate text-xs text-neutral-500">
+                      {j.companyName}
+                      {j.closed && <span className="ml-1.5 text-rose-600">· closed</span>}
+                    </div>
+                  </div>
+                  <span className="shrink-0 text-right tabular-nums">
+                    <span className="font-semibold">{formatNumber(j.saves)}</span>
+                    <span className="ml-1 text-xs text-neutral-500">saved · {formatNumber(j.applied)} applied</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
         <Card title="Open jobs by language" description="Matching only offers non-English jobs to people whose resume shows the language.">
           <ul className="space-y-1.5 text-sm">
@@ -122,6 +167,80 @@ function Overview() {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** Add an employer's board: the ATS, and the board's name in its URL. It's fetched straight away. */
+function AddBoard({ onAdded }: { onAdded: (text: string, tone: "info" | "warn") => void }) {
+  const [open, setOpen] = useState(false);
+  const [ats, setAts] = useState<JobAts>("greenhouse");
+  const [slug, setSlug] = useState("");
+  const [name, setName] = useState("");
+  const add = useMutation({
+    mutationFn: () => addJobSource({ ats, slug: slug.trim(), name: name.trim() }),
+    onSuccess: (r) => {
+      onAdded(
+        r.ok
+          ? `Added ${name.trim()}: ${formatNumber(r.inMarket)} jobs in our market, +${formatNumber(r.created)} new.`
+          : `Added ${name.trim()}, but the first fetch failed: ${r.error}. Check the slug; the board is retried on the next run.`,
+        r.ok ? "info" : "warn",
+      );
+      setSlug("");
+      setName("");
+      setOpen(false);
+    },
+    onError: (err) => onAdded(errorText(err), "warn"),
+  });
+  const example: Record<JobAts, string> = {
+    greenhouse: "stripe (from job-boards.greenhouse.io/stripe)",
+    lever: "netflix (from jobs.lever.co/netflix)",
+    lever_eu: "company (from jobs.eu.lever.co/company)",
+    ashby: "linear (from jobs.ashbyhq.com/linear)",
+    smartrecruiters: "company (from jobs.smartrecruiters.com/company)",
+    usajobs: "all",
+    workday: "tenant.wd5/Site (from tenant.wd5.myworkdayjobs.com/Site)",
+  };
+
+  if (!open) {
+    return (
+      <Button size="sm" onClick={() => setOpen(true)}>
+        <Plus className="h-3.5 w-3.5" /> Add board
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="flex w-full flex-wrap items-end gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (slug.trim() && name.trim()) add.mutate();
+      }}
+    >
+      <label className="flex flex-col gap-1 text-xs font-semibold text-neutral-600">
+        Source
+        <select value={ats} onChange={(e) => setAts(e.target.value as JobAts)} className={`${INPUT} w-auto`}>
+          {JOB_ATS.map((a) => (
+            <option key={a} value={a}>
+              {ATS_LABEL[a] ?? a}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs font-semibold text-neutral-600">
+        Board slug
+        <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder={example[ats]} className={INPUT} required />
+      </label>
+      <label className="flex min-w-[160px] flex-1 flex-col gap-1 text-xs font-semibold text-neutral-600">
+        Employer name
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Stripe" className={INPUT} required />
+      </label>
+      <Button type="submit" variant="primary" size="sm" loading={add.isPending} disabled={!slug.trim() || !name.trim()}>
+        Add and fetch
+      </Button>
+      <Button type="button" size="sm" onClick={() => setOpen(false)} disabled={add.isPending}>
+        Cancel
+      </Button>
+    </form>
   );
 }
 
@@ -234,6 +353,16 @@ function Sources() {
           placeholder="Search boards"
           className={`${INPUT} max-w-xs`}
         />
+        {canWrite && (
+          <div className="ml-auto">
+            <AddBoard
+              onAdded={(text, tone) => {
+                setNote({ text, tone });
+                refreshAll();
+              }}
+            />
+          </div>
+        )}
         <select
           value={ats}
           onChange={(e) => {
