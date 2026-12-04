@@ -7,8 +7,7 @@ import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { PublicJobPage } from "@/components/jobs/PublicJobs";
 import { pageMetadata } from "@/lib/metadata";
-import { API_URL } from "@/lib/site";
-import type { JobDetail } from "@/lib/jobs-api";
+import { fetchPublicJob } from "@/lib/jobs-server";
 
 // One job on its own page (/jobs/<id>): what alert emails and shared links
 // open. Server-rendered metadata and JobPosting structured data for search;
@@ -16,22 +15,11 @@ import type { JobDetail } from "@/lib/jobs-api";
 
 export const revalidate = 3600;
 
-async function fetchJob(id: string): Promise<JobDetail | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  try {
-    const res = await fetch(`${API_URL}/api/v1/jobs/${id}`, { next: { revalidate: 3600 } });
-    if (!res.ok) return null;
-    return ((await res.json()) as { data?: JobDetail }).data ?? null;
-  } catch {
-    return null;
-  }
-}
-
 const plain = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const job = await fetchJob(id);
+  const job = await fetchPublicJob(id);
   if (!job) return { title: "Job not found", robots: { index: false, follow: true } };
   const meta = pageMetadata({
     title: `${job.title} at ${job.companyName}`,
@@ -49,7 +37,7 @@ const EMPLOYMENT_SCHEMA: Record<string, string> = { full_time: "FULL_TIME", part
 
 export default async function JobPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const job = await fetchJob(id);
+  const job = await fetchPublicJob(id);
   if (!job) notFound();
 
   // Google's JobPosting: only while the job is open. Google wants a country

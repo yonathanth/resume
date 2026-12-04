@@ -14,6 +14,7 @@ export const PAGE_CARDS = {
     lines: ["Jobs that fit you.", "A resume for each."],
     accent: "fit you.",
     pose: "magnifier",
+    visual: "matches",
     alt: "gomoxie: jobs that fit you, and a resume made for each. Moxie the hermit crab with a magnifying glass.",
   },
   jobs: {
@@ -22,6 +23,7 @@ export const PAGE_CARDS = {
     lines: ["Find jobs that", "fit your resume."],
     accent: "fit",
     pose: "magnifier",
+    visual: "matches",
     alt: "Search open jobs on gomoxie and see which ones fit your resume.",
   },
   match: {
@@ -30,6 +32,7 @@ export const PAGE_CARDS = {
     lines: ["Upload your resume.", "See jobs that fit."],
     accent: "fit.",
     pose: "folder",
+    visual: "matches",
     alt: "Upload your resume to gomoxie and see the jobs that fit it.",
   },
   pricing: {
@@ -38,6 +41,7 @@ export const PAGE_CARDS = {
     lines: ["Start free.", "Upgrade anytime."],
     accent: "free.",
     pose: "crown",
+    visual: "matches",
     alt: "gomoxie pricing: start free, upgrade anytime.",
   },
   templates: {
@@ -54,6 +58,7 @@ export const PAGE_CARDS = {
     lines: ["From your resume", "to the right jobs."],
     accent: "right jobs.",
     pose: "editor",
+    visual: "matches",
     alt: "How gomoxie works: from your resume to the right jobs.",
   },
   help: {
@@ -62,6 +67,7 @@ export const PAGE_CARDS = {
     lines: ["Questions?", "We've got answers."],
     accent: "answers.",
     pose: "glasses",
+    visual: "matches",
     alt: "gomoxie help center.",
   },
   signup: {
@@ -70,6 +76,7 @@ export const PAGE_CARDS = {
     lines: ["Your next job is", "a few clicks away."],
     accent: "next job",
     pose: "folder",
+    visual: "matches",
     alt: "Create a free gomoxie account and see the jobs that fit you.",
   },
   create: {
