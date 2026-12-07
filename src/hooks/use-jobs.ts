@@ -23,6 +23,7 @@ import {
   updateCoverLetter,
   type JobPreferences,
   type JobSearchParams,
+  type MatchesPage,
   type TrackerStatus,
 } from "@/lib/jobs-api";
 import { useHasMounted } from "@/hooks/use-has-mounted";
@@ -109,9 +110,19 @@ export function useRefreshMatches() {
 
 /** How well a job fits the user. Off until `enabled` (signed in, with a profile). */
 export function useJobFit(jobId: string | null, enabled: boolean) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: fitKey(jobId ?? ""),
-    queryFn: () => getJobFit(jobId as string),
+    queryFn: async () => {
+      const fit = await getJobFit(jobId as string);
+      // The full analysis read the whole posting and its score is now the
+      // match's score: show the same number in the list (in place, so the
+      // list doesn't reorder under them).
+      queryClient.setQueriesData<MatchesPage>({ queryKey: JOB_MATCHES_KEY }, (page) =>
+        page ? { ...page, items: page.items.map((m) => (m.job.id === fit.jobId && m.score !== null ? { ...m, score: fit.score } : m)) } : page,
+      );
+      return fit;
+    },
     enabled: Boolean(jobId) && enabled,
     staleTime: Infinity,
     // A 402 (Pro) or 409 (no profile) is an answer, not a hiccup.
