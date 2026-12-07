@@ -93,6 +93,10 @@ export function getJob(id: string) {
 export interface JobPreferences {
   targetTitles: string[];
   countries: string[];
+  /** Cities to narrow matches to (keys from listMetros). Empty: anywhere in `countries`. */
+  metros: string[];
+  /** With cities chosen: also match remote jobs open in their countries. */
+  includeRemote: boolean;
   workplaceTypes: Exclude<WorkplaceType, "unknown">[];
   employmentTypes: EmploymentType[];
   seniority: Seniority | null;
@@ -111,13 +115,30 @@ export interface MatchesState {
   status: "needs_profile" | "stale" | "ready";
   matchedAt: string | null;
   basedOn: MatchingBasis | null;
+  /** The resume or career profile matched on, by name. Null when matching on titles or nothing. */
+  source: { kind: "resume" | "profile"; id: string; name: string } | null;
+  /** The resume they chose was deleted: matching uses `source` for now; ask them to choose again. */
+  chosenResumeMissing: boolean;
 }
 
 export interface MatchingCv {
   id: string;
   title: string | null;
   headline: string | null;
+  /** Tailored for one listed job: a poor choice to match every job on. */
+  tailored: boolean;
   updatedAt: string;
+}
+
+/** A city matches can be narrowed to. */
+export interface Metro {
+  key: string;
+  name: string;
+  country: string;
+}
+
+export function listMetros() {
+  return apiFetch<{ items: Metro[] }>("/api/v1/jobs/metros");
 }
 
 export interface PreferencesResponse {

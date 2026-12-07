@@ -13,6 +13,7 @@ import {
   listAllCoverLetters,
   listCoverLetters,
   listJobMatches,
+  listMetros,
   listSavedJobs,
   refreshJobMatches,
   saveJob,
@@ -60,6 +61,11 @@ export function useJob(id: string | null) {
     enabled: Boolean(id),
     staleTime: 5 * 60_000,
   });
+}
+
+/** The cities job preferences can narrow matches to (a fixed list). */
+export function useMetros() {
+  return useQuery({ queryKey: ["jobs", "metros"], queryFn: listMetros, staleTime: Infinity, gcTime: Infinity });
 }
 
 export function useJobPreferences() {

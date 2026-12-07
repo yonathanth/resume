@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Crown, FileText, Inbox, Loader2, RefreshCw, Search, Settings2, Target } from "lucide-react";
+import { Crown, FileText, Inbox, Loader2, RefreshCw, Search, Settings2, Target, TriangleAlert, UserRound } from "lucide-react";
 import { ApiError, isPaidPlan } from "@/lib/api";
 import type { TrackerStatus } from "@/lib/jobs-api";
 import { useJobMatches, useJobPreferences, useRefreshMatches, useSavedJobs } from "@/hooks/use-jobs";
@@ -132,6 +132,7 @@ export function JobsWorkspace() {
   }, [saved.data]);
 
   const state = prefs.data?.matches.status;
+  const matchSource = prefs.data?.matches.source ?? null;
   const hasProfile = state !== undefined && state !== "needs_profile";
 
   const runRefresh = useCallback(() => {
@@ -156,7 +157,8 @@ export function JobsWorkspace() {
     isPro,
     hasProfile,
     savedStatus: selectedId ? savedStatus.get(selectedId) : undefined,
-    matchingCvId: prefs.data?.preferences.cvDocumentId ?? prefs.data?.cvs[0]?.id ?? null,
+    // The resume matching actually reads (the server resolves a deleted or missing choice).
+    matchingCvId: matchSource?.kind === "resume" ? matchSource.id : (prefs.data?.preferences.cvDocumentId ?? null),
     onSetup: () => setPrefsOpen(true),
     onUpgrade: (reason) => setPaywall(reason ?? "Every match, a tailored resume and cover letter for each job, and daily alerts."),
   };
@@ -200,6 +202,28 @@ export function JobsWorkspace() {
                 </button>
               </div>
             </div>
+            {matchSource && (
+              <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[12px] text-neutral-500">
+                {matchSource.kind === "profile" ? <UserRound className="h-3.5 w-3.5 shrink-0" /> : <FileText className="h-3.5 w-3.5 shrink-0" />}
+                <span className="truncate">
+                  Matching on <span className="font-semibold text-neutral-800">{matchSource.name}</span>
+                </span>
+                <button type="button" onClick={() => setPrefsOpen(true)} className="shrink-0 font-semibold text-neutral-700 underline-offset-2 hover:text-neutral-950 hover:underline cursor-pointer">
+                  Change
+                </button>
+              </p>
+            )}
+            {prefs.data?.matches.chosenResumeMissing && (
+              <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">
+                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <p>
+                  The resume you chose for matching was deleted, so we&apos;re using {matchSource ? <span className="font-semibold">{matchSource.name}</span> : "your job titles"} for now.{" "}
+                  <button type="button" onClick={() => setPrefsOpen(true)} className="font-semibold underline underline-offset-2 cursor-pointer">
+                    Choose a resume
+                  </button>
+                </p>
+              </div>
+            )}
             {refreshNote && <p className="mt-2 text-[12.5px] font-medium text-amber-700">{refreshNote}</p>}
           </div>
           {prefs.data?.matches.basedOn === "titles" && <AddResumePrompt onAdd={() => setPrefsOpen(true)} />}
@@ -215,7 +239,7 @@ export function JobsWorkspace() {
             <div className="flex flex-col items-center px-8 py-14 text-center">
               <Inbox className="h-8 w-8 text-neutral-300" />
               <p className="mt-3 text-sm font-semibold text-neutral-800">No matches with these preferences yet</p>
-              <p className="mt-1 text-[13px] text-neutral-500">Try more countries, any workplace, or other job titles.</p>
+              <p className="mt-1 text-[13px] text-neutral-500">Try more cities or countries, any workplace, or other job titles.</p>
               <button type="button" onClick={() => setPrefsOpen(true)} className="mt-4 rounded-lg border border-neutral-200 px-3 py-2 text-[13px] font-semibold text-neutral-800 hover:border-neutral-300 cursor-pointer">
                 Edit preferences
               </button>

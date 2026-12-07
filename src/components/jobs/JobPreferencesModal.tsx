@@ -3,11 +3,20 @@
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, Crown, FilePlus2, Loader2, Upload, X } from "lucide-react";
+import { Bell, Crown, FilePlus2, Loader2, MapPin, Upload, X } from "lucide-react";
 import { ApiError } from "@/lib/api";
 import { dashboardFlowHref } from "@/lib/flow-url";
-import { addMatchingResume, type AlertFrequency, type EmploymentType, type JobPreferences, type PreferencesResponse, type Seniority, type WorkplaceType } from "@/lib/jobs-api";
-import { JOB_MATCHES_KEY, JOB_PREFERENCES_KEY, useSaveJobPreferences } from "@/hooks/use-jobs";
+import {
+  addMatchingResume,
+  type AlertFrequency,
+  type EmploymentType,
+  type JobPreferences,
+  type Metro,
+  type PreferencesResponse,
+  type Seniority,
+  type WorkplaceType,
+} from "@/lib/jobs-api";
+import { JOB_MATCHES_KEY, JOB_PREFERENCES_KEY, useMetros, useSaveJobPreferences } from "@/hooks/use-jobs";
 import { ProfessionsInput, addProfession } from "@/components/dashboard/ProfessionsInput";
 import { EMPLOYMENT_LABEL, MARKET_COUNTRIES, SENIORITY_LABEL, WORKPLACE_LABEL, countryName } from "./job-format";
 
@@ -44,6 +53,84 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
+const MAX_METROS = 10;
+
+/**
+ * Cities to narrow matches to, grouped by country (their chosen countries
+ * first), and whether remote jobs still count.
+ */
+function CitiesField({
+  prefs,
+  set,
+}: {
+  prefs: JobPreferences;
+  set: <K extends keyof JobPreferences>(key: K, value: JobPreferences[K]) => void;
+}) {
+  const metros = useMetros();
+  const all = metros.data?.items ?? [];
+  const byKey = new Map(all.map((m) => [m.key, m]));
+  const chosen = new Set(prefs.countries);
+  const groups = new Map<string, Metro[]>();
+  for (const m of all) {
+    if (prefs.metros.includes(m.key)) continue;
+    groups.set(m.country, [...(groups.get(m.country) ?? []), m]);
+  }
+  const countries = [...groups.keys()].sort((a, b) => Number(chosen.has(b)) - Number(chosen.has(a)));
+
+  return (
+    <Field label="Cities" hint="Optional. Only jobs in or near these cities. Leave empty for anywhere in the countries above.">
+      <div className="flex flex-wrap gap-1.5">
+        {prefs.metros.map((key) => {
+          const name = byKey.get(key)?.name ?? key;
+          return (
+            <span key={key} className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 py-1 pl-2.5 pr-1 text-[13px] font-medium text-neutral-800">
+              <MapPin className="h-3 w-3 text-neutral-400" />
+              {name}
+              <button type="button" aria-label={`Remove ${name}`} onClick={() => set("metros", prefs.metros.filter((k) => k !== key))} className="rounded-full p-0.5 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-800 cursor-pointer">
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          );
+        })}
+        {prefs.metros.length < MAX_METROS && (
+          <select
+            aria-label="Add a city"
+            value=""
+            disabled={metros.isPending}
+            onChange={(e) => e.target.value && set("metros", [...prefs.metros, e.target.value])}
+            className="rounded-full border border-dashed border-neutral-300 bg-white px-3 py-1 text-[13px] font-medium text-neutral-600 focus:outline-none cursor-pointer"
+          >
+            <option value="">{metros.isPending ? "Loading cities..." : "+ Add a city"}</option>
+            {countries.map((code) => (
+              <optgroup key={code} label={countryName(code)}>
+                {(groups.get(code) ?? []).map((m) => (
+                  <option key={m.key} value={m.key}>
+                    {m.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        )}
+      </div>
+      {prefs.metros.length > 0 && (
+        <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[13px] text-neutral-700">
+          <input
+            type="checkbox"
+            checked={prefs.includeRemote}
+            onChange={(e) => set("includeRemote", e.target.checked)}
+            className="mt-0.5 h-4 w-4 cursor-pointer rounded border-neutral-300 accent-neutral-950"
+          />
+          <span>
+            <span className="font-semibold text-neutral-900">Also show remote jobs</span>
+            <span className="block text-[12.5px] text-neutral-500">Remote jobs you can do from {prefs.countries.length ? "the countries above" : "these cities' countries"}.</span>
+          </span>
+        </label>
+      )}
+    </Field>
+  );
+}
+
 export type PreferenceField = "titles" | "where" | "workplace" | "employment" | "level" | "pay";
 const ALL_FIELDS: PreferenceField[] = ["titles", "where", "workplace", "employment", "level", "pay"];
 
@@ -77,7 +164,7 @@ export function JobPreferencesFields({
       )}
 
       {show.includes("where") && (
-        <Field label="Where" hint="Leave empty for anywhere in the US, Canada, the UK and Europe.">
+        <Field label="Countries" hint="Leave empty for anywhere in the US, Canada, the UK and Europe.">
           <div className="flex flex-wrap gap-1.5">
             {prefs.countries.map((code) => (
               <span key={code} className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 py-1 pl-2.5 pr-1 text-[13px] font-medium text-neutral-800">
@@ -103,6 +190,8 @@ export function JobPreferencesFields({
           </div>
         </Field>
       )}
+
+      {show.includes("where") && <CitiesField prefs={prefs} set={set} />}
 
       {show.includes("workplace") && (
         <Field label="Workplace" hint="None picked means any.">
@@ -177,6 +266,22 @@ export function JobPreferencesFields({
 }
 
 /**
+ * The resume the window starts on: the one they chose (while it exists),
+ * else the one matching uses now, else their newest general (not
+ * job-tailored) resume.
+ */
+function defaultResumeId(data: PreferencesResponse): string | null {
+  const exists = (id: string | null | undefined) => (id && data.cvs.some((cv) => cv.id === id) ? id : null);
+  return (
+    exists(data.preferences.cvDocumentId) ??
+    exists(data.matches.source?.kind === "resume" ? data.matches.source.id : null) ??
+    data.cvs.find((cv) => !cv.tailored)?.id ??
+    data.cvs[0]?.id ??
+    null
+  );
+}
+
+/**
  * What the user wants and what to match on: one of their resumes, or on Pro
  * a career profile. A resume can be uploaded right here (it's read and made
  * the one matching uses). Saving works the matches out again (the caller
@@ -205,7 +310,7 @@ export function JobPreferencesModal({
   const [prefs, setPrefs] = useState<JobPreferences>({
     ...start,
     targetTitles: start.targetTitles.length ? start.targetTitles : data.suggestedTitles.slice(0, 5),
-    cvDocumentId: start.cvDocumentId ?? data.cvs[0]?.id ?? null,
+    cvDocumentId: defaultResumeId(data),
     // A profile chosen while on Pro is kept only while they're on Pro.
     careerProfileId: isPro ? (start.careerProfileId ?? null) : null,
   });
@@ -291,6 +396,11 @@ export function JobPreferencesModal({
                 : "Matches are best with a resume: we compare your skills and experience to each job. Upload the one you have, or build one in a few minutes."
             }
           >
+            {data.matches.chosenResumeMissing && !uploading && (
+              <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] font-medium text-amber-800">
+                The resume you chose for matching was deleted. Pick the one we should match jobs to.
+              </p>
+            )}
             {uploading ? (
               <div className="flex items-center gap-2.5 rounded-lg border border-accent-border bg-accent-soft/40 px-3 py-2.5 text-sm font-medium text-neutral-800">
                 <Loader2 className="h-4 w-4 animate-spin text-accent" /> Reading your resume…
@@ -309,6 +419,7 @@ export function JobPreferencesModal({
                         <option key={cv.id} value={`cv:${cv.id}`}>
                           {cv.title || cv.headline || "Untitled resume"}
                           {cv.headline && cv.title ? ` (${cv.headline})` : ""}
+                          {cv.tailored ? " · tailored for one job" : ""}
                         </option>
                       ))}
                     </optgroup>

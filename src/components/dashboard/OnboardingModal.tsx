@@ -79,6 +79,8 @@ function intentFromLink(intent: QuickIntent | null): SignupIntent | null {
 const EMPTY_PREFERENCES: JobPreferences = {
   targetTitles: [],
   countries: [],
+  metros: [],
+  includeRemote: true,
   workplaceTypes: [],
   employmentTypes: [],
   seniority: null,
