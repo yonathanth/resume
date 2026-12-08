@@ -892,3 +892,76 @@ export function addJobSource(input: { ats: JobAts; slug: string; name: string })
 export function fetchJobSourceNow(id: string) {
   return send<{ ok: boolean; created: number; updated: number; closed: number; inMarket: number; error?: string }>("POST", `/jobs/sources/${id}/fetch`);
 }
+
+// ---------------------------------------------------------------- social watch
+
+export type SocialPlatform = "youtube" | "instagram";
+
+export interface SocialWatchConfig {
+  enabled: boolean;
+  telegramChatId: string;
+  youtubePollMinutes: number;
+  instagramCycleMinutes: number;
+  maxAgeHours: number;
+  trackHours: number;
+  hotThresholds: { hours: number; ratio: number }[];
+}
+
+export interface SocialWatchAccount {
+  id: string;
+  platform: SocialPlatform;
+  handle: string;
+  displayName: string | null;
+  active: boolean;
+  seeded: boolean;
+  lastCheckedAt: string | null;
+  lastSuccessAt: string | null;
+  lastPostAt: string | null;
+  lastError: string | null;
+  alerts: number;
+}
+
+export interface SocialWatchAlert {
+  id: string;
+  platform: SocialPlatform;
+  account: string;
+  title: string | null;
+  url: string;
+  kind: string;
+  publishedAt: string;
+  views: number | null;
+  likes: number | null;
+  comments: number | null;
+  alertedAt: string | null;
+  hotAlertedAt: string | null;
+}
+
+export interface SocialWatchState {
+  config: SocialWatchConfig;
+  defaults: SocialWatchConfig;
+  // Tokens are write-only: only whether each one is set.
+  secrets: { telegramBotToken: boolean; instagramAccessToken: boolean; instagramUsername: string | null; unreadable: boolean };
+  status: {
+    lastTickAt: string | null;
+    lastYoutubeRunAt: string | null;
+    instagramPausedUntil: string | null;
+    instagramPauseReason: string | null;
+    alertsToday: number;
+  };
+  accounts: SocialWatchAccount[];
+  recent: SocialWatchAlert[];
+}
+
+export type SocialWatchCheck = { ok: true; newPosts: number; alerted: number; seeded: boolean } | { ok: false; error: string };
+
+export const getSocialWatch = () => get<SocialWatchState>("/social-watch");
+export const saveSocialWatchConfig = (config: SocialWatchConfig) => send<{ config: SocialWatchConfig }>("PUT", "/social-watch/config", config);
+/** A string sets a token, null clears it; omitted ones stay as they are. */
+export const saveSocialWatchSecrets = (input: { telegramBotToken?: string | null; instagramAccessToken?: string | null }) =>
+  send<{ telegramBotToken: boolean; instagramAccessToken: boolean; instagramUsername: string | null }>("PUT", "/social-watch/secrets", input);
+export const testSocialWatchTelegram = (chatId?: string) => send<{ chatTitle: string; chatId: string }>("POST", "/social-watch/test-telegram", { chatId });
+export const addSocialWatchAccount = (platform: SocialPlatform, handle: string) =>
+  send<{ id: string; handle: string; check: SocialWatchCheck }>("POST", "/social-watch/accounts", { platform, handle });
+export const setSocialWatchAccountActive = (id: string, active: boolean) => send<{ active: boolean }>("PATCH", `/social-watch/accounts/${id}`, { active });
+export const removeSocialWatchAccount = (id: string) => send<{ ok: true }>("DELETE", `/social-watch/accounts/${id}`);
+export const checkSocialWatchAccount = (id: string) => send<SocialWatchCheck>("POST", `/social-watch/accounts/${id}/check`);
